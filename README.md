@@ -1,4 +1,30 @@
-# ADP Fitness
+# ADP One
+
+Private, iPhone-first personal management application integrating Home, Academics, Financials, Training, Nutrition, Calendar, Tasks/Habits and Settings.
+
+## Start here
+
+- [Continuation instructions](docs/recovery/CONTINUE.md)
+- [Project requirements](docs/recovery/PROJECT-INSTRUCTIONS.md)
+- [Recovery audit](docs/recovery/RECOVERY-AUDIT.md)
+- [Outstanding work and acceptance criteria](docs/recovery/ROADMAP.md)
+- [Figma frame register](docs/recovery/FRAME-REGISTER.csv)
+- [Architecture and staging](docs/recovery/ARCHITECTURE-AND-STAGING.md)
+- [Canonical Figma design](https://www.figma.com/design/9GV08r2CopoN9JTdmjFVVJ?node-id=23-2412)
+
+## Branch policy
+
+- `develop`: integrated development. Start new changes on feature branches from this branch.
+- `recovery-2026-11-26`: recovered Commander snapshot; preserve as a rollback reference.
+- `main`: accepted releases only. The initial branch contains repository policy, not an accepted application release.
+
+The current development tree is not yet an accepted release. Visual fidelity, private staging deployment and physical iPhone acceptance remain open. Do not treat a successful build as visual approval.
+
+Preserve existing accounts and records. Never commit credentials, private environment files or production data. Use isolated synthetic fixtures. Compare screenshots against approved Figma at 390 × 844 and save the exact tested revision with every handover.
+
+## Historical starter documentation
+
+The following original ADP Fitness documentation is retained for provenance and may describe an older feature set. Consult the current recovery architecture and roadmap before relying on its status claims.
 
 A responsive personal fitness application for workouts, nutrition, body measurements and progress, with a light frosted visual theme.
 
