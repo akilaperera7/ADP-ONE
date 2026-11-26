@@ -1,0 +1,56 @@
+/* A shared fitness page with summaries first and details on demand. */
+.compact-nutrition{margin-bottom:18px;min-width:0}
+.compact-nutrition>.page-title{margin:0 0 10px;align-items:center;gap:10px}
+.compact-nutrition>.page-title .eyebrow{display:none}
+.compact-nutrition>.page-title h2,.workout-section-title{font-size:17px;font-weight:650;margin:0}
+.compact-nutrition .title-actions{gap:8px;flex-wrap:wrap}
+.compact-nutrition .nutrition-summary{display:block;padding:14px;margin-bottom:0}
+.compact-energy{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px;font-size:12px;color:var(--quiet);font-variant-numeric:tabular-nums}
+.compact-energy b{font-size:24px;line-height:1.2;color:var(--ink)}
+.compact-energy strong{color:var(--primary)}
+.compact-nutrition .nutrition-macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;border:0}
+.compact-nutrition .nutrition-macros .macro{padding:8px;min-width:0;border-radius:10px}
+.compact-nutrition .macro-heading{display:block;margin-bottom:7px}
+.compact-nutrition .macro-label{font-size:12px;gap:4px;white-space:nowrap}
+.compact-nutrition .macro-readout{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:5px}
+.compact-nutrition .macro-amount b{font-size:19px;line-height:1.2;letter-spacing:-.4px}
+.compact-nutrition .macro-unit,.compact-nutrition .macro-target{font-size:10px}
+.compact-nutrition .nutrition-details{margin-top:10px}
+.compact-nutrition .nutrition-details>summary{min-height:44px;padding:12px 0 0}
+.nutrition-diary-disclosure>summary{cursor:pointer;padding:12px 2px;min-height:44px;font-size:13px;color:var(--quiet)}
+.full-nutrition>.nutrition-diary-disclosure>summary{display:none}
+.compact-nutrition .micronutrient-list>div{padding:8px 0}
+.workout-section-title{margin-bottom:10px}
+.page-training>.page-title{margin-bottom:16px}
+.page-training .training-day-picker{margin-bottom:12px}
+.mobile-dock{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+@media(max-width:767px){
+ .main-content{padding-top:16px}
+ .page-training>.page-title h1{font-size:24px;line-height:1.2}
+ .page-training>.page-title .eyebrow{display:none}
+ .page-training>.page-title{gap:8px;margin-bottom:14px}
+ .compact-nutrition>.page-title{flex-wrap:wrap}
+ .compact-nutrition>.page-title .title-actions{width:auto;margin:0;flex:1;justify-content:flex-end}
+ .compact-nutrition .title-actions .btn{min-height:44px;padding:8px 10px;font-size:12px}
+ .compact-nutrition .date-control{width:auto;min-width:0}
+ .compact-nutrition .date-control input{width:108px;min-width:0;font-size:12px;padding:0}
+ .compact-nutrition .date-control .icon-btn{width:28px;min-width:28px;height:44px}
+ .compact-nutrition .nutrition-summary{padding:12px}
+ .compact-nutrition .nutrition-macros{gap:5px}
+ .compact-nutrition .nutrition-macros .macro{padding:7px 5px}
+ .compact-nutrition .macro-label{font-size:11px}
+ .compact-nutrition .macro-label i{display:none}
+ .compact-nutrition .macro-amount b{font-size:18px}
+ .compact-nutrition .nutrition-details>summary{font-size:12px}
+ .page-training .training-day-picker>button{padding:8px 3px;min-height:66px}
+ .page-training .training-day-picker small{display:none}
+ .page-training .ready-routine{padding:14px}
+ .page-training .routine-ready-head h2{font-size:21px}
+ .page-training .ready-exercises li{padding:9px 0}
+ .page-training .rest-day-card{padding:16px}
+ .page-training .rest-graphic{display:none}
+ .page-training .rest-day-card h2{font-size:24px}
+ .page-training .rest-day-card p{margin:7px 0}
+ .app-footer{display:none}
+}
+@media(max-width:370px){.compact-nutrition>.page-title>div:first-child{width:100%}.compact-nutrition>.page-title .title-actions{justify-content:space-between}}

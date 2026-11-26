@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
+import {resolve,extname} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {localWorker} from './local-worker.mjs';
+const {chromium}=await import(process.env.ADP_PLAYWRIGHT?pathToFileURL(process.env.ADP_PLAYWRIGHT).href:'playwright-core');
+const output=resolve(process.env.ADP_EVIDENCE??'screenshots/integration');
+await mkdir(output,{recursive:true});
+const worker=await localWorker({accounts:true});
+const browser=await chromium.launch({executablePath:process.env.ADP_BROWSER,headless:true});
+const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Europe/Rome',serviceWorkers:'block'});
+const origin='https://adp.test';
+const ownerA='fixture-a',ownerB='fixture-b';
+let owner=ownerA;
+const results=[];
+const day=(offset=0)=>{const start=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome'}).format(new Date());return new Date(Date.parse(start+'T12:00:00Z')+86400000*offset).toISOString().slice(0,10);};
+async function call(path,body,id=owner) {
+  const r=await worker.dispatchFetch(origin+'/api/'+path,{headers:{cookie:'adp_access='+id,origin,'X-ADP-Document-Version':'2','Content-Type':'application/json','X-ADP-Expected-Account':id},...(body?{method:'POST',body:JSON.stringify(body)}:{})});
+  assert.equal(r.status,200,await r.clone().text());return r.json();
+}
+let hold,started,dropWater=false;
+const waterWrites=[];
+const pending=new Promise(resolve=>started=resolve);
+const page=await context.newPage();
+page.setDefaultTimeout(8000);
+await context.route('**/*',async route=>{
+  try {
+    const req=route.request(),url=new URL(req.url());
+    if(url.origin!==origin)return await route.abort();
+    const resource=resolve('dist/client','.'+url.pathname);
+    if(url.pathname!=='/'&&resource.startsWith(resolve('dist/client')+'/')&&await stat(resource).then(s=>s.isFile(),()=>false)){
+      return await route.fulfill({body:await readFile(resource),contentType:({'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json'})[extname(resource)]});
+    }
+    const headers={...req.headers(),cookie:'adp_access='+owner};
+    const r=await worker.dispatchFetch(req.url(),{headers,method:req.method(),...(req.postData()?{body:req.postData()}: {})});
+    const body=Buffer.from(await r.arrayBuffer());
+    if(hold&&url.pathname==='/api/courses'&&req.method()==='POST'){started();await hold;}
+    if(url.pathname==='/api/hydration'&&req.method()==='POST'){
+      const write=JSON.parse(req.postData());waterWrites.push(write);
+      if(dropWater&&write.value.amountMl===750&&r.ok){dropWater=false;return await route.abort('failed');}
+    }
+    const responseHeaders=Object.fromEntries(r.headers);delete responseHeaders['content-encoding'];delete responseHeaders['content-length'];
+    await route.fulfill({status:r.status,headers:responseHeaders,body});
+  }catch(e){if(!String(e).match(/closed|disposed|intercept|canceled/i))console.error(e.message);}
+});
+const route=async hash=>{await page.goto(origin+'/#'+hash);await page.locator('[data-screen]').waitFor();};
+async function capture(name,scroll='top'){
+  if(process.env.ADP_CAPTURE_ONLY&&!process.env.ADP_CAPTURE_ONLY.split(',').includes(name))return;
+  await page.evaluate(async position=>{await document.fonts.ready;window.scrollTo({top:position==='bottom'?document.documentElement.scrollHeight:0,behavior:'instant'});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));},scroll);
+  await page.screenshot({path:output+'/'+name+'-390x844.png',animations:'disabled'});
+  await page.screenshot({path:output+'/'+name+'-full.png',fullPage:true,animations:'disabled'});
+  const size=await page.evaluate(()=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight}));
+  assert.equal(size.width,390,name+' horizontal overflow');
+  results.push({route:name,...size});console.log('CAPTURE',name,size);
+}
+try{
+  await call('fitness');await call('fitness',undefined,ownerB);
+  const event={id:'night',subject:'Control lab',title:'Overnight control lab',date:day(-8),endDate:day(-7),startTime:'23:30',endTime:'01:15',repeat:'weekly',repeatUntil:day(7),kind:'Lab',notes:''};
+  await call('fitness',{action:'save',collection:'studyEvents',value:event});
+  await call('courses',{subject:event.subject,revision:0,credits:6,weeklyGoalMinutes:120,notes:'',topics:[],resources:[]});
+  await route('home');await page.locator('.fm-agenda:visible').getByText('00:00–01:15 · '+event.title).waitFor();await capture('home');
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Calendar'}).click();
+  await page.getByRole('button',{name:'Day',exact:true}).filter({visible:true}).first().click();
+  const calendarEvent=page.locator('.planner-time-inner button').filter({hasText:event.title}).first();
+  await calendarEvent.waitFor();assert.match(await calendarEvent.innerText(),/00:00.*01:15/s);await capture('calendar');
+  for(const mode of ['Week','Month']){
+    await page.getByRole('button',{name:mode,exact:true}).filter({visible:true}).first().click();
+    await capture('calendar-'+mode.toLowerCase());
+  }
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Academics'}).click();
+  await page.locator('.fm-week').getByRole('button',{name:day(),exact:true}).click();
+  await page.getByText('00:00–01:15 · '+event.title,{exact:true}).waitFor();
+  console.log('PASS repeated overnight continuation in Home, Calendar Day and Academics');
+  await page.locator('.fm-course-row').filter({hasText:event.subject}).click();
+  await page.getByRole('button',{name:'Details',exact:true}).click();await page.locator('input[name=goal]').fill('240');
+  await page.getByRole('button',{name:'Save course details'}).click();
+  await page.getByText('Saved',{exact:true}).first().waitFor();
+  for(const module of ['Academics','Home']){
+    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:module,exact:true}).click();
+    await page.getByText(/Weekly course goals: 0 \/ 240 minutes/).filter({visible:true}).waitFor();await capture(module.toLowerCase()+'-goal');
+  }
+  console.log('PASS edited weekly course goal 120 → 240 minutes through the form, persisted in both modules');
+  await route('course?subject=Control%20lab&setup=1');await page.locator('input[name=goal]').fill('310');
+  await page.getByRole('button',{name:'Notes',exact:true}).click();
+  await page.getByLabel('Course notes',{exact:true}).fill('Keep this unsaved draft');
+  let prompted=0;
+  const keep=async d=>{prompted++;await d.dismiss();};
+  page.on('dialog',keep);
+  await page.evaluate(()=>history.back());
+  await page.waitForFunction(()=>location.hash.startsWith('#course')&&document.querySelector('textarea')?.value.includes('unsaved'));
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Training'}).click();
+  assert.equal(await page.getByLabel('Course notes',{exact:true}).inputValue(),'Keep this unsaved draft');
+  assert.equal(prompted,2);
+  page.off('dialog',keep);page.once('dialog',d=>d.accept());
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Academics'}).click();
+  await page.locator('.fm-academics').waitFor();
+  assert.equal((await call('courses?subject=Control%20lab')).notes,'');
+  console.log('PASS dirty note survives rejected history back and dock navigation; confirmed discard releases route');
+  await route('my-tasks-analytics');await page.getByRole('heading',{name:'Productivity overview'}).waitFor();await capture('analytics');
+  await route('my-tasks-progress');await page.getByText('Your study rhythm',{exact:true}).waitFor();await capture('study-progress');
+  console.log('PASS Analytics and legacy study-progress deep links resolved independently');
+  await route('course?subject=Control%20lab&setup=1');await page.locator('input[name=goal]').fill('310');
+  let release;hold=new Promise(resolve=>release=resolve);
+  await page.getByRole('button',{name:'Save course details'}).click();
+  await Promise.race([pending,new Promise((_,reject)=>{const t=setTimeout(()=>reject(Error('pending save was not reached')),10000);t.unref();})]);
+  const second=await context.newPage();await second.goto(origin+'/');owner=ownerB;
+  await second.evaluate(()=>localStorage.setItem('adp-auth-change','browser-test-switch'));
+  await page.waitForLoadState('domcontentloaded');release();hold=null;
+  await page.waitForFunction(()=>document.querySelector('input[name=goal]')?.value==='');
+  assert.equal((await call('courses?subject=Control%20lab',undefined,ownerA)).weeklyGoalMinutes,310);
+  assert.deepEqual((await call('courses',undefined,ownerB)).courses,[]);
+  console.log('PASS switched during pending HTTP response: A retained 310 minutes, B had no course or old goal in UI');
+  const savedState=await call('fitness');
+  const exercise=savedState.data.exercises.find(e=>!/leg|quad|hamstring|glute|calf/i.test(e.muscle))??savedState.data.exercises[0];
+  const plan={id:'plan-qa',name:'Upper Body',description:'Synthetic test plan',days:[0,1,2,3,4,5,6],exercises:[{id:'slot-qa',exerciseId:exercise.id,sets:2,reps:10,weight:0,rest:60,notes:'',rpe:null,rir:null}]};
+  await call('fitness',{action:'save',collection:'routines',value:plan});
+  for(const [hash,selector] of [['financials','.fm-finance'],['training','.fm-training'],['nutrition','.fm-nutrition-dashboard'],['my-tasks','h1'],['settings','.fm-settings'],['notifications','h1']]){
+    await route(hash);await page.locator('[data-screen="'+hash+'"] '+selector).first().waitFor({state:'attached'});
+    if(hash==='training'){await page.reload();await page.getByRole('button',{name:'Upper Body',exact:true}).waitFor();}
+    await capture(hash);
+    if(hash==='my-tasks'){
+      for(const tab of ['Tasks','Habits']){
+        await page.getByRole('group',{name:'Tasks and habits sections'}).getByRole('button',{name:tab,exact:true}).click();
+        await capture('tracker-'+tab.toLowerCase());
+      }
+    }
+    if(hash==='training'){
+      await call('fitness',{action:'save',collection:'routines',value:{...plan,name:'Lower Body'}});
+      await page.reload();await page.locator('[data-figma-node="123:3994"]').waitFor();await capture('training-lower');
+    }
+    if(hash==='nutrition'){
+      const openWater=()=>page.getByRole('button',{name:'Add water',exact:true}).click();
+      const total=async n=>page.waitForFunction(expected=>document.querySelector('[data-testid=hydration-total]')?.textContent===expected,n.toLocaleString('en-US')+' ml');
+      const add=n=>page.getByRole('button',{name:'+ '+n+' ml',exact:true}).click();
+      await total(0);await openWater();await capture('hydration-sheet','bottom');
+      await add(250);await total(250);await add(500);await total(750);
+      dropWater=true;await add(750);
+      const retry=page.getByRole('dialog').getByRole('button',{name:'Retry water update'});
+      await retry.waitFor();await page.reload();await total(1500);
+      const committed=waterWrites.at(-1);
+      await openWater();await retry.click();
+      await page.waitForFunction(()=>!document.querySelector('[role="dialog"] button:disabled'));
+      assert.deepEqual(waterWrites.at(-1),committed);
+      await total(1500);
+      const confirmed=await call('hydration?date='+day()+'&expectedOwner='+owner);
+      assert.equal(confirmed.entries.length,3);assert.equal(confirmed.totalMl,1500);
+      await capture('hydration-1500','bottom');
+      await page.getByRole('button',{name:/Remove water entry .*500 ml/}).click();
+      await page.getByRole('button',{name:'Confirm removal'}).click();await total(1000);
+      await page.reload();await total(1000);await capture('nutrition-lower','bottom');
+      owner=ownerA;await page.reload();await total(0);
+      owner=ownerB;await page.reload();await total(1000);
+      console.log('PASS real Worker + migrated local D1 browser: 250 + 500 + 750; committed response lost; reload 1500; identical retry 1500 (3 rows); delete 500/reload 1000; fresh hydration account 0; switch back 1000');
+    }
+  }
+} catch(e) {console.error((await page.locator('body').innerText()).slice(-4500));throw e;}
+finally {await writeFile(output+'/capture-index.json',JSON.stringify(results,null,2));await browser.close();await worker.dispose();}

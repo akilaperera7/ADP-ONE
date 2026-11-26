@@ -1,0 +1,9 @@
+# ADP One on iPhone
+
+The native target opens the configured ADP One host in a WKWebView. Four WidgetKit widgets show the next event time, open task count, daily habit count, and weekly study minutes. The app shares these summaries through an App Group and clears them in sample mode or after sign-out. Summaries expire after four hours, at the next event, or at local midnight, whichever comes first. Select the same App Group for both targets.
+
+Build on macOS with Xcode 15 or later, the iOS 17 SDK, and XcodeGen. Run `xcodegen generate` in this directory. Open ADPOne.xcodeproj, select a unique bundle prefix and Apple signing team for both targets, and set ADP_SITE_HOST to the HTTPS host serving this version of the application. Install the app and widget on an iPhone. Windows and Linux can prepare these sources. Xcode must compile and sign the app and extension.
+
+For local lock-screen reminders, sign in, enable in-app reminders in Notifications, choose categories and quiet hours, and tap Allow iPhone lock-screen reminders. The signed-in web app synchronizes the next 48 hours of eligible times while active. iOS owns presentation and Focus behavior. Lock-screen text is generic. A calendar edit on another device takes effect after synchronization. The wrapper does not register a remote APNs provider. Server-originated delivery while closed uses the existing separately installed Home Screen web app and Web Push configuration.
+
+Device acceptance includes hosted sign-in, logout and account switching, denial and revocation, a locked-device notification, cancelling and snoozing after resynchronization, widget launch from cold start, and opening a delivered reminder. Verify that the correct account appears after unlocking. A native simulator or device build has not been executed in this Linux workspace.

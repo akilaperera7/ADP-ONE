@@ -1,0 +1,440 @@
+/* Editorial headings, geometric interface text, and condensed metric figures. */
+@font-face {
+  font-family: 'Manrope';
+  src: url('/fonts/manrope-variable.woff') format('woff');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-regular.woff') format('woff');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-italic.woff') format('woff');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/barlow-condensed-medium.woff') format('woff');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root, .dark {
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-data: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --background: #0b0d10;
+  --card: #13171b;
+  --popover: #191e23;
+  --secondary: #1b2126;
+  --muted-foreground: #98a2ab;
+  --border: #2b3036;
+  --line: #272e33;
+  --text-secondary: #98a2ab;
+  --radius: 1rem;
+}
+
+body { letter-spacing: 0; }
+button, input, textarea, select { font-family: inherit; }
+h1 { font-weight: 500; letter-spacing: -.035em; }
+h2, h3 { font-weight: 500; letter-spacing: -.015em; }
+.title-dot { display: none; }
+.eyebrow, .page-title .eyebrow, .panel-head .eyebrow {
+  font-size: .8125rem;
+  font-weight: 400;
+  letter-spacing: .02em;
+}
+.page-title { margin-bottom: 2rem; }
+.page-title h1 { font-size: 2.125rem; }
+.page-title .eyebrow { margin-bottom: .625rem; }
+.big-number { font-weight: 500; letter-spacing: -.04em; }
+.mono { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.desktop-sidebar { background: #101317 !important; border-color: #252b30; }
+.brand { gap: 10px; padding: 5px 5px 33px; font-size: 21px; letter-spacing: -.6px; }
+.brand-light { font-size: 20px; margin-left: 5px; font-weight: 400; }
+.brand > img { width: 33px; height: 33px; }
+.nav-section { font-size: .8125rem; letter-spacing: .02em; color: #909aa3; }
+.side-link { border-radius: 11px !important; font-weight: 400; }
+.side-link[data-active=true] { background: #1a2920 !important; color: #a0efb6 !important; }
+.active-mark { width: 5px; height: 5px; }
+.side-start { border-radius: 12px; background: #17241b; font-weight: 500; }
+.topbar { background: #0d1013; border-bottom-color: #23292e; }
+.demo-banner { background: #141b18; border-bottom-color: #27322b; }
+.demo-banner b { letter-spacing: .04em; font-weight: 500; }
+.main-content { max-width: 1440px; }
+.app-footer { color: #8c98a0; letter-spacing: 0; }
+.app-footer > span:first-child { font-weight: 500; }
+.panel {
+  background: linear-gradient(145deg, #161b1f 0%, #12161a 80%);
+  border: 1px solid #2a3035;
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 8px 25px #0000000b;
+}
+.panel-head { margin-bottom: 23px; }
+.panel-head h2 { font-size: 1.0625rem; }
+.btn { border-radius: 12px; font-weight: 500; }
+.btn.primary { box-shadow: 0 4px 18px #35f46a09; }
+.btn.secondary { background: #1b2126; border-color: #343c43; }
+.icon-btn { border-radius: 10px; }
+.text-action { color: #b6c5be; font-size: .875rem; }
+.tag { border-radius: 999px; padding: 5px 10px; font-size: .75rem; }
+.tag.success { color: #a1d9b0; background: #1b2a21; border-color: #304a39; }
+.session-icon { border-radius: 12px; background: #1e2727; color: #a9c5b4; }
+.tiny-square { border-radius: 50%; }
+.week-panel { padding: 20px; }
+.week-heading h2 { font-size: 1rem; }
+.week-days { gap: 8px; }
+.week-days > button { justify-content: center; border-radius: 14px; gap: 7px; padding: 10px 3px; }
+.week-days > button > span { font-size: .8125rem; }
+.week-days > button > b { font-size: 1.375rem; }
+.week-days .today { background: #1b2c21; border-color: #476f50; }
+.week-days .today > b, .week-days .today > span { color: #baf1c9; }
+.week-days .selected:not(.today) { background: #262e34; border-color: #56616a; }
+.workout-feature { background: radial-gradient(ellipse at 95% 0%, #35f46a08, transparent 65%), #141b18; border-color: #334039; padding: 29px; }
+.workout-feature h2 { font-size: 2.5rem; font-weight: 500; letter-spacing: -.035em; }
+.workout-feature > p, .routine-card > .muted { font-size: .875rem; line-height: 1.65; }
+.workout-facts > span { color: #a0aaa5; font-size: .8125rem; letter-spacing: 0; }
+.workout-facts b { font-size: 1.75rem; font-weight: 500; letter-spacing: -.025em; }
+.exercise-preview > div { font-size: .875rem; padding: 7px 0; }
+.exercise-preview { border-color: #2b3730; }
+.rest-note { color: #9cab9f; }
+.quick-stats { border-radius: 18px; background: #14191c; border-color: #2b3136; padding: 25px 0; }
+.quick-stats small { letter-spacing: 0; color: #9ba7ac; }
+.quick-stats strong { font-size: 1.5rem; font-weight: 500; letter-spacing: -.025em; }
+.quick-stats em { font-size: .8125rem; }
+.change-chip > span, .card-foot, .recent-sessions small { color: #97a4ac; }
+.recent-sessions > div { padding: 18px 0; border-color: #2a3236; }
+.recent-sessions b { font-size: .875rem; }
+.history-explainer { display: flex; align-items: center; gap: 9px; margin: -7px 0 21px; font-size: .8125rem; line-height: 1.6; color: #a2b0b7; }
+.history-explainer svg { flex-shrink: 0; color: #9ac7a7; }
+.history-list > button { padding: 20px 0; border-color: #2a3236; }
+.history-list > button:hover { background: #ffffff03; }
+.history-volume { margin-left: auto; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.history-volume b { display: block; font-size: 1rem; font-weight: 500; color: #e1e8e5; white-space: nowrap; }
+.history-volume b > span { font-size: .8125rem; font-weight: 400; color: #a0ada6; }
+.history-volume small, .recent-volume small { display: block; margin-top: 4px; font-size: .75rem; color: #96a59b; }
+.recent-volume { margin-right: 20px; }
+.view-tabs, .period-tabs { border-radius: 14px !important; background: #14191e !important; border-color: #2d343b; padding: 5px !important; }
+.view-tabs button, .period-tabs button { border-radius: 9px !important; font-weight: 400; }
+.view-tabs button[data-state=active], .period-tabs button[data-state=active] { background: #283630 !important; color: #c2edd0 !important; }
+.routine-schedule { gap: 10px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.routine-schedule > div { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 105px; padding: 16px 8px; gap: 10px; text-align: center; border-radius: 14px; background: #191f24; border-color: #2e363d; }
+.routine-schedule .eyebrow { font-size: .875rem; letter-spacing: 0; color: #a7b0b7; }
+.routine-schedule strong { margin: 0; font-size: .875rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.routine-schedule > .scheduled { background: #1b2720; border-color: #34473a; }
+.routine-schedule > .scheduled strong { color: #b8e8c4; }
+.routine-schedule > .rest-day strong { color: #99a5ae; font-weight: 400; }
+.routine-card h2 { font-weight: 500; font-size: 1.75rem; }
+.routine-card li { padding: 13px 0; border-color: #2d353a; }
+.routine-card li > span { color: #a3b2b7; font-size: .8125rem; }
+.routine-actions { padding-top: 3px; }
+.set-input, .complete-set { border-radius: 10px; }
+.set-input { background: #11171b; border-color: #3a454d; }
+.rest-time { font-weight: 400; letter-spacing: -.04em; }
+.session-list > button { border-radius: 10px; }
+.last-session-strip, .add-set { border-radius: 11px; }
+.fitness-modal { border-radius: 22px !important; background: #161c21 !important; }
+.field input, .field textarea, .pick, .search-field, .date-control { border-radius: 10px !important; }
+.field > span { color: #b9c3c8; font-weight: 400; }
+.date-control { background: #151b20; padding: 3px; border-color: #343d44; }
+.date-control input { font-size: .8125rem; width: 125px; }
+
+/* Nutrition: one energy balance, then four easy-to-scan macro cards. */
+.nutrition-summary { grid-template-columns: minmax(280px, .9fr) minmax(0, 1.2fr); gap: 30px; padding: 28px; align-items: center; background: radial-gradient(ellipse at 0% 10%, #35f46a06, transparent 58%), #13191a; }
+.calorie-summary { gap: 23px; }
+.calorie-summary .ring { width: 152px !important; height: 152px !important; }
+.ring > svg { filter: drop-shadow(0 0 9px #35f46a0c); }
+.ring b { font-weight: 500; letter-spacing: -.025em; }
+.ring span { color: #a0aea4; }
+.nutrition-summary .ring b { font-size: 1.875rem; }
+.calorie-summary .eyebrow { font-size: .8125rem; letter-spacing: 0; color: #a4b4a9; }
+.calorie-summary h2 { font-size: 2rem; margin: 9px 0 20px; font-weight: 500; letter-spacing: -.03em; }
+.calorie-summary h2 small { font-size: .8125rem; color: #a2b1a9; margin-top: 4px; font-weight: 400; letter-spacing: 0; }
+.energy-target { font-size: .75rem; line-height: 1.5; color: #9aa9a0; }
+.energy-target b { display: block; font-size: .875rem; color: #ccdcd0; font-weight: 400; margin-top: 3px; }
+.nutrition-macros { padding: 0; border: 0; gap: 12px; grid-template-columns: 1fr 1fr; }
+.macro-label { display: inline-flex; align-items: center; gap: 7px; }
+.macro-label > i { width: 6px; height: 6px; border-radius: 50%; background: var(--macro-color); flex-shrink: 0; }
+.macro [data-slot=progress] { border-radius: 999px; height: 5px; background: #2a3334; }
+.macro [data-slot=progress-indicator] { border-radius: 999px; }
+.macro > div:first-child { color: #bac5c4; }
+.macro small { color: #929fa7; }
+.nutrition-macros .macro { padding: 16px; background: #1b2323; border: 1px solid #303a36; border-radius: 14px; }
+.nutrition-macros .macro > div:first-child { flex-direction: column; align-items: flex-start; gap: 9px; margin-bottom: 12px; }
+.nutrition-macros .macro b { font-size: 1.5rem; font-weight: 500; letter-spacing: -.03em; }
+.nutrition-macros .macro small { font-size: .75rem; }
+.nutrition-macros .macro > div > span:last-child { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; }
+.nutrition-panel .macro-list { gap: 20px; }
+.nutrition-top strong { font-weight: 500; font-size: 1.625rem; }
+.meal-grid { gap: 22px; }
+.meal-panel { --meal-accent: #a0dcb1; --meal-tint: #24342b; padding: 23px; }
+.meal-breakfast { --meal-accent: #d7b781; --meal-tint: #332d23; }
+.meal-dinner { --meal-accent: #9fb8db; --meal-tint: #252e3c; }
+.meal-snacks { --meal-accent: #bcadd6; --meal-tint: #302939; }
+.meal-head { gap: 13px; padding-bottom: 22px; }
+.meal-head h2 { font-size: 1.125rem; }
+.meal-head p { color: #9aa8b1; font-size: .8125rem; }
+.meal-icon { width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; color: var(--meal-accent); background: var(--meal-tint); border-color: color-mix(in srgb, var(--meal-accent) 20%, transparent); }
+.meal-head > .icon-btn { border: 1px solid #343f43; background: #1d2528; min-width: 38px; border-radius: 50%; }
+.food-entry { padding: 19px 0; gap: 12px; border-color: #293438; }
+.food-entry-name b { font-size: .9375rem !important; font-weight: 500; line-height: 1.5; color: #e0e7e6; }
+.food-entry-name small { color: #9aabb3; font-size: .8125rem !important; }
+.food-entry-value b { font-size: 1.125rem; font-weight: 500; letter-spacing: -.02em; }
+.food-entry-value small { color: #a0afb3; }
+.food-entry > .icon-btn { color: #869a9e; }
+.confidence { border-radius: 999px; padding: 3px 8px; font-size: .75rem !important; font-weight: 400; margin-top: 7px; }
+.confidence.estimated { background: #2d291f; color: #ccba94; border-color: #443e30; }
+.confidence.verified { background: #213129; color: #a6cfb3; border-color: #36523e; }
+.confidence.user-defined { background: #222f38; color: #acc4d4; border-color: #354955; }
+.meal-macros { gap: 8px; padding-top: 18px; border-color: #2c363c; flex-wrap: wrap; }
+.meal-macros > span { background: #1c2528; border: 1px solid #2b363b; border-radius: 999px; padding: 5px 10px; color: #a6b7bf; }
+.meal-macros b { color: #cfdbdc; font-weight: 500; }
+.macro-dot { width: 5px; height: 5px; margin-right: 6px; }
+.empty-meal { padding: 29px 12px; border: 1px dashed #344045; background: #ffffff02; border-radius: 14px; }
+.empty-meal > svg { margin: 0 auto 10px; color: var(--meal-accent); opacity: .8; }
+.empty-meal p { color: #a3afb4; font-size: .875rem; margin-bottom: 3px; }
+.empty-meal .text-action { color: #bad7c3; font-size: .875rem; }
+.accuracy-note { padding: 16px 18px; border: 1px solid #2a353a; border-radius: 14px; background: #12191c; color: #98aab2; max-width: none; }
+.accuracy-note b { color: #bdcccd; }
+.recipe-symbol { border-radius: 15px; }
+.recipe-card h2 { font-weight: 500; }
+.recipe-portion b { font-weight: 500; }
+.recipe-notes { color: #a0afb5; font-size: .875rem; }
+.saved-foods > button { padding: 20px 0; border-color: #303a40; }
+.saved-foods > button > .confidence { margin-top: 0; }
+
+/* Circular activity markers stay circular even when grid columns stretch. */
+.progress-metrics > div { border-radius: 18px; background: #151b1f; border-color: #2d363b; padding: 24px; }
+.progress-metrics p { font-size: .875rem; color: #a3b0b5; }
+.progress-metrics strong { font-weight: 500; font-size: 2.125rem; letter-spacing: -.035em; }
+.progress-metrics small { color: #91a3ac; }
+.heatmap { grid-template-rows: repeat(7, 18px); gap: 5px; min-width: 0; padding: 3px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: #48584e transparent; }
+.heatmap-day-labels { padding: 4px 0; color: #9baab2; }
+.heat-cell { width: 13px; height: 13px; min-height: 13px; border-radius: 50%; justify-self: center; align-self: center; border: 1px solid #33403a; background: #222c26; }
+.heat-cell.l1 { background: #36583f; border-color: #446d4f; }
+.heat-cell.l2 { background: #4d875a; border-color: #619e70; }
+.heat-cell.l3 { background: #72b980; border-color: #88ce95; }
+.heat-cell.l4 { background: #9ce5aa; border-color: #b5f5c1; }
+.heat-cell.today { outline-color: #c1ead0; outline-offset: 2px; }
+.heatmap-foot { color: #9aabae; line-height: 1.6; flex-wrap: wrap; }
+.heatmap-foot i, .heatmap-foot .heat-cell { width: 10px; height: 10px; min-height: 10px; }
+.heatmap-foot > div { gap: 6px; }
+.heatmap-foot > span { white-space: normal; }
+.strength-stats { border-color: #303b40; }
+.strength-stats small { color: #9baeb5; }
+.method-note { color: #96a8b0; }
+.muscle-track, .muscle-track > span { border-radius: 999px; height: 5px; }
+.summary-rows > div { border-color: #2c383e; color: #aebcc3; }
+
+@media (max-width: 1190px) {
+  .nutrition-summary { grid-template-columns: 1fr; padding: 25px; gap: 24px; }
+  .calorie-summary { justify-content: center; gap: 30px; }
+  .nutrition-macros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nutrition-macros .macro { padding: 14px 11px; }
+  .nutrition-macros .macro-label { font-size: .8125rem; gap: 5px; }
+  .routine-schedule { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1000px) {
+  .brand { gap: 7px; font-size: 19px; }
+  .brand-light { font-size: 18px; }
+  .brand > img { width: 29px; height: 29px; }
+  .nutrition-macros { grid-template-columns: 1fr 1fr; }
+  .nutrition-macros .macro { padding: 17px; }
+  .nutrition-macros .macro-label { font-size: .875rem; }
+  .workout-feature { padding: 25px; }
+}
+
+@media (max-width: 767px) {
+  .main-content { padding: 27px 18px 18px; }
+  .page-title { margin-bottom: 25px; }
+  .page-title h1 { font-size: 1.875rem; letter-spacing: -.03em; }
+  .page-title .eyebrow { font-size: .8125rem; letter-spacing: .015em; }
+  .panel { border-radius: 18px; padding: 22px; }
+  .panel-head h2 { font-size: 1rem; }
+  .mobile-wordmark { font-size: 20px; font-weight: 700; letter-spacing: -.5px; }
+  .mobile-wordmark b { font-size: 19px; font-weight: 400; }
+  .topbar { padding: 0 20px; }
+  .mobile-dock { background: #12171bf5; border-top-color: #303b3f; }
+  .mobile-dock > button { color: #98a8af; }
+  .mobile-dock .selected { color: #a2e8b5; }
+  .mobile-dock .dock-start > span { box-shadow: 0 0 0 6px #12171b, 0 0 16px #35f46a12; }
+  .mobile-dock .dock-start small { color: #b2cdbb; }
+  .week-panel { padding: 17px 13px; }
+  .week-heading { padding: 0 3px; }
+  .week-heading h2 { font-size: .875rem; }
+  .week-heading h2 small { margin-left: 7px; }
+  .week-days { gap: 4px; }
+  .week-days > button { min-height: 88px; border-radius: 12px; }
+  .week-days > button > span { font-size: .75rem; }
+  .workout-feature { padding: 25px 22px; }
+  .workout-feature h2 { font-size: 2.25rem; }
+  .workout-facts { gap: 12px; }
+  .workout-facts b { font-size: 1.625rem; }
+  .quick-stats { border-radius: 18px; padding: 24px 0; gap: 25px 0; }
+  .quick-stats strong { font-size: 1.5rem; }
+  .recent-panel { padding-bottom: 7px; }
+  .recent-sessions > div { gap: 10px; }
+  .recent-sessions .session-icon { width: 32px; height: 36px; }
+  .recent-volume { margin-right: 0; }
+  .history-volume b, .history-list .history-volume b { font-size: .9375rem; }
+  .history-volume small { font-size: .75rem; }
+  .routine-schedule { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .routine-schedule > div { min-height: 95px; padding: 15px 10px; }
+  .routine-schedule > div:last-child { grid-column: 1 / -1; min-height: 84px; }
+  .view-tabs { width: 100%; }
+  .view-tabs button { padding: 8px 9px !important; }
+  .history-list > button { gap: 10px; }
+  .history-list > button > span:nth-child(2) { min-width: 0; }
+  .history-explainer { align-items: flex-start; }
+  .history-explainer svg { margin-top: 3px; }
+  .nutrition-summary { gap: 24px; padding: 23px 18px 18px; }
+  .calorie-summary { justify-content: center; gap: 25px; }
+  .calorie-summary .ring { width: 140px !important; height: 140px !important; }
+  .calorie-summary h2 { font-size: 1.875rem; margin-bottom: 15px; }
+  .nutrition-macros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0; border: 0; }
+  .nutrition-macros .macro { padding: 15px 13px; }
+  .nutrition-macros .macro > div:first-child { flex-wrap: nowrap; }
+  .nutrition-macros .macro b { font-size: 1.5rem; }
+  .nutrition-macros .macro small { font-size: .75rem; }
+  .meal-panel { padding: 21px 19px; }
+  .meal-head h2 { font-size: 1.0625rem; }
+  .meal-icon { width: 43px; height: 43px; }
+  .food-entry { gap: 10px; }
+  .meal-macros { gap: 6px; }
+  .meal-macros > span { padding: 5px 8px; }
+  .accuracy-note { padding: 15px; font-size: .75rem; }
+  .progress-metrics { gap: 12px; }
+  .progress-metrics > div { padding: 20px; border-radius: 16px; }
+  .progress-metrics strong { font-size: 2rem; }
+  .heatmap-panel { padding: 21px 18px; }
+  .heatmap-panel .panel-head h2 { font-size: 1rem; max-width: none; }
+  .heatmap-foot > span { max-width: none; }
+  .heatmap-foot { gap: 12px; }
+  .heatmap-day-labels { font-size: .75rem; width: 25px; }
+  .heatmap { gap: 5px 3px; }
+  .heat-cell { width: 12px; height: 12px; min-height: 12px; }
+  .exercise-panel { padding: 22px 14px; }
+  .fitness-modal { padding: 25px 20px !important; }
+}
+
+@media (max-width: 380px) {
+  .main-content { padding-left: 14px; padding-right: 14px; }
+  .panel { padding: 19px 16px; }
+  .week-panel { padding: 17px 11px; }
+  .week-heading h2 small { display: none; }
+  .calorie-summary { gap: 16px; }
+  .calorie-summary .ring { width: 120px !important; height: 120px !important; }
+  .nutrition-summary .ring b { font-size: 1.625rem; }
+  .calorie-summary h2 { font-size: 1.75rem; }
+  .nutrition-macros .macro { padding: 13px 11px; }
+  .nutrition-macros .macro-label { font-size: .8125rem; }
+  .exercise-panel { padding: 20px 12px; }
+}
+
+/* Typography roles inspired by the user's type specimen. */
+.page-title h1,
+.workout-feature h2,
+.routine-card h2,
+.recipe-card h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -.015em;
+  line-height: 1.1;
+}
+.page-title h1 { font-size: clamp(2.625rem, 4vw, 3.375rem); }
+.page-title .eyebrow { font-family: var(--font-sans); font-weight: 500; letter-spacing: .04em; }
+.workout-feature h2 { font-size: clamp(2.75rem, 4.25vw, 3.5rem); }
+.routine-card h2 { font-size: 2.25rem; }
+.recipe-card h2 { font-size: 2.125rem; }
+.brand { font-family: var(--font-sans); font-size: 20px; font-weight: 700; letter-spacing: -.7px; }
+.brand-light, .mobile-wordmark b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 28px;
+  letter-spacing: -.3px;
+}
+.brand-light { margin-left: 7px; }
+.mobile-wordmark { font-family: var(--font-sans); }
+.panel-head h2, .meal-head h2, .week-heading h2 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -.025em; }
+.side-link, .btn, .view-tabs button, .period-tabs button { font-family: var(--font-sans); font-weight: 500; }
+.routine-schedule .eyebrow { font-weight: 500; }
+.routine-schedule strong { font-family: var(--font-sans); font-weight: 600; }
+.big-number,
+.ring b,
+.progress-metrics strong,
+.workout-facts b,
+.quick-stats strong,
+.rest-time,
+.summary-metrics b,
+.nutrition-macros .macro b,
+.recipe-portion b,
+.calorie-summary h2,
+.nutrition-top strong {
+  font-family: var(--font-data);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-synthesis: none;
+  letter-spacing: .005em;
+  line-height: 1.05;
+}
+.big-number { font-size: 3rem; }
+.metric-line .big-number { font-size: 3rem; }
+.progress-metrics strong { font-size: 2.625rem; margin-top: 13px; }
+.workout-facts b { font-size: 2.125rem; margin-bottom: 7px; }
+.quick-stats strong { font-size: 1.875rem; }
+.ring b { font-size: 1.875rem; }
+.nutrition-summary .ring b { font-size: 2.25rem; }
+.nutrition-macros .macro b { font-size: 1.875rem; }
+.calorie-summary h2 { font-size: 2.5rem; }
+.nutrition-top strong { font-size: 2rem; }
+.recipe-portion b { font-size: 2.375rem; }
+.summary-metrics b { font-size: 2rem; }
+.rest-time { font-size: 4rem; }
+.big-number small,
+.progress-metrics strong > span,
+.workout-facts b small,
+.quick-stats em,
+.calorie-summary h2 small {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 1000px) {
+  .brand { font-size: 18px; gap: 6px; }
+  .brand-light { font-size: 25px; margin-left: 5px; }
+}
+@media (max-width: 767px) {
+  .page-title h1 { font-size: 2.625rem; }
+  .workout-feature h2 { font-size: 2.875rem; }
+  .routine-card h2 { font-size: 2.25rem; }
+  .recipe-card h2 { font-size: 2.125rem; }
+  .mobile-wordmark b { font-size: 27px; }
+  .quick-stats strong { font-size: 1.875rem; }
+  .progress-metrics strong { font-size: 2.5rem; }
+  .nutrition-macros .macro b { font-size: 1.875rem; }
+  .calorie-summary h2 { font-size: 2.375rem; }
+  .workout-facts b { font-size: 2rem; }
+  .panel-head h2 { font-size: 1rem; }
+}
+@media (max-width: 380px) {
+  .page-title h1 { font-size: 2.375rem; }
+  .workout-feature h2 { font-size: 2.625rem; }
+  .nutrition-summary .ring b { font-size: 2rem; }
+  .calorie-summary h2 { font-size: 2.125rem; }
+  .view-tabs button { font-size: .8125rem !important; padding: 8px !important; }
+}

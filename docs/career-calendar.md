@@ -1,0 +1,8 @@
+# Career calendar and My Tasks
+
+Career now contains a large month/week/day/agenda calendar, a selected-day schedule, upcoming exam sittings, and academic tasks/deadlines. The gym panel and focus timer are absent from Career. My Tasks is a separate main navigation destination with Timer & tasks, Study progress, and Habits & to-do sections. Old Career habit/progress links route to the corresponding My Tasks sections.
+
+Calendar events use the existing account-owned D1 study_events collection. New events support a custom subject, colour, type, notes, precise times, and weekly recurrence. In week/day views, drag a blank range to create, drag an event to move it, and drag its lower edge to resize. Resize handles also support arrow keys. Mobile users can tap a slot or use Create and edit the exact fields. Month events can be dragged between dates. Recurring moves, edits, and deletion apply to the entire series; moves require confirmation. Undo is available for moves and deletion. Events overlapping in time receive separate columns. Topic/search filters apply to the calendar, schedule, and deadlines. Calendar timezone follows the account preference. This is ADP's own calendar; Google Calendar synchronization is not added.
+
+Validation: TypeScript, production build, 36 data integrity checks. Browser preview checks covered month/week views, range creation, colour selection, exact keyboard time editing and invalid ranges, dragging across days, mouse and keyboard resize, deletion, and navigation to My Tasks/study progress. Existing data tests cover account isolation, persistence, timer accounting, and recurrence across dates. No production records were used for interaction tests. Phone CSS is responsive; real-device touch drag is not claimed.
+

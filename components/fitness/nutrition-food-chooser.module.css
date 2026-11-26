@@ -1,0 +1,48 @@
+/* 72:3029 — separate full-height mobile selection surface. System time and
+   battery are supplied by iOS; do not draw a fake status bar. */
+.content{display:grid;gap:20px;min-width:0}
+.search[data-slot='command']{display:flex;flex-direction:column;gap:0;min-width:0;height:auto;overflow:visible;background:transparent!important;color:#f3f6ff}
+.searchLabel{display:block;background:#252a3b;border:1px solid #ffffff21;border-bottom:0;border-radius:15px 15px 0 0;padding:12px 13px 0;font-size:12px;font-weight:650;color:#f5f5fc}
+.search [data-slot='command-input-wrapper']{background:#252a3b;border:1px solid #ffffff21;border-top:0;border-radius:0 0 15px 15px;min-height:44px;padding:0 13px;height:auto}
+.search [data-slot='command-input-wrapper'] svg{display:none}
+.search [data-slot='command-input']{color:#f2f4ff;font-size:16px!important;min-height:44px;outline:none;padding:0;box-shadow:none;background:transparent!important;border:0!important}
+.search [data-slot='command-input']::placeholder{color:#a7adbf}
+.search:focus-within .searchLabel{border-color:#78c2cf88}
+.search:focus-within [data-slot='command-input-wrapper']{border-color:#78c2cf88}
+.results[data-slot='command-list']{margin-top:20px;max-height:none!important;overflow:visible!important}
+.results [cmdk-list-sizer]{display:grid;gap:20px}
+.group[data-slot='command-group']{border:1px solid #7e97b15f;border-radius:20px;padding:15px 16px 16px!important;background:radial-gradient(ellipse at 0% 0%,#3a9cb377,transparent 49%),radial-gradient(ellipse at 100% 100%,#8363c877,transparent 52%),linear-gradient(145deg,#202a39,#191e2c 70%);box-shadow:inset 0 1px #ffffff14;color:#f4f5ff}
+.group [cmdk-group-heading]{font-size:18px!important;line-height:24px;font-weight:700!important;padding:0 0 10px!important;color:#f4f5ff!important}
+.group [cmdk-group-items]{display:grid;gap:8px}
+.item[data-slot='command-item']{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;min-height:48px;border-radius:999px;border:1px solid #ffffff30;background:linear-gradient(180deg,#43495b,#252938);color:#f3f5ff!important;text-align:center;font-size:14px;font-weight:600;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.item[data-selected='true'],.item:focus-visible{border-color:#94cbd6;background:linear-gradient(180deg,#536575,#303a4a);outline:1px solid #94cbd6}
+.item small{font-size:12px;font-weight:400;color:#c1c7d6}
+.empty{font-size:14px;color:#a9afbf;margin:0;line-height:22px}
+.create{width:100%;min-height:48px;border-radius:999px;border:1px solid #8bd2d06b;background:linear-gradient(180deg,#38666e,#204449);color:#f1feff;font-size:14px;font-weight:650;cursor:pointer;box-shadow:inset 0 1px #ffffff26}
+.create:focus-visible,.back:focus-visible{outline:2px solid #92d9e6;outline-offset:3px}
+.brand,.back{display:none}
+@media(max-width:767px){
+ .surface[data-food-chooser][data-nutrition-sheet][data-slot='dialog-content']{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;transform:none!important;translate:none!important;animation:none!important;overflow-y:auto!important;overscroll-behavior:contain;border:0!important;border-radius:0!important;background:#11141e!important;box-shadow:none!important;padding:max(18px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))!important;gap:0!important;align-content:start!important;color:#f5f6ff!important}
+ .surface [data-slot='dialog-header']{padding:0!important;text-align:left!important;margin:12px 0 18px;gap:10px!important}
+ .surface [data-slot='dialog-title']{font-size:28px!important;line-height:34px!important;letter-spacing:-.35px}
+ .surface [data-slot='dialog-description']{font-size:14px;line-height:20px;color:#a8afc0!important}
+ .surface [data-chooser-desktop-control]{display:none!important}
+ .brand{display:flex;align-items:center;gap:10px;min-height:40px;font-size:20px;font-weight:700;letter-spacing:-.3px}
+ .brand img{width:34px;height:34px;object-fit:contain}
+ .back{display:flex;align-items:center;min-height:44px;width:max-content;max-width:100%;background:none;border:0;color:#c7b6f8;font-size:14px;font-weight:600;padding:0}
+}
+/* 93:3504 — log overview before entering the food selection screen. */
+.overview{display:grid;gap:10px;min-width:0;color:#f1f3fc}
+.overviewSearch{display:grid;gap:9px;padding:14px 16px;background:#1b2030;border:1px solid #8894af40;border-radius:20px}
+.overviewSearch h3{font-size:16px;font-weight:650;margin:0}
+.overviewQuery{display:flex;align-items:center;gap:8px;border:1px solid #ffffff28;border-radius:999px;min-height:44px;background:#252a37;padding:0 12px;color:#aab5c7}
+.overviewQuery input{width:100%;min-width:0;color:#f4f6fc;border:0!important;box-shadow:none!important;background:transparent!important;font-size:16px!important;min-height:44px;outline:none}
+.overviewQuery:focus-within{outline:2px solid #84c8d5;outline-offset:2px}
+.overviewCard{display:grid;gap:0;border:1px solid #7e97b17a;border-radius:20px;padding:13px 16px;background:radial-gradient(ellipse at 0% 0%,#3a9cb377,transparent 49%),radial-gradient(ellipse at 100% 100%,#8363c877,transparent 52%),linear-gradient(145deg,#202a39,#191e2c 70%);box-shadow:inset 0 1px #ffffff14}
+.overviewRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:55px}
+.overviewRow>span{font-size:14px;font-weight:600;line-height:20px}.overviewRow small{display:block;font-size:11px;line-height:16px;color:#aeb5c8;font-weight:400}
+.overviewRow>button,.overviewRow>strong{color:#cbb5ff;font-size:14px;font-weight:600}.overviewRow>button{min-height:44px;min-width:44px;border:0;background:transparent;padding:0;text-align:right}
+.overviewRow :global(.pick){border:0!important;box-shadow:none!important;background:transparent!important;min-height:44px;color:#cbb5ff!important;padding-right:0;font-weight:600}
+.overviewMacros{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.overviewMacros>div{display:grid;gap:4px}.overviewMacros>div:nth-child(2){text-align:center}.overviewMacros>div:last-child{text-align:right}.overviewMacros small{font-size:11px;color:#b2b8c9}.overviewMacros b{font-size:18px}
+.create:disabled{opacity:.65;cursor:not-allowed}
+@media(max-width:767px){.overviewSurface[data-log-overview][data-slot='dialog-content']{height:auto!important;min-height:0!important;max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;gap:10px!important}.overviewSurface [data-slot='dialog-header']{text-align:left!important}}

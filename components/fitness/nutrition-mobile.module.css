@@ -1,0 +1,35 @@
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.rings>div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.rings>div>small{font-size:10px;overflow-wrap:anywhere;color:var(--fm-muted,#a4adbf)}
+.rings>div>b{font-size:12px}
+.ring{position:relative;display:grid;place-items:center;width:64px;height:64px;max-width:100%}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring b{position:relative;font-size:11px;max-width:52px;overflow-wrap:anywhere}
+.meals{display:grid;gap:5px;width:100%}
+.meals>button{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;text-align:left;gap:8px;min-height:48px;border:0;border-radius:10px;background:var(--fm-chip,#262c3d);padding:6px;color:inherit}
+.meals>button>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.meals>button small{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fm-muted,#a4adbf)}
+.meals>button strong{font-size:11px;font-weight:500}
+.micros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.micros>span{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px;background:var(--fm-chip,#262c3d);padding:6px;border-radius:8px}
+.micros small{font-size:10px;color:var(--fm-muted,#a4adbf)}
+.micros b{font-size:11px;font-weight:500}
+@media(min-width:350px) and (max-width:767px){
+  .meals{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .meals>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:67px;padding:4px 1px;text-align:center}
+  .meals>button small{display:none}
+}
+
+@media (min-width: 350px) and (max-width: 767px) {
+  .summaryPair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+  .summaryPair > section { min-width: 0; margin: 0; align-content: start; }
+  .summaryPair section > :global(.fm-card-heading) { flex-wrap: wrap; }
+  .summaryPair :global(.fm-card) { height: 100%; }
+  .summaryPair .micros { grid-template-columns: minmax(0, 1fr); }
+  .summaryPair .micros > span { padding: 2px 0; background: transparent; }
+}

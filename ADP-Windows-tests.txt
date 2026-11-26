@@ -1,0 +1,72 @@
+PASS New accounts initialize with empty history and isolated exercise copies
+PASS Meal quantities compute server-side and ignore forged client nutrients
+PASS Historical nutrition stays unchanged after editing a product
+PASS Recipes calculate full and fractional portions without intermediate rounding
+PASS Cross-account references and deletes are rejected
+PASS Workouts round-trip as normalized exercises and sets
+PASS Completed sets count; incomplete sets never inflate volume or PRs
+PASS Stale device revision is rejected without changing saved sets
+PASS One active workout per account is enforced atomically
+PASS Data persists after closing and reopening the database
+PASS Comma-parsed decimal weights retain precision in the workout database
+PASS Repeated completion submissions return the existing workout without another revision
+PASS Deleting workout cascades its child records but preserves other records
+PASS Negative amounts and invalid dates are rejected
+PASS Account-owned plan import is atomic, idempotent and preserves later edits
+PASS New accounts and empty state have no pretend habits or tasks
+PASS Habit saves are per habit, canonical, reversible and account scoped
+PASS Habit validation rejects invalid dates, IDs, negative, fractional and non-binary values
+PASS To-dos trim text, round-trip, edit and toggle independently for each account
+PASS Habits and to-dos persist through a database restart
+PASS Habit and to-do deletes cannot remove another account records
+PASS Habit graphs preserve gaps, zero values, targets and streak boundaries
+PASS Academic tasks, recurring events and study sessions are owner scoped and round-trip
+PASS Retrying a completed study save cannot duplicate its session or totals
+PASS Academic validation rejects impossible dates, durations and overnight events
+PASS Weekly recurrence respects first date, end date and calendar days across DST
+PASS Study graphs total actual seconds, fill zero days, and handle year-boundary streaks
+PASS Timer derives elapsed time from timestamps, freezes pauses and caps background elapsed time
+PASS New accounts have empty academic history; new records persist after database reopen
+PASS Quote is saved per account and survives a database reopen
+PASS Treadmill defaults on routines, persists completion, and never adds strength volume
+PASS Micronutrients scale from labels, retain historical snapshots and preserve unknown values
+PASS Drag preserves duration, weekly history offset and bounds at midnight
+PASS Overlap layout allocates separate columns and reuses free columns
+PASS Calendar colours reject invalid payloads and default for existing records
+PASS Profile import fills the dashboard once, keeps nutrition targets and isolates accounts
+PASS Profile sync ignores invalid metadata and never invents or overwrites a weight measurement
+PASS Nutrition revisions apply after profile import and preserve subsequent dashboard edits
+PASS Extended calendar and treadmill fields persist and remain account scoped
+PASS Dark glass preferences and task status survive reload and preserve owners
+46 data integrity checks passed.
+✔ tests/data.test.mjs (1492.023502ms)
+PASS nutrition mapping, server-calculated edits, identity scoping, write payloads, pagination and failure handling
+✔ tests/nutrition-logs.test.mjs (925.754643ms)
+PASS finance transfer conservation, recurring forecast/post separation, dates, validation, account ownership/CAS and snooze/cancellation
+✔ tests/redesign-v2.test.mjs (923.408869ms)
+PASS 14 reminder and cross-midnight assertions (timezone, DST, quiet hours, edits, deletion, completion)
+PASS real Web Push encryption and VAPID payload generation (no device delivery)
+✔ tests/reminders.test.mjs (921.094753ms)
+PASS English and Italian decimals keep precision without rounding
+PASS Empty, partial, invalid, mixed separators and out-of-range values are safe
+PASS Backspace and partial decimal strings survive acknowledgement and restart
+PASS Valid edits queue during an in-flight save and use the acknowledged revision
+PASS A lost response and reload retries the exact pending snapshot before newer edits
+PASS Server acknowledgement recovered on load never discards newer local edits
+PASS Offline finish preserves one ID and timestamp across retries and reload
+PASS Double finish taps share one flight and one completed record
+PASS Rest deadlines survive refresh; navigation does not reset them
+PASS Stale device writes block without replacing the local draft
+PASS Storage quota failure is visible; valid cloud save still works
+PASS Corrupt journal content is rejected and never sent
+PASS Previous performance only uses completed sets, and skips empty sessions
+13 workout reliability checks passed.
+✔ tests/workout.test.mjs (911.536068ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1503.783928

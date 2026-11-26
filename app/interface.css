@@ -1,0 +1,51 @@
+/* Focused component layer: Apple-inspired controls, shadcn/ui, Magic UI and daisyUI. */
+:root{--color-base-100:#fff;--color-base-300:#e3e3de;--radius-box:1.25rem}
+.number-ticker{display:inline-block;font-variant-numeric:tabular-nums}
+.summary-strip strong{display:flex;align-items:center;position:relative;gap:0}
+.summary-target{color:#8a8a81;font-size:.75em;font-weight:450;margin-left:3px}
+.summary-habit-ring{--du-size:32px;--du-thickness:3px;margin-left:auto;color:#a77900;box-shadow:inset 0 0 0 3px #e7e6df}
+.summary-habit-ring svg{color:#857659}
+.workspace-loading{--color-base-100:#fff;--color-base-300:#deded7}
+.loading-heading{height:46px;width:min(440px,80%);margin-bottom:34px}
+.loading-summary{height:143px;border-radius:20px}
+.loading-panel{min-height:300px;border-radius:24px}
+.career-workspace{gap:0;min-width:0}
+.career-workspace .workspace-tabs{display:flex;align-items:center;width:fit-content;max-width:100%;height:auto;min-height:54px;padding:5px;gap:4px;border:1px solid #ffffffd9;border-radius:18px;background:#ffffff63;box-shadow:inset 0 1px 0 #fff,0 5px 22px #17171306;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);margin:0 0 26px;overflow:visible}
+.career-workspace .workspace-tabs button{border:0!important;min-height:44px;height:auto;border-radius:13px;padding:10px 17px;font-weight:550;font-size:14px;line-height:1.3;flex:1;color:#66665f;background:transparent;transition:background .2s,box-shadow .2s,color .2s}
+.career-workspace .workspace-tabs button[data-state=active]{background:#fff;color:#181818;box-shadow:0 2px 8px #0000000c,inset 0 0 0 1px #00000007}
+.career-workspace .workspace-tabs button:hover{color:#111;background:#ffffffb0}
+.career-workspace .workspace-tabs button:focus-visible{outline:2px solid #8f7000;outline-offset:3px;box-shadow:none}
+.career-workspace [data-slot=tabs-content]{min-width:0}
+.career-workspace [data-slot=tabs-content][data-state=inactive]{display:none}
+.summary-strip>button{transition:border-color .2s,box-shadow .2s,transform .2s}
+@media(hover:hover){.summary-strip>button:hover{border-color:#fff;box-shadow:0 10px 25px #17171309;transform:translateY(-2px)}}
+.top-avatar{min-width:44px;min-height:44px}
+.text-action{min-height:44px}
+.main-content>.magic-blur-fade{animation:none}
+@media(max-width:767px){
+ .app-column{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+ .mobile-dock{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:72px;padding:6px;border:1px solid #ffffffc4!important;border-radius:28px;background:#f1f1eddb!important;backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);box-shadow:0 8px 32px #15151019,inset 0 1px 0 #fff}
+ .mobile-dock>button{border-radius:22px;min-width:0;min-height:58px;gap:3px;transition:background .2s,color .2s}
+ .mobile-dock>button.selected{background:#ffffffdc;box-shadow:0 2px 6px #00000007}
+ .mobile-dock>button.selected>span{height:25px;padding:0;background:transparent;border-radius:0}
+ .mobile-dock>button.selected svg{stroke-width:2.2}
+ .mobile-dock>button.selected small{font-weight:700}
+ .mobile-dock>button:focus-visible{outline-offset:1px}
+ .career-workspace .workspace-tabs{width:100%;gap:2px;padding:4px;border-radius:17px;margin-bottom:23px}
+ .career-workspace .workspace-tabs button{font-size:12px;padding:9px 6px;gap:5px;min-width:0;white-space:normal}
+ .career-workspace .workspace-tabs button svg{width:14px;flex-shrink:0}
+ .floating-focus{bottom:calc(100px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:380px){.career-workspace .workspace-tabs button{font-size:12px}.career-workspace .workspace-tabs button svg{display:none}.summary-habit-ring{--du-size:27px}.mobile-dock{left:9px;right:9px}}
+@media(prefers-reduced-motion:reduce){
+ .magic-blur-fade{opacity:1!important;filter:none!important;transform:none!important}
+ .summary-strip>button:hover{transform:none}
+ .du-skeleton{animation:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ .mobile-dock,.career-workspace .workspace-tabs,.topbar{background:#f2f2ee!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .panel,.summary-strip>button{background:#fff!important;backdrop-filter:none!important}
+ .panel.today-training{background:#171717!important}
+}
+@media(prefers-contrast:more){.panel,.summary-strip>button,.career-workspace .workspace-tabs,.mobile-dock{border:1px solid #777!important}.summary-strip small,.summary-target{color:#555}.career-workspace .workspace-tabs button[data-state=active]{outline:1px solid #222}}
+.calorie-ring b .number-ticker,.calorie-ring b .number-ticker>[aria-hidden=true]{font:inherit;color:inherit;margin-top:0}

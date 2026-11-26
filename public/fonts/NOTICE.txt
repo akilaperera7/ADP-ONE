@@ -1,0 +1,18 @@
+Fonts used by ADP Fitness
+
+Instrument Serif — Copyright 2022 The Instrument Serif Project Authors
+https://github.com/Instrument/instrument-serif
+
+Barlow Condensed — Copyright 2017 The Barlow Project Authors
+https://github.com/jpt/barlow
+
+Manrope — Copyright 2019 The Manrope Project Authors
+https://github.com/googlefonts/manrope
+
+Retrieved from the official Google Fonts repository. Each font is licensed under the SIL Open Font License 1.1; see the accompanying LICENSE files. WOFF files are lossless webfont containers of the supplied fonts.
+
+Doto — Copyright 2024 The Doto Project Authors
+https://github.com/oliverlalan/Doto
+Licensed under SIL Open Font License 1.1. See LICENSE-doto.txt.
+
+Mobile font assets: Manrope is additionally packaged as WOFF2. Doto Rounded 650 is a static instance of Doto at wght=650, ROND=100, supplied as WOFF2 and TrueType for consistent web rendering. The original SIL Open Font Licenses apply.

@@ -1,0 +1,43 @@
+@media (max-width:767px) {
+ .one-root .fm-training .fm-training-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .one-root .fm-training .fm-training-actions button {min-height:44px;border:1px solid #786488;border-radius:24px;background:linear-gradient(#292536,#151121);color:#f4f0fa;font-size:14px}
+ .one-root .fm-training-hero {position:relative;isolation:isolate;overflow:hidden;min-height:134px;padding:8px 12px;border:1px solid #9061bd;background:linear-gradient(127deg,#492962,#21152f 59%,#442466)}
+ .one-root .fm-training-hero>div {flex:none;width:54%;z-index:1;gap:4px}
+ .one-root .fm-training-hero img {position:absolute;right:0;bottom:0;width:49%;height:100%;object-fit:cover;object-position:center;border-radius:0;mix-blend-mode:lighten;pointer-events:none}
+ .one-root .fm-training-hero .fm-primary {width:100%;min-height:44px;padding:5px 8px;border-radius:24px;border:1px solid #9073ab;background:linear-gradient(#72528e,#49355b);color:#faf6ff}
+ .one-root .fm-training-analytics button {min-height:77px;border:1px solid #6a4d87;background:linear-gradient(140deg,#362342,#21192d 68%,#412855)}
+ .one-root .fm-training-routines {align-self:flex-end;min-height:44px;color:#d8bdf5;padding:0 8px;background:transparent}
+ .one-root[data-screen="calendar"] .view-month .fm-calendar-actions {display:block!important}
+ .one-root[data-screen="calendar"] .view-month .fm-calendar-actions>:not(:first-child) {display:none}
+ .one-root[data-screen="calendar"] .view-month .fm-calendar-actions>button:first-child {width:100%;min-height:44px;border-radius:24px;border:1px solid #538486;background:linear-gradient(#2e585f,#1c4149);font-size:14px;color:white}
+ .one-root[data-screen="calendar"] .view-month .tile-month {width:100%;border:1px solid #363d54;border-radius:20px;background:#1c2030;padding:0 8px 8px}
+ .one-root[data-screen="calendar"] .view-month .planner-weekdays {border:none;padding:0;margin:0;background:none}
+ .one-root[data-screen="calendar"] .view-month .planner-weekdays span {padding:10px 0}
+ .one-root[data-screen="calendar"] .view-month .planner-month-grid {gap:0}
+ .one-root[data-screen="calendar"] .view-month .planner-day {height:44px;min-height:44px;aspect-ratio:auto;background:transparent;border:none!important;box-shadow:none}
+ .one-root[data-screen="calendar"] .view-month .planner-day.selected {background:#534571!important;box-shadow:none}
+ .one-root[data-screen="calendar"] .view-month .planner-day.selected .planner-day-select {color:#85f0e5}
+ .one-root[data-screen="calendar"] .view-month .planner-day.outside {visibility:hidden}
+ .fm-month-summary {display:grid;gap:8px;padding-top:8px}
+ .fm-month-summary dl {margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .fm-month-summary dl>div {display:grid;gap:4px;min-width:0;padding:8px;border:1px solid #35515d;border-radius:12px;background:linear-gradient(130deg,#213e48,#1e2836)}
+ .fm-month-summary dt,.fm-month-upcoming span,.fm-month-upcoming p {font-size:11px;color:#b2bbc9}
+ .fm-month-summary dd {margin:0;color:#7de4de;font-size:18px;font-weight:600}
+ .fm-month-upcoming {background:linear-gradient(135deg,#233a46,#1c2030 62%,#3b3050);padding:10px 14px;border:1px solid #46546b;border-radius:18px}
+ .fm-month-upcoming h3 {margin:0;font-size:15px;color:#f5f7ff}
+ .fm-month-upcoming button,.fm-month-links {display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .fm-month-upcoming button {width:100%;min-height:44px;text-align:left;background:none}
+ .fm-month-upcoming strong {font-size:13px;color:#ecf1fa;overflow-wrap:anywhere}
+ .fm-month-upcoming span {white-space:nowrap}
+ .fm-month-links>* {min-height:44px;display:grid;place-items:center;padding:0 8px;color:var(--fm-cyan,#78dcd9);font-size:12px;background:transparent}
+ .light .fm-month-summary dl>div,.light .fm-month-upcoming,.light .one-root[data-screen="calendar"] .view-month .tile-month {background:#edf3f7;border-color:#a5b9c5}
+ .light .fm-month-summary :is(dd,h3,strong) {color:#143740}
+ .light .fm-month-summary :is(dt,span,p) {color:#425560}
+}
+@media(max-width:767px) {
+ .one-root[data-screen="calendar"] .view-month .planner-nav {display:none}
+ .one-root[data-screen="calendar"] .view-month .planner-page-head>div {width:100%}
+ .fm-month-heading {display:flex;align-items:center;width:100%;gap:4px}
+ .fm-month-heading span {flex:1;color:var(--muted);font-size:12px}
+ .fm-month-heading button {min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:transparent;border:0}
+}

@@ -1,0 +1,232 @@
+/* ADP One canonical Home (10:664) and shared dock (1:99).
+   Preserve existing dynamic values, controls, assets and scroll behavior. */
+.dark [data-screen="home"] .one-home-hero {
+  background: linear-gradient(110deg,#17636a,#142a39) !important;
+  border: 1px solid #547d8e !important;
+  border-radius: 24px !important;
+  min-height: 74px !important;
+  padding: 12px 14px !important;
+  box-shadow: inset 0 1px 2px #b3f7fa24,0 5px 12px #05091255 !important;
+}
+.dark [data-screen="home"] .one-home-hero .one-hero-wave,
+.dark [data-screen="home"] .one-home-hero::after { display: none !important; }
+[data-screen="home"] .one-hero-copy h2 { font-size: 21px !important; font-weight: 650 !important; letter-spacing: -.35px; }
+[data-screen="home"] .one-hero-copy p { font-size: 12px !important; }
+.dark [data-screen="home"] :is(.one-agenda,.v2-nutrition-card,.v2-weight-card) {
+  background: linear-gradient(120deg,#273b49,#1b2635) !important;
+  border: 1px solid #547d8e !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px 2px #b3f7fa24,0 5px 12px #05091255 !important;
+}
+[data-screen="home"] .one-actions button { min-height: 44px; height: 48px; border-radius: 14px; font-size: 14px; }
+.dark [data-screen="home"] .one-actions button { background: #205d64 !important; border-color: #80c7dd46 !important; box-shadow: inset 0 1px 2px #b0fff430,0 5px 8px #05091255 !important; }
+[data-screen="home"] .one-ring-item small { white-space: normal; overflow-wrap: anywhere; }
+.one-root button:focus-visible, .one-root a:focus-visible, .one-root input:focus-visible, .one-root select:focus-visible { outline: 2px solid #7fe2e5 !important; outline-offset: 3px; }
+@media (max-width:1023px) {
+  .one-root .v2-brandbar > button strong { font-size: 17px; }
+  .one-root .v2-brandbar > div button { border-radius: 22px; }
+  .dark .one-root .v2-brandbar > div button:last-child { background: #253644; }
+  [data-screen="home"] .one-page-head h1 { font-size: 28px !important; }
+  [data-screen="home"] .one-ring-item { min-height: 76px; }
+  .one-root .one-tabbar { height: 64px !important; gap: 3px; padding: 3px !important; }
+  .dark .one-root .one-tabbar { background: linear-gradient(148deg,#343d50,#262c3d) !important; border-color: #b7daff63 !important; box-shadow: inset 0 1px 3px #c8d9ff24,0 6px 14px #06091566 !important; }
+  .one-root .one-tabbar::before { inset: 1px 22px auto; height: 1px; background: linear-gradient(90deg,transparent,#e0ebff55,transparent); }
+  .one-root .one-tabbar > button { min-height: 44px; border-radius: 15px; }
+  .one-root .one-tabbar > button > span img { width: 24px; height: 24px; object-fit: contain; }
+  .dark .one-root .one-tabbar > button:not(.v2-home-tab).is-current { background: linear-gradient(145deg,#276269,#243b4d) !important; }
+  .dark .one-root.v2-training .one-tabbar > button:not(.v2-home-tab).is-current { background: linear-gradient(145deg,#62408a,#38294f) !important; }
+  .one-root .one-tabbar .v2-home-tab, .one-root .one-tabbar .v2-home-tab.is-current { background: transparent !important; box-shadow: none !important; border: 0 !important; transform: none; }
+  .one-root .one-tabbar .v2-home-tab::before { display: none; }
+  .one-root .one-tabbar .v2-home-tab > span { width: 50px !important; height: 50px !important; border-radius: 50% !important; margin-top: -22px !important; background: linear-gradient(145deg,#b2a4f6,#514479) !important; border: 1px solid #e6d9ffb0 !important; box-shadow: inset 0 1px 3px #ffffff40,0 0 10px #a88cff50 !important; }
+  .dark .one-root .one-tabbar > button small { color: #a4adbf !important; }
+  .dark .one-root .one-tabbar > button.is-current small { color: #c5b4ff !important; }
+}
+@media (prefers-reduced-motion: reduce) { .one-root .one-tabbar * { transition: none !important; } }
+
+/* Screenshot QA 2026-11-24: keep actual data and interaction handlers intact.
+   Desktop academic tiles follow the rectangular summary cards in Figma 22:2034.
+   Retire legacy pearl controls in dark mode only; preserve disabled semantics. */
+html.dark .one-root :is(.btn.secondary,.icon-btn,.pick,.date-control,.view-tabs,.workspace-tabs,.period-tabs,.range-control) {
+  background: #262c3d !important;
+  border-color: #536579 !important;
+  color: #e6ecf8 !important;
+  box-shadow: inset 0 1px 2px #b3f7fa14 !important;
+}
+html.dark .one-root :is(.view-tabs,.workspace-tabs,.period-tabs,.range-control) button {
+  color: #c3cbd9 !important;
+  background: transparent !important;
+}
+html.dark .one-root :is(.view-tabs,.workspace-tabs,.period-tabs,.range-control) button:is([data-state="active"],[aria-pressed="true"],[aria-selected="true"],.is-selected,.active) {
+  color: #f4f5fd !important;
+  background: #205d64 !important;
+}
+html.dark .one-root .v2-segments { background: #222e40 !important; }
+html.dark .one-root .v2-segments button[aria-pressed="true"] { background: #205d64 !important; color: #f4f5fd !important; }
+html.dark .one-root .btn.primary { background: #205d64 !important; color: #f4f5fd !important; border-color: #75c8c944 !important; }
+html.dark .one-root.v2-training .btn.primary,html.dark .one-root.v2-training :is(.workspace-tabs,.period-tabs,.range-control) button:is([data-state="active"],[aria-pressed="true"],[aria-selected="true"]) {
+  background: #68449d !important; color: #f4f5fd !important;
+}
+html.dark .one-root :is(.btn,.icon-btn,.pick):disabled { opacity: .55; cursor: not-allowed; }
+html.dark .one-root :is(.habit-detail-chart-heading select,.one-legacy select,.one-legacy input[type="date"],.one-legacy input[type="time"]) {
+  color-scheme: dark; color: #e6ecf8 !important; background-color: #262c3d !important; border-color: #536579 !important;
+}
+html.dark .one-root[data-screen="academics"] .one-three-metrics { min-width: 0; }
+/* Specificity overrides the inherited aspect-ratio:1 on the academic tiles. */
+@media (min-width:1024px) {
+  .one-root[data-screen="academics"] .one-three-metrics { margin: 2px 0 4px; gap: 12px; }
+  .one-root[data-screen="academics"] .one-three-metrics .one-metric {
+    aspect-ratio: auto !important; width: 100%; min-height: 108px; height: auto;
+    border-radius: 20px !important; padding: 16px !important;
+    flex-direction: column; align-items: flex-start; justify-content: center; text-align: left;
+    gap: 8px;
+  }
+  html.dark .one-root[data-screen="academics"] .one-three-metrics .one-metric {
+    background: #1c2130 !important; border-color: #363b50 !important;
+  }
+  .one-root[data-screen="academics"] .one-three-metrics .one-metric > svg { width: 20px; height: 20px; }
+  .one-root[data-screen="academics"] .one-three-metrics .one-metric strong { font-size: 26px; line-height: 1.15; }
+  .one-root[data-screen="academics"] .one-three-metrics .one-metric span { font-size: 12px; }
+  .one-root[data-screen="academics"] .one-study-grid { grid-column: 1 / -1; }
+  .one-root[data-screen="settings"] .one-content { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; align-items: start; }
+  .one-root[data-screen="settings"] .one-content > * { grid-column: 1 / -1; min-width: 0; }
+  .one-root[data-screen="settings"] .one-content > .one-panel { grid-column: auto; margin: 0; }
+}
+@media (max-width:1023px) {
+  .one-root[data-screen="academics"] .one-three-metrics { gap: 7px; margin: 7px 0; }
+  .one-root[data-screen="academics"] .one-three-metrics .one-metric { max-width: 86px; min-height: 0; width: 100%; justify-self: center; padding: 5px !important; gap: 3px; }
+  .one-root[data-screen="academics"] .one-three-metrics .one-metric strong { font-size: 16px; }
+  .one-root[data-screen="academics"] .one-three-metrics .one-metric > svg { width: 19px; height: 19px; }
+  .one-root[data-screen="my-tasks"] .v2-habit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .one-root[data-screen="my-tasks"] .v2-habit-grid .one-panel { min-width: 0; padding: 9px; overflow-wrap: anywhere; }
+}
+
+/* Round 3: actual Windows captures 2026-11-24T10-28-35-244Z.
+   Canonical frames: Home 10:664, Calendar 7:578, Workout 7:967, Habits 10:913.
+   Existing data, accessible inputs, SVG assets and action handlers remain authoritative. */
+html.dark .one-root[data-screen="calendar"] .planner-views {
+  background: #262c3d !important; border: 1px solid #363b50 !important;
+}
+html.dark .one-root[data-screen="calendar"] .planner-views > button {
+  background: transparent !important; color: #c3cbd9 !important;
+}
+html.dark .one-root[data-screen="calendar"] .planner-views > button[aria-pressed="true"] {
+  background: #514579 !important; color: #f4f5fd !important;
+}
+html.dark .one-root[data-screen="calendar"] .planner-tools :is(input,select),
+html.dark .one-root[data-screen="calendar"] .planner-search {
+  background: #262c3d !important; border-color: #536579 !important;
+  color: #e6ecf8 !important; color-scheme: dark;
+}
+html.dark .one-root[data-screen="calendar"] .planner-tools .planner-search input {
+  background: transparent !important; border: 0 !important;
+}
+html.dark .one-root[data-screen="calendar"] .planner-tools-toggle { color: #7fe2e5 !important; }
+html.dark .one-root[data-screen="calendar"] .planner-tools :is(input,select)::placeholder { color: #a4adbf !important; }
+html.dark .one-root[data-screen="calendar"] .planner-time-column.today { background-color: #7fe2e50a !important; }
+html.dark .one-root[data-screen="workout"] .training-set-input {
+  background: #30233f !important; color: #f4f5fd !important; border: 1px solid #70568c !important;
+  border-radius: 12px !important; min-height: 44px;
+}
+html.dark .one-root[data-screen="workout"] .training-set-input[aria-invalid="true"] { border: 2px solid #f2a2ae !important; }
+html.dark .one-root[data-screen="workout"] .training-set-input::placeholder { color: #bfb0d2 !important; }
+html.dark .one-root[data-screen="workout"] .training-check {
+  background: #2a203c !important; color: #c5b4ff !important; border: 1px solid #8061a6 !important;
+  border-radius: 12px !important;
+}
+html.dark .one-root[data-screen="workout"] .training-check[aria-checked="true"] {
+  background: #5d3b88 !important; color: #fff !important; border-color: #c5a0f3 !important;
+}
+html.dark .one-root[data-screen="workout"] .training-add-set {
+  background: linear-gradient(115deg,#9656d5,#6335aa) !important; color: #fff !important;
+  border: 1px solid #b388e5 !important; border-radius: 14px !important;
+}
+html.dark .one-root[data-screen="workout"] :is(.training-set-input,.training-check,.training-add-set):disabled { opacity: .5; cursor: not-allowed; }
+html.dark .one-root[data-screen="workout"] .training-check[aria-checked="false"] svg { opacity: .45; }
+html.dark .one-root[data-screen="workout"] .workout-toolbar { background: #1d142a !important; }
+html.dark .one-root[data-screen="progress"] :is(.big-number,.chart-headline strong,.summary-rows strong) { color: #f4f5fd !important; }
+html.dark .one-root[data-screen="progress"] :is(.summary-rows,.chart-headline,.measurement-history) { color: #c3cbd9; }
+/* Distinct colored habit cards, with actual recorded days and streaks. */
+html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .one-panel {
+  --habit-bright: #6be6c6; --habit-surface: #153d36; --habit-low: #132d2d;
+  background: linear-gradient(145deg,var(--habit-surface),var(--habit-low)) !important;
+  border-color: color-mix(in srgb,var(--habit-bright) 40%,transparent) !important;
+  margin: 0; border-radius: 17px !important;
+}
+html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .one-panel:nth-child(4n+2) { --habit-bright: #bca2ff; --habit-surface: #30234b; --habit-low: #251c3b; }
+html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .one-panel:nth-child(4n+3) { --habit-bright: #f2b66c; --habit-surface: #4d3624; --habit-low: #342820; }
+html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .one-panel:nth-child(4n+4) { --habit-bright: #69c9f5; --habit-surface: #17354c; --habit-low: #182d40; }
+html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid h3 svg { color: var(--habit-bright); flex-shrink: 0; }
+html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span { background: color-mix(in srgb,var(--habit-bright) 20%,var(--habit-low)); }
+html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.filled { background: var(--habit-bright); }
+.one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap { gap: 4px; margin-block: 10px; }
+.one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span { height: 10px; }
+.one-root[data-screen="my-tasks"] .v2-habit-grid h3 { font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  /* Fit more live content above the dock, while allowing extra real records to scroll. */
+  .one-root[data-screen="home"] .one-content { padding-top: 10px !important; padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
+  .one-root[data-screen="home"] .one-preview-banner { padding-block: 4px; margin-bottom: 5px; }
+  .one-root[data-screen="home"] .one-home-head { min-height: 0; margin-block: 3px !important; }
+  .one-root[data-screen="home"] .one-home-hero { height: auto !important; min-height: 66px !important; padding: 10px 14px !important; }
+  .one-root[data-screen="home"] .one-rings { margin-block: 5px !important; }
+  .one-root[data-screen="home"] .one-ring-item { min-height: 74px; gap: 1px; }
+  .one-root[data-screen="home"] .one-ring-item small { margin-top: 1px; font-size: 10px; }
+  .one-root[data-screen="home"] .one-ring { width: 52px !important; height: 52px !important; }
+  .one-root[data-screen="home"] .one-ring > span { width: 44px !important; height: 44px !important; }
+  .one-root[data-screen="home"] .one-panel { margin-bottom: 7px !important; }
+  .one-root[data-screen="home"] .v2-nutrition-card { padding: 9px 12px !important; }
+  .one-root[data-screen="home"] .v2-nutrition-card .nutrition-composition { grid-template-columns: 92px minmax(0,1fr); gap: 10px; }
+  .one-root[data-screen="home"] .v2-nutrition-card .nutrition-orbits { max-width: 92px; }
+  .one-root[data-screen="home"] .v2-nutrition-card .nutrition-bars > div { margin-block: 3px; }
+  .one-root[data-screen="home"] .v2-nutrition-card .nutrition-bars small { font-size: 10px; }
+  .one-root[data-screen="home"] .v2-nutrition-card .nutrition-tiles { margin-top: 5px; }
+  .one-root[data-screen="home"] .v2-nutrition-card .nutrition-tiles span { padding: 4px; overflow-wrap: anywhere; }
+  .one-root[data-screen="home"] .v2-weight-card { padding: 9px 12px !important; min-height: 62px; }
+  .one-root[data-screen="home"] .v2-weight-card > svg:not(:last-child) { width: 42%; max-height: 42px; }
+  .one-root[data-screen="home"] .one-actions { margin-top: 6px; }
+  .one-root[data-screen="home"] .one-actions button { font-size: 13px; gap: 6px; }
+}
+@media (min-width:1024px) {
+  .one-root[data-screen="my-tasks"] .v2-habit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+  .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap { max-width: 260px; }
+  .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span { height: 14px; }
+  .one-root[data-screen="nutrition"] .nutrition-composition { grid-template-columns: minmax(120px,160px) minmax(0,1fr); gap: 20px; }
+  .one-root[data-screen="nutrition"] .nutrition-orbits { max-width: 138px; }
+}
+
+/* Round 4 — mobile secondary forms (Figma transaction editor 21:2068).
+   Radix dialogs are portalled outside .one-root. Use the root theme, not a
+   descendant selector. Keep existing modal semantics and real form fields. */
+@media (max-width: 767px) {
+  .fitness-modal[data-slot="dialog-content"] {
+    box-sizing: border-box; width: calc(100% - 32px) !important;
+    max-width: 430px !important; max-height: calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) !important;
+    overflow-y: auto !important; overflow-x: hidden; overscroll-behavior: contain;
+    border-radius: 20px !important; padding: 16px !important; gap: 12px !important;
+    scroll-padding-block: 16px; -webkit-overflow-scrolling: touch;
+  }
+  .fitness-modal [data-slot="dialog-header"] { text-align: left; padding-right: 32px; gap: 5px; }
+  .fitness-modal [data-slot="dialog-title"] { font-size: 22px !important; line-height: 1.2; padding-right: 0 !important; }
+  .fitness-modal [data-slot="dialog-description"] { font-size: 12px; line-height: 1.45; }
+  .fitness-modal form { min-width: 0; }
+  .fitness-modal .field { min-width: 0; gap: 5px; margin-block: 8px; }
+  .fitness-modal .field > span { font-size: 12px !important; font-weight: 600; }
+  .fitness-modal .field :is(input:not([type=checkbox]):not([type=radio]),select,textarea), .fitness-modal .pick {
+    box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; font-size: 16px !important; border-radius: 12px !important;
+  }
+  .fitness-modal .field textarea { min-height: 88px; resize: vertical; }
+  .fitness-modal form > .btn, .fitness-modal .transaction-confirmation > .btn {
+    width: 100%; min-height: 44px; margin: 8px 0 0 !important; border-radius: 14px !important; white-space: normal;
+  }
+  .fitness-modal :is(button,input,select,textarea):focus-visible { outline: 2px solid #7fe2e5 !important; outline-offset: 2px; }
+  html.dark .fitness-modal[data-slot="dialog-content"] { background: #1c2130 !important; color: #f4f5fd !important; border-color: #363b50 !important; }
+  html.dark .fitness-modal :is([data-slot="dialog-title"],.field input,.field select,.field textarea,.pick) { color: #f4f5fd !important; }
+  html.dark .fitness-modal :is([data-slot="dialog-description"],.field > span,.field > small) { color: #a4adbf !important; }
+  html.dark .fitness-modal .field :is(input:not([type=checkbox]):not([type=radio]),select,textarea), html.dark .fitness-modal .pick, html.dark .fitness-modal .unit-input { background: #262c3d !important; border-color: #363b50 !important; color-scheme: dark; }
+  html.dark .fitness-modal .unit-input input { background: transparent !important; }
+  html.dark .fitness-modal .field :is(input,select,textarea)[aria-invalid="true"] { border-color: #f2a2ae !important; }
+  html.dark .fitness-modal .btn.primary { background: #205d64 !important; color: #f4f5fd !important; border-color: #75c8c944 !important; }
+  html.dark .fitness-modal .btn.secondary { background: transparent !important; color: #c5b4ff !important; border: 1px solid #536579 !important; }
+  html.dark .fitness-modal [role="alert"] { color: #f2a2ae !important; }
+  html.dark .fitness-modal .btn:disabled { opacity: .55; }
+  .fitness-modal .transaction-confirmation { display: grid; gap: 8px; }
+}

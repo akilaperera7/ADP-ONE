@@ -1,0 +1,86 @@
+TAP version 13
+# PASS calendar boundary, genuine overlap and self-exclusion
+# PASS overnight overlap, midnight exclusion and date changes preserving duration
+# PASS future weekly series, weekday mismatch and recurrence end limits
+# PASS reminder time zones, DST, malformed input and scheduling
+# PASS nutrition storage routing and duplicate deletion protection
+# Subtest: tests/mobile-finalization.test.mjs
+ok 1 - tests/mobile-finalization.test.mjs
+  ---
+  duration_ms: 845.326488
+  type: 'test'
+  ...
+# PASS inclusive periods, date bounds, DST, coverage and partial nutrients
+# Subtest: tests/nutrition-period.test.mjs
+ok 2 - tests/nutrition-period.test.mjs
+  ---
+  duration_ms: 717.267368
+  type: 'test'
+  ...
+# PASS separate document keys and preview restoration
+# PASS invalid and cross-course documents rejected
+# PASS resource URL validation
+# PASS corrupt storage and storage failure handling
+# PASS unknown course error response narrowing and fallback
+# Subtest: tests/preview-documents.test.mjs
+ok 3 - tests/preview-documents.test.mjs
+  ---
+  duration_ms: 562.080721
+  type: 'test'
+  ...
+# PASS study session timezone, DST, invalid dates, duration and future-time validation
+# Subtest: tests/study-time.test.mjs
+ok 4 - tests/study-time.test.mjs
+  ---
+  duration_ms: 780.902493
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2919.250641
+TAP version 13
+# PASS 14 reminder and cross-midnight assertions (timezone, DST, quiet hours, edits, deletion, completion)
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@block65/webcrypto-web-push' imported from /tmp/adp-final/tests/reminders.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:643:36)
+#     at TracingChannel.tracePromise (node:diagnostics_channel:344:14) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: tests/reminders.test.mjs
+not ok 1 - tests/reminders.test.mjs
+  ---
+  duration_ms: 1219.73209
+  type: 'test'
+  location: '/tmp/adp-final/tests/reminders.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1227.77058

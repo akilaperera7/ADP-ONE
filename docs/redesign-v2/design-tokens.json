@@ -1,0 +1,168 @@
+{
+  "metadata": {
+    "name": "ADP One",
+    "version": "v2 2026-11-23 - notifications, new branding, center Home nav",
+    "type": "design target, not production CSS",
+    "canvas_mobile_px": [
+      390,
+      844
+    ],
+    "preview_note": "Mockup images contain illustrative data; read production database instead."
+  },
+  "colors": {
+    "bg": "#071521",
+    "bg_secondary": "#091B2B",
+    "surface": "#122438",
+    "surface_elevated": "#192C43",
+    "surface_high": "#23344E",
+    "glass": "rgba(27,45,67,0.76)",
+    "glass_border": "rgba(196,219,255,0.17)",
+    "text_primary": "#F6FAFF",
+    "text_secondary": "#B8C6D8",
+    "text_muted": "#8193AA",
+    "mint": "#56E6C8",
+    "cyan": "#47C9F2",
+    "lavender": "#B89BFF",
+    "violet": "#9C79EC",
+    "success": "#58E2B1",
+    "warning": "#F4C66D",
+    "danger": "#FF7992",
+    "training_bg": "#0D0619",
+    "training_surface": "#1C1033",
+    "training_violet": "#C05BFF",
+    "training_magenta": "#E15BFF",
+    "training_background_overlay_opacity": 0.07
+  },
+  "typography": {
+    "family_css": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", Inter, system-ui, sans-serif",
+    "display_px": 32,
+    "screen_title_px": 28,
+    "section_title_px": 18,
+    "body_px": 15,
+    "caption_px": 12,
+    "micro_px": 11,
+    "kpi_px": 24,
+    "weight_heading": 700,
+    "weight_body": 400,
+    "line_height_body": 1.35,
+    "letter_spacing_title_em": -0.03
+  },
+  "spacing_px": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32
+  ],
+  "radii_px": {
+    "chip": 10,
+    "control": 14,
+    "card": 20,
+    "hero": 24,
+    "bottom_nav": 28,
+    "pill": 999
+  },
+  "sizing_px": {
+    "viewport_w": 390,
+    "viewport_h": 844,
+    "side_gutter": 16,
+    "content_max_w": 480,
+    "card_padding": 16,
+    "card_gap": 12,
+    "section_gap": 20,
+    "bottom_nav_h": 64,
+    "bottom_nav_side_margin": 12,
+    "tap_target_min": 44,
+    "text_input_h": 46,
+    "primary_button_h": 48,
+    "tab_h": 40,
+    "icon_base": 20,
+    "icon_navigation": 21,
+    "icon_stroke": 1.9,
+    "circle_metric_diameter": 88,
+    "circle_compact_diameter": 76,
+    "micro_chip_h": 27,
+    "calendar_hour_height": 60
+  },
+  "effects": {
+    "card_blur_px": 16,
+    "card_border_px": 1,
+    "shadow_1": "0 8px 24px rgba(0,0,0,.24)",
+    "shadow_2": "0 14px 36px rgba(0,0,0,.32)",
+    "active_ring": "0 0 0 1px rgba(86,230,200,.65), 0 0 16px rgba(86,230,200,.18)",
+    "training_glow": "0 0 18px rgba(192,91,255,.35)",
+    "training_background_policy": "abstract purple energy only; no portrait/face in upper-right header or background"
+  },
+  "icons": {
+    "library": "Lucide icons (consistent outline, rounded caps and joins; NO emojis)",
+    "stroke_width": 1.9,
+    "default_size": 20,
+    "nav_size": 21,
+    "navigation": {
+      "order": [
+        "Academics",
+        "Financials",
+        "Home",
+        "Training",
+        "Calendar"
+      ],
+      "shape": "raised liquid-glass center Home",
+      "icon_family_status": "proposal required, generic icons rejected",
+      "glyph_approval_required": true,
+      "design": "rounded, coherent custom duotone glyphs, 24x24 SVG viewBox, 1.9-2px optical stroke"
+    },
+    "secondary": {
+      "Nutrition": "utensils",
+      "Habits": "check-circle-2",
+      "Tasks": "list-checks",
+      "Study": "book-open",
+      "Weight": "scale",
+      "Timer": "timer",
+      "Progress": "chart-no-axes-column-increasing",
+      "Settings": "settings-2",
+      "Add": "plus",
+      "Search": "search",
+      "Notifications": "bell",
+      "Back": "chevron-left",
+      "Next": "chevron-right",
+      "Streak": "flame",
+      "Money": "wallet",
+      "Goals": "target",
+      "Edit": "pencil",
+      "Delete": "trash-2",
+      "More": "ellipsis",
+      "Expand": "chevron-down"
+    }
+  },
+  "component_rules": {
+    "cards": "20px radius; consistent 16px padding; translucent solid backing; 1px low-contrast border",
+    "top_buttons": "44x44 tap area, 14px radius, never unlabelled unless standard icon",
+    "bottom_nav": "64px floating glass dock, centered Home raised liquid-glass bulge, order Academics|Financials|Home|Training|Calendar, custom nav glyphs to be APPROVED",
+    "segmented_tabs": "40px height, pill indicator with 14px radius and contrast greater than 4.5:1",
+    "progress_rings": "SVG circles with track and current progress, never hard-coded pixel art",
+    "heatmaps": "4-6px gaps; completed intensity 4-5 shades; tap to see date/detail",
+    "micro_interactions": "160\u2013240ms ease-out transform/opacity; reduced-motion support",
+    "empty_states": "explicit no-records message and actionable CTA; NEVER fabricate balances, deadlines, study hours or weight"
+  },
+  "notifications": {
+    "channels": [
+      "in-app toast/banner",
+      "native iOS APNs or local alert",
+      "optional iOS Home Screen installed PWA Web Push"
+    ],
+    "permission": "opt-in user gesture, status reported honestly",
+    "quiet_hours_suggested": "23:00-07:00 Europe/Rome",
+    "lead_time_options_minutes": [
+      0,
+      10,
+      30,
+      60,
+      120
+    ],
+    "deep_link": true,
+    "deduplication": true,
+    "native_lock_screen_qa_required": true
+  }
+}

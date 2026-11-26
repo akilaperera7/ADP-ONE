@@ -1,0 +1,32 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="21.6" height="11.6" viewBox="0 0 21.6 11.6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group">
+<path id="Vector" d="M3.8 0.8H3.5C2.56112 0.8 1.8 1.56112 1.8 2.5V9.1C1.8 10.0389 2.56112 10.8 3.5 10.8H3.8C4.73888 10.8 5.5 10.0389 5.5 9.1V2.5C5.5 1.56112 4.73888 0.8 3.8 0.8Z" fill="url(#paint0_linear_0_34)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="url(#paint1_linear_0_34)"/>
+<path id="Vector_2" d="M18.1 0.8H17.8C16.8611 0.8 16.1 1.56112 16.1 2.5V9.1C16.1 10.0389 16.8611 10.8 17.8 10.8H18.1C19.0389 10.8 19.8 10.0389 19.8 9.1V2.5C19.8 1.56112 19.0389 0.8 18.1 0.8Z" fill="url(#paint2_linear_0_34)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="url(#paint3_linear_0_34)"/>
+<path id="Vector_3" d="M5.8 5.8H15.8M0.8 3.8V7.8M20.8 3.8V7.8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="url(#paint4_linear_0_34)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_34" x1="1.8" y1="0.8" x2="1.8" y2="10.8" gradientUnits="userSpaceOnUse">
+<stop stop-color="#B8E7FF" stop-opacity="0.42"/>
+<stop offset="1" stop-color="#8271D8" stop-opacity="0.16"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_34" x1="1.8" y1="0.8" x2="8.30893" y2="3.2083" gradientUnits="userSpaceOnUse">
+<stop stop-color="#89F1EF"/>
+<stop offset="0.55" stop-color="#BDB0FF"/>
+<stop offset="1" stop-color="#7868C2"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_34" x1="16.1" y1="0.8" x2="16.1" y2="10.8" gradientUnits="userSpaceOnUse">
+<stop stop-color="#B8E7FF" stop-opacity="0.42"/>
+<stop offset="1" stop-color="#8271D8" stop-opacity="0.16"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_34" x1="16.1" y1="0.8" x2="22.6089" y2="3.2083" gradientUnits="userSpaceOnUse">
+<stop stop-color="#89F1EF"/>
+<stop offset="0.55" stop-color="#BDB0FF"/>
+<stop offset="1" stop-color="#7868C2"/>
+</linearGradient>
+<linearGradient id="paint4_linear_0_34" x1="0.8" y1="3.8" x2="2.33846" y2="11.4923" gradientUnits="userSpaceOnUse">
+<stop stop-color="#89F1EF"/>
+<stop offset="0.55" stop-color="#BDB0FF"/>
+<stop offset="1" stop-color="#7868C2"/>
+</linearGradient>
+</defs>
+</svg>

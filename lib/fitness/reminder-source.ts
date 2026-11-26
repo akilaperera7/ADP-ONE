@@ -1,0 +1,5 @@
+import {Database} from './repository';
+import {FitnessState,shiftDay} from './model';
+import {ReminderPreferences,reminderCandidates,zonedTimestamp,Reminder} from './reminders';
+import {financeSchema} from './finance';
+export async function getReminders(db:Database,owner:string,data:FitnessState,p:ReminderPreferences,now=Date.now()):Promise<Reminder[]>{const items=reminderCandidates(data,p,now);if(!p.finance)return items;const row=await db.prepare('SELECT value FROM finance_documents WHERE owner_id=?').bind(owner).first();if(!row)return items;const f=financeSchema.parse(JSON.parse(row.value));for(const r of f.recurring.filter(r=>r.active)){const at=zonedTimestamp(shiftDay(r.nextDate,-1),'18:00',data.targets.timezone),expires=zonedTimestamp(r.nextDate,'23:59',data.targets.timezone);if(at!==null&&expires!==null&&expires>now&&at<=now+172800000)items.push({id:`finance:${r.id}:${r.nextDate}`,source:r.id,title:r.title,body:'A recurring payment is due. Open Financials to review.',url:`/#financials?payment=${encodeURIComponent(r.id)}`,at,expires,category:'Payment'});}return items.sort((a,b)=>b.at-a.at);}

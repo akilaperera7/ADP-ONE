@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const {default:ts}=await import(process.env.ADP_TYPESCRIPT_PATH?pathToFileURL(process.env.ADP_TYPESCRIPT_PATH).href:'typescript');
+const js=ts.transpileModule(readFileSync('lib/fitness/preview-documents.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const {emptyCourse,courseResponseError,parseCourseDocument,previewDocumentKey,readPreviewDocument,writePreviewDocument,validResourceUrl}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const values=new Map();const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+const key=previewDocumentKey('course','Automatic Control'),other=previewDocumentKey('course','Electronics'),finance=previewDocumentKey('finance');
+const doc={...emptyCourse('Automatic Control'),revision:1,topics:[{id:'t1',title:'Stability',done:true}],resources:[{id:'r1',title:'Course',url:'https://example.com/course'}],notes:'Review notes'};
+assert.equal(writePreviewDocument(storage,key,doc),true);assert.deepEqual(readPreviewDocument(storage,key,v=>parseCourseDocument(v,doc.subject)),doc);
+assert.equal(readPreviewDocument(storage,other,v=>parseCourseDocument(v,'Electronics')),undefined);assert.equal(parseCourseDocument(doc,'Electronics'),undefined);assert.notEqual(finance,key);
+console.log('PASS separate document keys and preview restoration');
+for(const invalid of [null,[],{}, {...doc,revision:-1},{...doc,topics:[...doc.topics,...doc.topics]},{...doc,resources:[{...doc.resources[0],url:'javascript:alert(1)'}]},{...doc,notes:'a'.repeat(30001)}])assert.equal(parseCourseDocument(invalid,doc.subject),undefined);
+console.log('PASS invalid and cross-course documents rejected');
+for(const url of ['javascript:alert(1)','file:///etc/passwd','https://user:password@example.com','not a URL','https://'])assert.equal(validResourceUrl(url),false);assert.equal(validResourceUrl('https://example.com/path?q=1'),true);
+console.log('PASS resource URL validation');
+values.set(key,'invalid json');assert.equal(readPreviewDocument(storage,key,x=>x),undefined);assert.equal(readPreviewDocument({getItem(){throw Error('denied');}},key,x=>x),undefined);assert.equal(writePreviewDocument({setItem(){throw Error('quota');}},key,doc),false);assert.equal(writePreviewDocument(undefined,key,doc),false);
+console.log('PASS corrupt storage and storage failure handling');
+
+assert.equal(courseResponseError({error:'Course revision conflict'},'Fallback'),'Course revision conflict');
+for(const value of [null,undefined,[],{},false,42,'bad response',{error:42},{error:null},{error:''},{error:'   '},{error:{message:'invalid'}}])assert.equal(courseResponseError(value,'Fallback'),'Fallback');
+console.log('PASS unknown course error response narrowing and fallback');

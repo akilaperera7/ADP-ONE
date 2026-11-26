@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {mkdirSync,readFileSync,writeFileSync,rmSync,mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+const {default:ts}=await import(process.env.ADP_TYPESCRIPT_PATH?pathToFileURL(process.env.ADP_TYPESCRIPT_PATH).href:'typescript');
+const folder=mkdtempSync(join(tmpdir(),'adp-mobile-tests-'));
+try {
+ writeFileSync(join(folder,'package.json'),'{"type":"commonjs"}');
+ for(const name of ['model','sample','academics','winter-exams','calendar','reminders','nutrition-storage'])writeFileSync(join(folder,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+ const require=createRequire(join(folder,'test.cjs'));
+ const {overlappingEvents,changeEventDate,layoutDay}=require('./calendar.js');
+ const {isNutritionUuid,nutritionWriteTarget}=require('./nutrition-storage.js');
+ const {zonedTimestamp,reminderCandidates,defaultReminderPreferences,quietNow}=require('./reminders.js');
+ const {emptyState}=require('./sample.js');
+ const base={id:'a',title:'Study',subject:'Other',date:'2026-11-23',endDate:'',startTime:'09:00',endTime:'10:00',repeat:'none',repeatUntil:'',kind:'Study',notes:''};
+ const event=(id,v)=>({...base,id,...v});
+ assert.equal(overlappingEvents(base,[event('b',{startTime:'10:00',endTime:'11:00'})]).length,0);
+ assert.equal(overlappingEvents(base,[event('b',{startTime:'09:30',endTime:'10:30'})]).length,1);
+ assert.equal(overlappingEvents(base,[base]).length,0);
+ console.log('PASS calendar boundary, genuine overlap and self-exclusion');
+ const night=event('night',{date:'2026-11-22',endDate:'2026-11-23',startTime:'23:00',endTime:'10:00'});
+ assert.equal(overlappingEvents(base,[night]).length,1);
+ assert.equal(layoutDay([night],base.date)[0].event.startTime,'00:00');
+ const midnight={...night,endTime:'00:00'};assert.equal(overlappingEvents(base,[midnight]).length,0);
+ const changed=changeEventDate(night,'2026-12-31');assert.equal(changed.endDate,'2027-01-01');assert.equal(changed.startTime,night.startTime);
+ console.log('PASS overnight overlap, midnight exclusion and date changes preserving duration');
+ const weekly={...base,repeat:'weekly'};
+ assert.equal(overlappingEvents(weekly,[event('b',{date:'2027-01-04'})]).length,1);
+ assert.equal(overlappingEvents({...weekly,repeatUntil:'2026-12-28'},[event('b',{date:'2027-01-04'})]).length,0);
+ assert.equal(overlappingEvents(weekly,[event('b',{date:'2026-12-01',repeat:'weekly'})]).length,0);
+ assert.equal(overlappingEvents(weekly,[event('b',{date:'2027-01-04',repeat:'weekly'})]).length,1);
+ assert.equal(overlappingEvents({...weekly,repeatUntil:'2026-12-28'},[event('b',{date:'2027-01-04',repeat:'weekly'})]).length,0);
+ assert.equal(overlappingEvents(weekly,[{...night,repeat:'weekly',repeatUntil:'2026-11-22'}]).length,1);
+ console.log('PASS future weekly series, weekday mismatch and recurrence end limits');
+ assert.equal(zonedTimestamp('2026-03-29','02:30','Europe/Rome'),null);
+ assert.equal(zonedTimestamp('2026-10-25','02:30','Europe/Rome'),Date.parse('2026-10-25T00:30:00Z'));
+ assert.equal(zonedTimestamp('2026-11-23','','Europe/Rome'),null);
+ assert.equal(zonedTimestamp('2026-11-23','08:00','Invalid/Zone'),null);
+ assert.equal(quietNow(Date.parse('2026-11-23T23:00:00Z'),'Europe/Rome','23:00','07:00'),true);
+ const data=emptyState();data.studyEvents=[base];const n=reminderCandidates(data,defaultReminderPreferences,Date.parse('2026-11-23T07:00:00Z'));
+ assert.equal(n[0].eventAt,Date.parse('2026-11-23T08:00:00Z'));
+ console.log('PASS reminder time zones, DST, malformed input and scheduling');
+ for(const action of ['save','delete']){assert.equal(nutritionWriteTarget(false,false,action),'supabase');assert.equal(nutritionWriteTarget(true,false,action),'d1');assert.equal(nutritionWriteTarget(false,true,action),'supabase');}
+ assert.equal(nutritionWriteTarget(true,true,'save'),'supabase');assert.equal(nutritionWriteTarget(true,true,'delete'),'duplicate-conflict');assert.equal(isNutritionUuid('old-record'),false);assert.equal(isNutritionUuid('f846f58c-b1bf-4f99-b700-21495ba5e7a3'),true);
+ console.log('PASS nutrition storage routing and duplicate deletion protection');
+}finally{rmSync(folder,{recursive:true,force:true});}

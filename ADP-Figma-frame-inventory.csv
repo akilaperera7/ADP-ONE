@@ -1,0 +1,128 @@
+Figma node,Frame,Rendered comparison
+1:179,"01 / Home / draft",Pending
+1:270,"02 / Academics / draft",Pending
+1:336,"03 / Financials / draft",Pending
+1:405,"00 / Foundations / draft",Pending
+1:426,"04 / Training / draft",Pending
+1:489,"05 / Calendar / draft",Pending
+1:591,"06 / Nutrition / draft",Pending
+1:665,"07 / Settings / draft",Pending
+3:263,"03A / Financials / detailed review",Pending
+3:346,"03B / Add transaction / review",Pending
+3:403,"03C / Budgets / review",Pending
+3:454,"03D / Recurring payments / review",Pending
+7:345,"02A / Academics / detailed",Pending
+7:416,"02B / Courses / detailed",Pending
+7:456,"02C / Study session / detailed",Pending
+7:500,"02D / Exams / detailed",Pending
+7:540,"02E / Academic tasks / detailed",Pending
+7:578,"05A / Weekly calendar / 24-hour",Pending
+7:857,"05B / New event / detailed",Pending
+7:908,"04A / Training / detailed",Pending
+7:967,"04B / Active workout / detailed",Pending
+7:1018,"04C / Workout history / detailed",Pending
+7:1056,"06A / Nutrition / detailed",Pending
+7:1141,"06B / Log food / detailed",Pending
+7:1195,"06C / Saved foods and recipes / detailed",Pending
+7:1236,"07A / Settings / detailed",Pending
+7:1290,"07B / Notification preferences / detailed",Pending
+7:1336,"07C / Reminder popup / detailed",Pending
+10:664,"01B / Home / reference refinement",Pending
+10:783,"01C / Tasks and habits / Overview",Pending
+10:913,"01D / Habits / Tracker",Pending
+10:1076,"02F / Course detail / reference refinement",Pending
+10:1139,"03E / Spending insights / reference refinement",Pending
+10:1211,"04D / Training progress / Ultra Ego",Pending
+10:1362,"01E / Add habit",Pending
+10:1402,"02G / Add task",Pending
+10:1447,"02H / Add exam",Pending
+10:1487,"02I / Add course",Pending
+10:1522,"03F / Transfer",Pending
+10:1567,"03G / Budget editor",Pending
+10:1607,"03H / Recurring editor",Pending
+10:1652,"06D / Create saved food",Pending
+10:1702,"06E / Recipe editor",Pending
+10:1747,"07D / Goals and units",Pending
+10:1792,"07E / Reminder categories",Pending
+10:1842,"05C / Calendar day / 24-hour",Pending
+10:1964,"05D / Calendar month",Pending
+10:2121,"07F / iPhone lock screen notification / concept",Pending
+10:2141,"08A / Confirmation and error states",Pending
+10:2947,"09A / Desktop / 1440 Home",Pending
+10:3041,"09B / Tablet / 1024 Home",Pending
+10:3135,"09C / Mobile Home / Light theme",Pending
+10:3229,"10 / Developer handoff and QA",Pending
+16:1552,"02J / Focus timer / study session",Pending
+16:1602,"03I / Transaction ledger",Pending
+16:1656,"06F / Micronutrient details",Pending
+16:1702,"07G / Appearance preferences",Pending
+16:1739,"07H / Home and widgets preferences",Pending
+19:1539,"04E / Workout plan / Ultra Ego",Pending
+19:1606,"04F / Cardio logging / Ultra Ego",Pending
+19:1657,"01F / Body weight / progress",Pending
+19:1702,"01G / Log weight",Pending
+19:1741,"01H / Personal tasks / Tracker",Pending
+19:1799,"07I / App layout",Pending
+19:1836,"07J / Training preferences",Pending
+19:1873,"07K / Nutrition preferences",Pending
+19:1915,"07L / Data integrations",Pending
+19:1952,"07M / Account and export",Pending
+19:1994,"07N / Notification timing",Pending
+20:1777,"04G / Edit workout plan",Pending
+20:1839,"04H / Workout completion",Pending
+21:1835,"03J / Accounts / balances",Pending
+21:1881,"03K / Account editor",Pending
+21:1926,"03L / Savings goals",Pending
+21:1965,"03M / Savings goal editor",Pending
+21:2003,"03N / Debt tracking",Pending
+21:2030,"03O / Debt editor",Pending
+21:2068,"03P / Edit transaction",Pending
+21:2112,"03Q / Choose account",Pending
+21:2149,"03R / Choose category",Pending
+21:2205,"03S / Transaction validation",Pending
+21:2241,"03T / Delete transaction confirmation",Pending
+21:2316,"03U / Transaction amount input",Pending
+21:2370,"03V / Transaction ready to save",Pending
+21:2416,"03W / Transaction saved simulation",Pending
+21:2445,"03X / Choose account / edit context",Pending
+21:2482,"03Y / Choose category / edit context",Pending
+22:2034,"09 / Desktop / Academics",Pending
+22:2156,"09 / Desktop / Financials",Pending
+22:2299,"09 / Desktop / Training",Pending
+22:2423,"09 / Desktop / Calendar",Pending
+22:2735,"09 / Desktop / Nutrition",Pending
+22:2878,"09 / Desktop / Tasks &amp; Habits",Pending
+22:2997,"09 / Desktop / Settings",Pending
+22:3119,"09 / Tablet / Academics",Pending
+22:3241,"09 / Tablet / Financials",Pending
+22:3384,"09 / Tablet / Training",Pending
+22:3508,"09 / Tablet / Calendar",Pending
+22:3820,"09 / Tablet / Nutrition",Pending
+22:3963,"09 / Tablet / Tasks &amp; Habits",Pending
+22:4082,"09 / Tablet / Settings",Pending
+23:2412,"00 / START HERE / Current design index",Pending
+27:2543,"02K / Course topics",Pending
+27:2597,"02L / Course notes",Pending
+27:2640,"02M / Course resources",Pending
+27:2747,"08 / Simulated save / Study session",Pending
+27:2772,"08 / Simulated save / Calendar event",Pending
+27:2797,"08 / Simulated save / Task",Pending
+27:2822,"08 / Simulated save / Course note",Pending
+27:2847,"08 / Simulated save / Body weight",Pending
+27:2872,"08 / Simulated save / Cardio session",Pending
+27:2897,"08 / Simulated save / Habit",Pending
+27:2922,"08 / Simulated save / Food log",Pending
+27:2947,"07O / Reminder in context / Home",Pending
+27:3079,"07P / Reminder snoozed / simulation",Pending
+29:2769,"08B / Shared simulated save feedback",Pending
+29:2775,"07Q / Device permission prompt preview",Pending
+29:2784,"05E / Date and time picker preview",Pending
+29:2792,"02N / Focus timer / Running preview",Pending
+29:2835,"04I / Active workout / Extra set preview",Pending
+29:2882,"07R / Backup status preview",Pending
+29:2929,"08C / Responsive dialog / Focus session",Pending
+29:2946,"08C / Responsive dialog / Workout session",Pending
+29:2967,"08C / Responsive dialog / Cardio session",Pending
+29:2988,"08C / Responsive dialog / Calendar event",Pending
+29:3009,"08C / Responsive dialog / Food entry",Pending
+29:3030,"08C / Responsive dialog / New task",Pending

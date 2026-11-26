@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {test} from 'node:test';
+import {pathToFileURL} from 'node:url';
+const {default:ts}=await import(process.env.ADP_TYPESCRIPT_PATH?pathToFileURL(process.env.ADP_TYPESCRIPT_PATH).href:'typescript');
+const js=ts.transpileModule(readFileSync('lib/fitness/routine-plan.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+const {movePlanExercise,workoutPlanGoal,routinePlanHash,routineIdFromHash,routineDraftError}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+test('reorder preserves exercise identity and saved order on cancel',()=>{const original=[{id:'a'},{id:'b'},{id:'c'}];const edited=movePlanExercise(original,'c',-1);assert.deepEqual(edited.map(x=>x.id),['a','c','b']);assert.deepEqual(original.map(x=>x.id),['a','b','c']);assert.equal(edited[1],original[2]);assert.equal(movePlanExercise(original,'a',-1),original);assert.equal(movePlanExercise(original,'missing',1),original);});
+test('weekly goal excludes earlier, future and active sessions; handles zero goal',()=>{const w=[{date:'2026-11-24',status:'completed'},{date:'2026-11-23',status:'active'},{date:'2026-11-22',status:'completed'},{date:'2026-11-26',status:'completed'}];assert.deepEqual(workoutPlanGoal(w,'2026-11-23','2026-11-25',4),{completed:1,target:4,percent:25});assert.equal(workoutPlanGoal(w,'2026-11-23','2026-11-25',0).percent,0);});
+test('plan links retain encoded identity and reject unrelated routes',()=>{assert.equal(routineIdFromHash('#'+routinePlanHash('a & b')),'a & b');assert.equal(routineIdFromHash('#training-history?routine=a'),null);});
+test('draft validation blocks blank name, empty plans and unavailable exercises',()=>{const valid={name:'Push',exercises:[{exerciseId:'a'}]};assert.equal(routineDraftError(valid,['a']),null);assert.ok(routineDraftError({...valid,name:' '},['a']));assert.ok(routineDraftError({...valid,exercises:[]},['a']));assert.ok(routineDraftError(valid,[]));});

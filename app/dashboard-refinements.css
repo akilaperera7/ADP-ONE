@@ -1,0 +1,70 @@
+/* Overview density, dedicated progress and secondary nutrition details. */
+.daily-quote{display:flex;align-items:center;gap:12px;padding:12px 38px;border-bottom:1px solid var(--line);background:#101e23;color:#c7dddb;min-height:54px}
+.daily-quote>span{font-family:Georgia,serif;font-size:34px;line-height:1;color:var(--primary);align-self:flex-start}
+.daily-quote p{flex:1;margin:0;font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.daily-quote button{display:grid;place-items:center;width:36px;min-width:36px;height:36px;color:var(--quiet);border-radius:10px}
+.daily-quote button:hover{background:#20353b;color:var(--primary)}
+.page-home .summary-strip{gap:12px;margin-bottom:22px}
+.page-home .summary-strip>button{padding:14px 16px;min-height:108px;border-radius:16px;overflow:hidden}
+.page-home .summary-strip .summary-label{font-size:12px;gap:7px;line-height:1.4}
+.page-home .summary-strip .summary-label>svg{width:14px;height:14px}
+.page-home .summary-strip strong{font-size:27px;line-height:1.15;margin:8px 0 4px;letter-spacing:-.7px}
+.page-home .summary-strip small{font-size:11px;line-height:1.4}
+.page-home .summary-habit-ring{--du-size:26px;--du-thickness:2px}
+.progress-metrics>div{background:#17282d;border:1px solid #385057;border-radius:18px;box-shadow:none;padding:22px}
+.progress-metrics p{color:#bfd3d7;font-size:14px}
+.progress-metrics strong{color:#f0faf9;font-size:34px;font-weight:600}
+.progress-metrics strong>span{color:#c5d9dc}
+.progress-metrics small{color:#b0c8cd;font-size:12px}
+.progress-metrics svg{color:#a2e0cc}
+.page-progress .period-tabs{background:#112026!important;border-color:var(--line)}
+.page-progress .period-tabs button{color:#b5cdd1!important}
+.page-progress .period-tabs button[data-state=active]{background:#294b41!important;color:#c2f4df!important}
+.heatmap{grid-template-rows:repeat(7,18px);gap:5px;padding:4px}
+.heatmap-wrap{align-items:stretch}
+.heatmap-day-labels{color:#b0c8cd;padding:4px 0}
+.heat-cell{background:#263a41;border:1px solid #425b63;border-radius:4px;min-height:18px;height:18px;width:100%;max-width:26px;justify-self:center;align-self:center}
+.heat-cell.l0{background:#263a41;border-color:#425b63}
+.heat-cell.l1{background:#3c7066;border-color:#639a8d}
+.heat-cell.l2{background:#589b85;border-color:#83c3a9}
+.heat-cell.l3{background:#8ed1ab;border-color:#ace9c6}
+.heat-cell.l4{background:#d0f8bb;border-color:#e9ffda}
+.heat-cell.today{outline:2px solid #fff;outline-offset:2px}
+.heat-cell.outside{visibility:hidden}
+.heatmap-foot{color:#b0c8cd;line-height:1.6;gap:15px;flex-wrap:wrap}
+.heatmap-foot>div{gap:5px}
+.heatmap-foot .heat-cell{width:12px;min-width:12px;height:12px;min-height:12px;border-radius:3px}
+.page-progress .strength-stats,.page-progress .summary-rows>div,.page-progress .measurement-history button{border-color:var(--line)}
+.page-progress .strength-stats small,.page-progress .summary-rows span,.page-progress .muscle-bars span,.page-progress .measurement-history span,.page-progress .change-chip{color:#b0c8cd}
+.page-progress .big-number,.page-progress .measurement-history b{color:#f0faf9}
+.nutrition-details{margin-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
+.nutrition-details>summary{min-height:48px;padding:13px 0;cursor:pointer;line-height:1.5;color:#bdd0d4}
+.nutrition-details>summary>span{font-size:11px;color:#94adb3;margin-left:10px;font-weight:400}
+.nutrition-details[open]>summary>span{display:none}
+.micronutrient-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin:12px 0 0}
+.micronutrient-list>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1px solid #30474d80}
+.micronutrient-list dt{color:#b4cbd0;font-size:12px}
+.micronutrient-list dd{color:#d8e8e8;margin:0;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.micronutrient-list dd>span,.micronutrient-list small{color:#a1bcc2;font-size:11px}
+.micronutrient-list small{display:block;margin-top:4px}
+.nutrient-editor{margin-bottom:20px}
+.routine-cardio{display:flex;align-items:center;gap:12px;margin-top:18px;padding:16px;background:#10221f;border:1px solid #3b6257;border-radius:14px;color:var(--primary)}
+.routine-cardio>span{display:flex;flex-direction:column;gap:4px;flex:1}
+.routine-cardio b{font-size:14px}
+.routine-cardio small{font-size:12px;color:var(--quiet)}
+.routine-cardio strong{font-size:20px}
+.cardio-session .method-note{margin:14px 0 0}
+.mobile-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+@media(max-width:1000px){.micronutrient-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){
+ .daily-quote{padding:10px 16px;gap:9px;min-height:50px}.daily-quote p{font-size:12px}.daily-quote button{width:44px;min-width:44px;height:44px}
+ .page-home .summary-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:18px}
+ .page-home .summary-strip>button{padding:12px;min-height:98px;border-radius:14px}
+ .page-home .summary-strip .summary-label{font-size:11px;gap:5px}.page-home .summary-strip strong{font-size:25px;margin:6px 0 3px}.page-home .summary-strip small{font-size:11px}
+ .progress-metrics{gap:10px}.progress-metrics>div{padding:17px}.progress-metrics strong{font-size:29px}.progress-metrics p{font-size:12px}.progress-metrics small{font-size:11px}
+ .heatmap{grid-template-rows:repeat(7,16px);gap:4px}.heat-cell{height:16px;min-height:16px}.heatmap-foot>span{max-width:none;font-size:11px}.heatmap-foot{font-size:11px}
+ .micronutrient-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.nutrition-details>summary{font-size:12px}.nutrition-details>summary>span{display:none}
+ .mobile-dock small{font-size:10px!important}.mobile-dock>button{padding:5px 1px}
+}
+@media(max-width:360px){.summary-label>svg:first-child{display:none}.micronutrient-list{grid-template-columns:1fr}}
+.nutrition-summary>.nutrition-details{grid-column:1/-1;min-width:0}

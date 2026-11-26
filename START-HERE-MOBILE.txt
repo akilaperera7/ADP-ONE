@@ -1,0 +1,20 @@
+ADP ONE — CONSOLIDATED MOBILE STAGING SOURCE
+
+This is the cumulative R6–R10 source plus the remaining dashboard reconstruction.
+It is not a production release and includes no old compiled preview or credentials.
+
+1. Close any ADP development server previously running on port 5173.
+2. Extract this ZIP into a NEW folder, e.g. D:\ADP\mobile-consolidated.
+3. Double-click Verify-And-Capture-Mobile.cmd. Node.js 24 LTS and internet access
+   are required (the same dependencies as the previously successful R9 build).
+4. This one command copies the source into an isolated sibling directory,
+   installs from the lockfile, type-checks, runs all regression tests, builds,
+   launches the local development server and captures the mobile browser suite.
+   It prints the source-copy and screenshots directories. Keep it open to view
+   http://127.0.0.1:5173/; only use disconnected preview data.
+5. If verification fails, retain Mobile-Source-Verification.log and the capture
+   and mobile-interaction JSON reports; do not publish the application.
+
+The launcher does not deploy, create production tables, or copy your browser data.
+Do not add production .env files or sign in with a real account.
+See MOBILE-CONSOLIDATED-STATUS.md for the precise limits of this implementation.

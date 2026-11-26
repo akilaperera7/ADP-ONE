@@ -1,0 +1,160 @@
+/* V40 polish: visual fidelity to the five locked iPhone mockups. */
+@font-face{font-family:"ADP Manrope";src:url('/fonts/manrope-variable-v2.woff2') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
+.one-root{font-family:"ADP Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;--one-glass:linear-gradient(139deg,rgba(54,72,92,.82),rgba(24,35,54,.91) 66%,rgba(32,42,66,.85));background:radial-gradient(ellipse 60% 32% at 42% -12%,#0b5c6575,transparent 82%),radial-gradient(ellipse 64% 38% at 100% 96%,#40306755,transparent 85%),linear-gradient(162deg,#091722,#05121a 58%,#0b1523)}
+.one-app-shell{max-width:540px;border-inline-color:#b1d2e50e;box-shadow:0 0 95px #020913a6,0 0 200px #040f1c8c}
+.one-content{padding-top:30px;padding-inline:22px}
+.one-page-head{margin:5px 0 17px;min-height:60px}
+.one-page-head h1{font-size:36px!important;letter-spacing:-1.6px!important;font-weight:790!important;line-height:1.06!important}
+.one-subtitle{font-size:13px;letter-spacing:-.12px;color:#b7bfd4}
+.one-circle-button{background:linear-gradient(140deg,#334759e8,#15243ad9)!important;box-shadow:inset 0 1px #ffffff3a,inset 0 -1px #0007,0 6px 18px #0005;outline:1px solid #ffffff07}
+.one-circle-button:hover,.one-actions>button:hover{filter:brightness(1.14)}
+.one-panel{background:var(--one-glass)!important;border-color:#bdd5f035!important;border-radius:22px;box-shadow:inset 0 1px 0 #ffffff21,inset 0 -1px #0d1d3025,0 12px 32px #0005!important;position:relative}
+.one-panel-heading{margin-bottom:10px}
+.one-panel-heading b{font-size:16px;font-weight:730;letter-spacing:-.45px}
+.one-panel-heading>span svg{color:#e6f2ff}
+.one-panel-heading button{color:#c6d7ea!important;font-size:12px;min-height:26px}
+.one-home-hero{height:136px;background:linear-gradient(116deg,#295a73 0%,#198d9f 35%,#3be2c4 68%,#12718e 100%);border-color:#7ce9e03e;box-shadow:inset 0 1px #e2ffff7c,inset 0 -2px #134c6a57,0 14px 34px #0029315c}
+.one-home-hero:after{content:"";position:absolute;top:-52%;left:-15%;width:105%;height:102%;border-radius:50%;background:linear-gradient(170deg,transparent,#d1ffff34 80%,transparent);transform:rotate(-10deg);pointer-events:none}
+.one-home-hero .wave-one{top:45%;right:-6%;width:83%;background:#076182b5;box-shadow:0 -16px 0 #66ecdb58;transform:rotate(-17deg)}
+.one-home-hero .wave-two{top:69%;right:1%;background:#04374fb8;box-shadow:0 -18px 0 #0999a38c}
+.one-hero-copy h2{font-size:25px!important;font-weight:790;letter-spacing:-1.0px}
+.one-hero-copy p{font-size:14px;letter-spacing:-.17px;color:#edfffd}
+.one-rings{margin:14px -4px 15px;gap:1px}
+.one-ring-item{min-height:122px}
+.one-ring{width:76px;height:76px;background:conic-gradient(from 7deg,var(--one-ring) 0 var(--one-progress),#264453 var(--one-progress) 100%);box-shadow:0 0 19px color-mix(in srgb,var(--one-ring),transparent 84%),inset 0 1px #ffffff13}
+.one-ring>span{width:63px;height:63px;background:radial-gradient(circle at 40% 20%,#1e3947,#071722 83%);box-shadow:inset 0 0 10px #0008}
+.one-ring-item b{font-size:13px;font-weight:750;letter-spacing:-.3px}
+.one-ring-item small{font-size:10px;letter-spacing:-.25px;color:#adbed1}
+.one-agenda{padding:15px 14px 11px}
+.one-agenda .one-panel-heading{padding:0 4px}
+.one-agenda-row{min-height:43px;background:linear-gradient(115deg,#1a304184,#12203261)!important;border:1px solid #a8c2da0f!important;border-bottom-color:#b4cad321!important;border-radius:12px;padding:7px 8px}
+.one-agenda-row:hover{background:#2a3c50ab!important}
+.one-agenda-title{font-size:12px;font-weight:630}
+.one-agenda-row i{border-radius:4px;box-shadow:0 0 10px var(--event)}
+.one-nutrition{min-height:85px;margin-top:11px;border-color:#bcd8ed37!important;box-shadow:inset 0 1px #ffffff24,0 8px 26px #0003!important}
+.one-nutrition-icon{width:50px;height:50px;background:linear-gradient(140deg,#3f6c7eaa,#1d3547);border-color:#c0e5ff3a;box-shadow:inset 0 1px #fff2}
+.one-nutrition-main>b{font-weight:760}
+.one-nutrition-amount{color:#d0ddef}
+.one-progress-track{background:#3e5268;height:8px;box-shadow:inset 0 2px 4px #0003}
+.one-actions{gap:11px;margin-top:12px}
+.one-actions button{height:57px;font-weight:690;letter-spacing:-.25px;background:linear-gradient(160deg,#417b838c,#1d3146c9 68%,#42445eaa)!important;border-color:#adede65c!important;box-shadow:inset 0 1px #fff6,inset 0 -1px #0005,0 8px 17px #0004}
+
+/* The mockup's continuous curved liquid-glass dock with an elevated selected island. */
+.one-tabbar{height:83px;width:min(calc(100% - 22px),520px);bottom:max(12px,env(safe-area-inset-bottom));padding:8px 9px;border-radius:31px;border:1px solid #b4dbe57a;background:linear-gradient(164deg,#576a7eec 0%,#2f4053f3 27%,#293348ed 66%,#4d526dbf 100%);box-shadow:inset 0 2px 2px #e4ffff61,inset 0 -2px #0e1e2c87,0 13px 33px #000c,0 0 35px #7895c61a;overflow:visible;backdrop-filter:blur(34px) saturate(135%);-webkit-backdrop-filter:blur(34px) saturate(135%)}
+.one-tabbar:before{content:"";position:absolute;inset:2px 3px 48%;border-radius:30px 30px 50% 50%;background:linear-gradient(#e5ffff25,transparent);pointer-events:none}
+.one-tabbar>button{position:relative;z-index:1;gap:3px;border-radius:22px;padding:4px 0!important;min-height:62px;transition:background .22s,box-shadow .22s,color .2s,transform .24s}
+.one-tabbar>button>span{position:relative;z-index:2;height:28px;filter:drop-shadow(0 1px 1px #0005)}
+.one-tabbar>button>small{position:relative;z-index:2;font-size:10px;line-height:1.15;letter-spacing:-.35px;color:#e0e8f0}
+.one-tabbar>button.is-current{transform:translateY(-3px);background:linear-gradient(150deg,#58b9ae70,#165c608c 80%)!important;color:#7afee0!important;border:1px solid #93f2df3d!important;box-shadow:inset 0 2px #c6fff75a,inset 0 -1px #042b31e0,0 6px 23px #4bf7d22f,0 0 21px #64e6d11b}
+.one-tabbar>button.is-current:before{content:"";position:absolute;inset:2px 3px 40%;border-radius:18px 18px 50% 50%;background:linear-gradient(#c6fff931,transparent);pointer-events:none}
+.one-tabbar>button.is-current>small{color:#82ffe5!important;font-weight:740}
+.one-tabbar>button.is-current>span svg{filter:drop-shadow(0 0 7px #4fffd17b)}
+
+/* Academics: denser metric chips and the reference's narrow study-time axis. */
+.one-day-strip{gap:6px}
+.one-day-strip button{min-height:56px;border-radius:14px;background:linear-gradient(160deg,#2c394ce3,#1b283af5)!important;box-shadow:inset 0 1px #ffffff17}
+.one-day-strip button.is-selected{box-shadow:0 3px 15px #e6ecff53,inset 0 1px #fff}
+.one-three-metrics{gap:9px;margin:13px 0 12px}
+.one-metric{min-height:77px;padding:11px;display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;border-radius:18px}
+.one-metric svg{flex:none;margin:0;width:24px;height:24px}
+.one-metric span{font-size:11px;line-height:1.35;gap:2px}
+.one-metric strong{font-size:20px;font-weight:770;letter-spacing:-.7px;white-space:nowrap}
+.metric-mint{background:linear-gradient(132deg,#32645b,#153e42);border-color:#7be6c74a}
+.metric-blue{background:linear-gradient(132deg,#255774,#122f4b);border-color:#69d6fd54}
+.metric-purple{background:linear-gradient(132deg,#54416a,#28223f);border-color:#b19bea57}
+.one-timetable{margin-bottom:16px;padding:13px 15px}
+.one-timetable-row{padding:7px;min-height:60px}
+.one-timetable-time{min-height:49px}
+.one-section-title{margin:7px 0 10px}
+.one-section-title h2{font-size:20px!important;font-weight:770;letter-spacing:-.6px}
+.one-study-grid{gap:10px}
+.one-study-grid .one-panel{min-height:211px;padding:12px}
+.one-pomodoro{background:linear-gradient(138deg,#285e4f,#153c39 52%,#1c2a3e)!important;border-color:#6de3c956!important}
+.one-timer-digits{font-size:37px;margin:15px 0 11px;letter-spacing:-2px}
+.one-pomodoro .one-progress-track{height:7px}
+.one-pomodoro>.one-mint-button{height:37px;margin-top:13px;box-shadow:0 5px 18px #48ddb149}
+.one-timer-more{margin-top:7px;font-size:10px}
+.one-bars-with-axis{display:grid;grid-template-columns:22px minmax(0,1fr);gap:3px;height:150px;margin-top:12px}
+.one-chart-axis{display:flex;flex-direction:column;justify-content:space-between;padding:0 0 17px}
+.one-chart-axis small{font-size:9px;color:#bbcbde;letter-spacing:-.4px}
+.one-study-chart .one-bars{height:150px;padding:0;gap:5px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(33.33% - 1px),#d5eaff1d calc(33.33% - 1px),#d5eaff1d 33.33%);}
+.one-study-chart .one-bar-group{gap:4px}
+.one-study-chart .one-bar{max-width:19px;min-height:3px;box-shadow:inset 0 1px #fff9,0 0 13px #72d8e334}
+.one-study-chart .one-bar-group small{font-size:9px}
+.one-tasks{margin-top:12px;padding:13px 15px}
+.one-task-row{min-height:43px;gap:10px}
+.one-checkbox{border-radius:6px}
+
+/* Financials: luminous budget surface with restrained, honest unlinked data. */
+.one-accounts{gap:8px}
+.one-account{min-height:70px;background:linear-gradient(139deg,#33475cf0,#1a293ae8);border-color:#c9d9ec48;box-shadow:inset 0 1px #ffffff2e,0 7px 18px #0003}
+.one-finance-hero{background:linear-gradient(116deg,#2544a5,#135c86 46%,#088766 100%);box-shadow:inset 0 1px #defbff6b,0 11px 32px #073c5e5b;border-radius:22px}
+.one-finance-hero p{font-size:15px;letter-spacing:-.3px;font-weight:720}
+.one-finance-hero strong{font-size:44px;letter-spacing:-1.9px}
+.one-finance-ring{border:9px solid #2bdcb086;background:#094b4a55;box-shadow:inset 0 0 19px #01131f4f,0 0 27px #2edfb53c}
+.one-finance-twins .one-panel{background:linear-gradient(140deg,#324358e8,#19243be6)!important;min-height:140px}
+.one-spending{padding:15px 17px}
+.one-category-track{border-radius:12px;opacity:.5}
+.one-recent{padding:14px 17px}
+
+/* Training: volumetric CGI dumbbell with the screenshot's purple refracted light. */
+.one-workout-week{margin:6px 20px 15px}
+.one-workout-hero{height:175px;background:linear-gradient(117deg,#294855 0%,#202b43 48%,#4a477c 79%,#7b6fd0 100%);border-color:#a5b4ef7b;box-shadow:inset 0 1px #ffffff4b,0 14px 30px #0006}
+.one-workout-hero:before{content:"";position:absolute;right:-7%;bottom:-78%;width:87%;height:121%;border:17px solid #a79df367;border-radius:50%;transform:rotate(-31deg);filter:blur(8px)}
+.one-workout-glow{width:230px;height:150px;border-width:19px;right:-42px;bottom:-82px;filter:blur(9px)}
+.one-workout-copy h2{font-size:24px!important;max-width:65%;line-height:1.16;letter-spacing:-.8px;text-shadow:0 2px 11px #0006}
+.one-workout-copy .one-mint-button{padding:11px 19px;max-width:225px;box-shadow:0 7px 17px #43d5b83b}
+.one-workout-art{position:absolute;z-index:1;display:block;top:auto;bottom:-24px;right:-36px;width:246px;height:180px;object-fit:contain;transform:rotate(-8deg);opacity:.96;filter:brightness(.87) saturate(1.02) drop-shadow(4px 13px 11px #050c1bba);animation:one-dumbbell-float 9s ease-in-out infinite;pointer-events:none;user-select:none}
+@keyframes one-dumbbell-float{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(-8deg) translateY(-4px)}}
+.one-current-set{background:linear-gradient(122deg,#30344fe0,#252945ed 68%,#2a4260cb)!important;border-color:#aaaee34a}
+.one-current-set .one-mini-heading{color:#c9b8ff}
+.one-set-content h2{font-size:22px!important;letter-spacing:-.8px}
+.one-rest-ring{border-color:#b4a3ff;border-left-color:#53586d;border-bottom-color:#9381e6;box-shadow:0 0 13px #9589e12a,inset 0 0 17px #0006}
+.one-training-stats .one-panel{background:linear-gradient(142deg,#302f4de8,#1b2b43e9)!important;border-color:#a6a8de35}
+.one-volume-bars span.is-active{background:linear-gradient(#77f5d2,#4bcfbb)}
+.one-training-stats strong{letter-spacing:-.9px;font-weight:770}
+.one-weight-change{color:#8dffd3!important}
+
+/* Calendar: richer thin hour grid and connected event timeline. */
+.one-week-calendar{background:linear-gradient(139deg,#2b3b4ee3,#18263ce8)!important;border-radius:20px;border-color:#b1d3e03d}
+.one-grid-day.is-selected{background:linear-gradient(140deg,#3b506553,#44587539)!important;border-color:#b1c9ed9e!important}
+.one-event-block{box-shadow:inset 0 1px #fffa,0 2px 5px #0004}
+.one-timeline{position:relative;gap:9px}
+.one-timeline:before{content:"";position:absolute;left:56px;top:26px;bottom:39px;width:1.5px;background:linear-gradient(#5df2ce7c,#b79bf079,#5eaff57a);pointer-events:none}
+.one-timeline-row{position:relative;z-index:1;grid-template-columns:45px 11px minmax(0,1fr);gap:6px}
+.one-timeline-pin{border:2px solid #061726;box-shadow:0 0 9px var(--event)}
+.one-timeline-event{min-height:68px;border-radius:15px;box-shadow:inset 0 1px #ffffff15,0 6px 15px #0003}
+.one-timeline-event b{font-weight:760;letter-spacing:-.25px}
+.one-timeline-event small{font-size:11px}
+.one-upcoming{background:linear-gradient(134deg,#36465be8,#213047e9)!important}
+
+@media(max-width:420px){
+  .one-content{padding-top:26px;padding-inline:16px}
+  .one-page-head h1{font-size:33px!important}
+  .one-home-hero{height:130px}
+  .one-hero-copy h2{font-size:23px!important}
+  .one-rings{margin:13px -3px 12px}
+  .one-ring{width:69px;height:69px}
+  .one-ring>span{width:57px;height:57px}
+  .one-metric{min-height:75px;padding:9px 8px;gap:5px}
+  .one-metric svg{width:20px;height:20px}
+  .one-metric strong{font-size:17px}
+  .one-study-grid .one-panel{padding:11px 10px}
+  .one-study-chart .one-bars{gap:3px}
+  .one-study-chart .one-bar-group small{font-size:8px}
+  .one-chart-axis small{font-size:8px}
+  .one-tabbar{width:calc(100% - 16px);height:80px;padding:7px 6px}
+  .one-tabbar>button{min-height:61px}
+  .one-workout-art{width:206px;height:162px;right:-30px;bottom:-23px}
+  .one-workout-copy h2{max-width:66%}
+  .one-workout-copy .one-mint-button{padding:10px 15px;font-size:13px}
+  .one-timeline:before{left:55px}
+}
+@media(max-width:350px){
+  .one-ring{width:60px;height:60px}
+  .one-ring>span{width:49px;height:49px}
+  .one-metric strong{font-size:15px}
+  .one-metric svg{width:18px;height:18px}
+  .one-workout-art{width:178px;height:150px;right:-27px;opacity:.8}
+}
+@media(prefers-reduced-motion:reduce){.one-workout-art{animation:none!important}}

@@ -1,0 +1,6 @@
+{
+  "subject":"Synthetic Controls", "revision":5,
+  "notes":"Original course notes\nKeep derivations and worked examples unchanged.",
+  "topics":[{"id":"topic-legacy-a","title":"Stability","done":true},{"id":"topic-legacy-b","title":"Frequency response","done":false}],
+  "resources":[{"id":"resource-legacy","title":"Lecture archive","url":"https://example.org/controls"}]
+}

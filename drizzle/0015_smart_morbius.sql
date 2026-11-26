@@ -1,0 +1,1 @@
+ALTER TABLE `nutrition_targets` ADD `home_widgets` text DEFAULT 'nutrition,weight,habits' NOT NULL;

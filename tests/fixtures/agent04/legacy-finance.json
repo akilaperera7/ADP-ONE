@@ -1,0 +1,14 @@
+{
+  "revision": 7, "currency": "EUR", "budget": 75000,
+  "accounts": [
+    {"id":"cash-legacy","name":"Cash","kind":"Cash","opening":10000,"includeInSpendingBalance":true},
+    {"id":"reserve-legacy","name":"Reserve","kind":"Savings","opening":50000,"includeInSpendingBalance":false}
+  ],
+  "transactions": [
+    {"id":"income-legacy","accountId":"cash-legacy","toAccountId":"","kind":"Income","amount":120000,"date":"2026-11-01","category":"Income","note":"Existing salary","recurringId":""},
+    {"id":"transfer-legacy","accountId":"cash-legacy","toAccountId":"reserve-legacy","kind":"Transfer","amount":15000,"date":"2026-11-02","category":"Other","note":"Existing reserve transfer","recurringId":""},
+    {"id":"recurring:rent-legacy:2026-10-31","accountId":"cash-legacy","toAccountId":"","kind":"Expense","amount":35000,"date":"2026-10-31","category":"Rent","note":"Previous rent payment","recurringId":"rent-legacy"}
+  ],
+  "recurring":[{"id":"rent-legacy","title":"Rent","accountId":"cash-legacy","amount":35000,"category":"Rent","nextDate":"2026-11-30","active":true}],
+  "goals":[{"id":"goal-legacy","title":"Emergency reserve","target":100000,"saved":50000,"kind":"Goal"},{"id":"debt-legacy","title":"Loan","target":40000,"saved":10000,"kind":"Debt"}]
+}
