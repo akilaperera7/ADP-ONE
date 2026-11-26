@@ -8,7 +8,7 @@ const {default:ts}=await import(process.env.ADP_TYPESCRIPT_PATH?pathToFileURL(pr
 const folder=mkdtempSync(join(tmpdir(),'adp-study-time-'));
 try{
  writeFileSync(join(folder,'package.json'),' {"type":"commonjs"}');
- for(const name of ['model','academics','winter-exams','reminders','study-time'])writeFileSync(join(folder,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+ for(const name of ['model','academics','reminders','study-time'])writeFileSync(join(folder,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
  const require=createRequire(join(folder,'test.cjs'));
  const {studyWallTime,resolveStudySession}=require('./study-time.js');
  const now=Date.parse('2026-11-24T19:00:00Z');

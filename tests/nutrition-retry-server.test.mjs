@@ -3,7 +3,7 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import ts from 'typescript';
 const folder='.sites-runtime/nutrition-retry-tests';mkdirSync(folder,{recursive:true});writeFileSync(folder+'/package.json','{"type":"commonjs"}');
-for(const name of ['winter-exams','academics','model','sample','validation','repository','nutrition-logs','nutrition-draft'])writeFileSync(folder+'/'+name+'.js',ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+for(const name of ['academics','model','sample','validation','repository','nutrition-logs','nutrition-draft'])writeFileSync(folder+'/'+name+'.js',ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 writeFileSync(folder+'/server-auth.js','exports.authConfig=()=>({url:"https://example.supabase.co",key:"publishable-test"})');
 const require=createRequire(import.meta.url),{saveNutritionLog,deleteNutritionLog,loadNutritionLogs}=require('../'+folder+'/nutrition-logs.js');
 const {sumNutrients}=require('../'+folder+'/model.js');

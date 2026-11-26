@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import ts from 'typescript';
 const folder='.sites-runtime/nutrition-tests';
 mkdirSync(folder,{recursive:true});writeFileSync(folder+'/package.json','{"type":"commonjs"}');
-for(const name of ['winter-exams','academics','model','sample','validation','repository','nutrition-logs'])writeFileSync(folder+'/'+name+'.js',ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+for(const name of ['academics','model','sample','validation','repository','nutrition-logs'])writeFileSync(folder+'/'+name+'.js',ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 writeFileSync(folder+'/server-auth.js','exports.authConfig=()=>({url:"https://example.supabase.co",key:"publishable-test"})');
 const require=createRequire(import.meta.url);
 const {fromNutritionLog,calculateLog,nutritionRequest,loadNutritionLogs,saveNutritionLog,deleteNutritionLog}=require('../'+folder+'/nutrition-logs.js');

@@ -8,7 +8,7 @@ const {default:ts}=await import(process.env.ADP_TYPESCRIPT_PATH?pathToFileURL(pr
 const folder=mkdtempSync(join(tmpdir(),'adp-mobile-tests-'));
 try {
  writeFileSync(join(folder,'package.json'),'{"type":"commonjs"}');
- for(const name of ['model','sample','academics','winter-exams','calendar','reminders','nutrition-storage'])writeFileSync(join(folder,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+ for(const name of ['model','sample','academics','calendar','reminders','nutrition-storage'])writeFileSync(join(folder,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
  const require=createRequire(join(folder,'test.cjs'));
  const {overlappingEvents,changeEventDate,layoutDay}=require('./calendar.js');
  const {isNutritionUuid,nutritionWriteTarget}=require('./nutrition-storage.js');

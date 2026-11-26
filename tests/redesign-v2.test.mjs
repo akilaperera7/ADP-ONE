@@ -4,7 +4,7 @@ import {mkdirSync,readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {DatabaseSync} from 'node:sqlite';
 const folder='.sites-runtime/v2-tests';mkdirSync(folder,{recursive:true});writeFileSync(folder+'/package.json','{"type":"commonjs"}');
-for(const n of ['finance','reminders','model','academics','winter-exams','calendar'])writeFileSync(`${folder}/${n}.js`,ts.transpileModule(readFileSync(`lib/fitness/${n}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+for(const n of ['finance','reminders','model','academics','calendar'])writeFileSync(`${folder}/${n}.js`,ts.transpileModule(readFileSync(`lib/fitness/${n}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 const require=createRequire(import.meta.url),{emptyFinance,financeSchema,financeTotals,postRecurring,nextMonth}=require('../'+folder+'/finance.js'),{applyReceipts}=require('../'+folder+'/reminders.js');
 const preferenceFixture={...emptyFinance(),accounts:[{id:'legacy',name:'Legacy',kind:'Card',opening:0},{id:'reserved',name:'Reserved',kind:'Savings',opening:100,includeInSpendingBalance:false}]};
 assert.deepEqual(financeSchema.parse(preferenceFixture),preferenceFixture);

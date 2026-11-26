@@ -5,7 +5,7 @@ import ts from 'typescript';
 import {mkdirSync,readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const folder='.sites-runtime/backend-recipe-tests';mkdirSync(folder,{recursive:true});writeFileSync(folder+'/package.json','{"type":"commonjs"}');
-for(const name of ['model','sample','validation','repository','academics','winter-exams','nutrition-logs'])writeFileSync(folder+'/'+name+'.js',ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+for(const name of ['model','sample','validation','repository','academics','nutrition-logs'])writeFileSync(folder+'/'+name+'.js',ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 writeFileSync(folder+'/server-auth.js','exports.authConfig=()=>({url:"https://example.invalid",key:"synthetic"})');
 const require=createRequire(import.meta.url);const {saveRecord,loadState}=require('../'+folder+'/repository.js');const {saveNutritionLog}=require('../'+folder+'/nutrition-logs.js');
 const sql=new DatabaseSync(':memory:');for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync('drizzle/'+file,'utf8'));

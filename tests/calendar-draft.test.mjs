@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 const {default:ts}=await import(process.env.ADP_TYPESCRIPT_PATH?pathToFileURL(process.env.ADP_TYPESCRIPT_PATH).href:'typescript');
 const folder=mkdtempSync(join(tmpdir(),'adp-calendar-'));
 writeFileSync(join(folder,'package.json'),' {"type":"commonjs"}');
-for(const name of ['model','sample','academics','winter-exams','reminders','calendar'])writeFileSync(join(folder,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+for(const name of ['model','sample','academics','reminders','calendar'])writeFileSync(join(folder,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 const require=createRequire(join(folder,'test.cjs'));
 const {calendarDraftError,changeEventDate,overlappingEvents,moveCalendarEvent,layoutDay,calendarEventOnDate}=require('./calendar.js');
 const {occurrenceBounds,reminderCandidates,defaultReminderPreferences,applyReceipts}=require('./reminders.js');

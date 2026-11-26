@@ -3,7 +3,7 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import ts from 'typescript';
 const folder='.sites-runtime/reminder-tests';mkdirSync(folder,{recursive:true});writeFileSync(folder+'/package.json','{"type":"commonjs"}');
-for(const name of ['model','sample','academics','winter-exams','reminders','calendar'])writeFileSync(`${folder}/${name}.js`,ts.transpileModule(readFileSync(`lib/fitness/${name}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+for(const name of ['model','sample','academics','reminders','calendar'])writeFileSync(`${folder}/${name}.js`,ts.transpileModule(readFileSync(`lib/fitness/${name}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 const require=createRequire(import.meta.url);
 const {zonedTimestamp,quietNow,reminderCandidates,defaultReminderPreferences:p}=require('../'+folder+'/reminders.js');
 const {emptyState}=require('../'+folder+'/sample.js');
