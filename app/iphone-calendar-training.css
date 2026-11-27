@@ -243,7 +243,7 @@
 /* Detail views retaining the shared dock: preserve the final actionable row
    above its 64px height and safe-area offset. Dockless diary is excluded. */
 @media(max-width:767px){
- .one-root:is([data-screen="settings-detail"],[data-screen="settings"],[data-screen="notifications"],[data-screen="financials"],[data-screen="training-history"],[data-screen="progress"]) .one-content,
+ .one-root:is([data-screen="financials"],[data-screen="training-history"],[data-screen="progress"]) .one-content,
  .one-root[data-screen="nutrition"]:not(:has(.one-food-page[data-diary-view="true"])) .one-content{
    padding-bottom:calc(116px + env(safe-area-inset-bottom))!important;
  }
