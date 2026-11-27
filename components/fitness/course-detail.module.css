@@ -4,3 +4,34 @@
 .exam{text-align:left;width:100%;cursor:pointer}.blankNote{min-height:100px;border-radius:12px;background:#262c3d;color:#a4adbf;border:1px solid #384051;text-align:left;padding:10px}.screen .exam .heading{width:100%}:global(html.light) .blankNote{background:#e9eff6;color:#465a73;border-color:#cfdae4}
 @media(max-width:767px){:global(.one-root[data-screen="course"]:has(.course-detail-screen[data-note-dirty="true"])) :global(.one-content){padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}}
 .notesLayout{display:flex;flex-direction:column;gap:10px;min-width:0}.noteRow>span{flex:1;overflow:hidden}.noteRow strong,.noteRow small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.noteRow b{flex:none}.noteRow[aria-expanded=true]{opacity:1!important}.legacyRow{border-top:1px solid rgba(164,173,191,.18);padding-top:7px}.noteField{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#a4adbf}.noteCancel{min-height:44px;border-radius:22px;background:transparent;border:1px solid rgba(164,173,191,.4);color:#c5b4ff;font-size:14px;font-weight:600}:global(html.light) .noteField{color:#465a73}:global(html.light) .noteCancel{color:#6552a0}
+
+
+/* 27:2597 Course Notes. Match the compact reference while preserving the
+   deliberate collapsed editor and original-note access from the prior relay. */
+@media(max-width:767px){
+ .screen[data-figma-node="27:2597"]{
+   font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+   gap:10px;
+ }
+ .screen[data-figma-node="27:2597"] .header h1{font-size:26px!important;font-weight:600!important;letter-spacing:0}
+ .screen[data-figma-node="27:2597"] .header p{font-size:12px}
+ .screen[data-figma-node="27:2597"] .tabs{border-radius:17px}
+ .screen[data-figma-node="27:2597"] .tabs button{min-height:44px!important}
+ .screen[data-figma-node="27:2597"] .notesLayout{gap:10px}
+ .screen[data-figma-node="27:2597"] .notesLayout .card{padding:10px 14px;gap:6px;border-radius:20px}
+ :global(html.dark) .screen[data-figma-node="27:2597"] .notesLayout .card{
+   background:linear-gradient(149.273deg,rgba(61,201,231,.39) 10.236%,rgba(16,59,82,.09) 32.283%,rgba(16,24,37,.03) 61.417%,rgba(153,112,240,.33) 88.976%) padding-box,linear-gradient(#1c2130,#1c2130) padding-box,linear-gradient(149.273deg,rgba(120,221,234,.76),rgba(94,119,138,.42) 46%,rgba(178,153,248,.73)) border-box;
+   border:1px solid transparent;
+   box-shadow:0 4px 12px #00000038,inset 0 1px 5px #b4f4ff1a;
+ }
+ .screen[data-figma-node="27:2597"] .noteRow{min-height:48px;padding:5px 0}
+ .screen[data-figma-node="27:2597"] .noteRow strong{font-size:14px;font-weight:600;line-height:1.3}
+ .screen[data-figma-node="27:2597"] .noteRow small{font-size:11px;line-height:1.3}
+ .screen[data-figma-node="27:2597"] .noteForm textarea{min-height:100px;border-radius:12px}
+ .screen[data-figma-node="27:2597"] .noteForm input{min-height:44px}
+ :global(html.dark) .screen[data-figma-node="27:2597"] .notesLayout .primary{
+   background:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%),rgba(32,93,100,.7);
+   border:1px solid #ffffff61;border-radius:22px;
+   color:#f4f5fd;box-shadow:inset 0 1px 2px #ffffff26,0 3px 7px #00000029;
+ }
+}
