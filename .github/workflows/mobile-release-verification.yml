@@ -1,8 +1,11 @@
 name: Mobile release verification
 on:
+  push:
+    branches:
+      - release/mobile-combined-20261128
   pull_request:
     branches:
-      - release/mobile-candidate-20261127
+      - release/mobile-combined-20261128
   workflow_dispatch:
 permissions:
   contents: read
