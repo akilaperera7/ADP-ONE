@@ -81,7 +81,8 @@ try {
   const gallery=process.argv.includes('--gallery');
   const refinement=gallery||process.argv.includes('--refinement');
   const detailRoutes=['settings-preferences','settings-layout','settings-app-layout','settings-training','settings-nutrition','settings-targets','settings-integrations','settings-units','settings-account','settings-data','settings-privacy','settings-quote','settings-notification-timing'];
-  const routes=gallery?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','progress','settings-preferences','settings-targets']:refinement?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','training-history','training-tools','progress',...detailRoutes]:homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
+  const subpageRoutes=['academic-courses','academic-exams','academic-study','academic-tasks','finance-budgets','finance-recurring','finance-savings-section','finance-debt-section','finance-ledger','finance-insights','body-weight','cardio','my-tasks-habit-details','my-tasks-analytics'];
+  const routes=gallery?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','progress','settings-preferences','settings-targets',...subpageRoutes]:refinement?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','training-history','training-tools','progress',...subpageRoutes,...detailRoutes]:homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
   for(const [width,height] of (refinement&&!gallery?[[390,844],[320,844]]:[[390,844]])){
     await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     for(const route of routes){
@@ -89,7 +90,10 @@ try {
       // A workout requires an active session. Open Training first and start/resume
       // only in the disconnected sample workspace, not a real account.
       console.log('Opening '+route+' (first dev-server load can be slow) ...');
-      const navigation=await command('Page.navigate',{url:origin+'/#'+(route==='workout'?'training':route)});
+      const routeHash=route==='workout'?'training':route==='finance-insights'?'financials?view=insights':route.startsWith('finance-')?'financials?section='+route:route;
+      const expectedScreen=route.startsWith('finance-')?'financials':route.startsWith('my-tasks-')?'my-tasks':route.startsWith('settings-')?'settings-detail':route;
+      const detailSelector=route==='finance-insights'?'.finance-insights-screen':route.startsWith('finance-')?'.finance-detail-screen':route.startsWith('academic-')?'.academic-directory':route==='my-tasks-habit-details'?'[data-subscreen="habit-details"]':null;
+      const navigation=await command('Page.navigate',{url:origin+'/#'+routeHash});
       if(navigation.errorText)throw Error('Navigation failed: '+navigation.errorText);
       if(route==='workout'){
         let clicked=false;
@@ -102,8 +106,8 @@ try {
       let ready=false;
       const deadline=Date.now()+90000;
       while(Date.now()<deadline){
-        const r=await command('Runtime.evaluate',{expression:`document.readyState!=='loading' && document.querySelector('[data-screen="${route.startsWith('settings-')?'settings-detail':route}"]')!==null && document.querySelector('h1,h2')!==null ${route.startsWith('settings-')?' && document.querySelector(\'[data-subscreen="'+route+'"] :is(.settings-detail-page,.settings-notifications)\')!==null':''}`});
-        if(r.result.value){if(route==='home'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".fm-home .fm-metrics")'});if(!state.result.value){await delay(125);continue;}}if(route==='academics'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".fm-academics .fm-metrics")'});if(!state.result.value){await delay(125);continue;}}if(['financials','training','nutrition','settings'].includes(route)){const selector={financials:'.fm-finance',training:'.fm-training',nutrition:'.fm-nutrition-dashboard',settings:'.fm-settings'}[route];const state=await command('Runtime.evaluate',{expression:'!!document.querySelector('+JSON.stringify(selector)+')'});if(!state.result.value){await delay(125);continue;}}if(route==='workout'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".training-exercise-card")'});if(!state.result.value){await delay(125);continue;}}ready=true;break;}await delay(250);
+        const r=await command('Runtime.evaluate',{expression:`document.readyState!=='loading' && document.querySelector('[data-screen="${expectedScreen}"]')!==null && document.querySelector('h1,h2')!==null ${route.startsWith('settings-')?' && document.querySelector(\'[data-subscreen="'+route+'"] :is(.settings-detail-page,.settings-notifications)\')!==null':''}`});
+        if(r.result.value){if(detailSelector||route==='my-tasks-analytics'){const state=await command('Runtime.evaluate',{expression:detailSelector?'!!document.querySelector('+JSON.stringify(detailSelector)+')':'[...document.querySelectorAll("button")].some(b=>b.getAttribute("aria-pressed")==="true"&&b.textContent.trim()==="Analytics")'});if(!state.result.value){await delay(125);continue;}}if(route==='home'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".fm-home .fm-metrics")'});if(!state.result.value){await delay(125);continue;}}if(route==='academics'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".fm-academics .fm-metrics")'});if(!state.result.value){await delay(125);continue;}}if(['financials','training','nutrition','settings'].includes(route)){const selector={financials:'.fm-finance',training:'.fm-training',nutrition:'.fm-nutrition-dashboard',settings:'.fm-settings'}[route];const state=await command('Runtime.evaluate',{expression:'!!document.querySelector('+JSON.stringify(selector)+')'});if(!state.result.value){await delay(125);continue;}}if(route==='workout'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".training-exercise-card")'});if(!state.result.value){await delay(125);continue;}}ready=true;break;}await delay(250);
       }
       if(!ready)throw Error('Could not verify '+route+' at '+width);
       await command('Runtime.evaluate',{expression:'window.scrollTo(0,0); document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))',awaitPromise:true});
@@ -141,6 +145,24 @@ try {
           await writeFile(path.join(out,fullFile),Buffer.from(full.data,'base64'));
           results.push({route:route+'-full',width,height:fullHeight,filename:fullFile,status:'captured',documentHeight:docHeight,truncated:docHeight>fullHeight});
         }catch(e){results.push({route:route+'-full',width,height,status:'failed',error:e.message});}
+      }
+      if(refinement&&(route==='nutrition'||route==='academic-courses')){
+        const click=async(selector,label)=>{const found=await command('Runtime.evaluate',{expression:'(()=>{const b=[...document.querySelectorAll('+JSON.stringify(selector)+')].find(e=>e.getClientRects().length&&!e.disabled&&(!'+JSON.stringify(label||'')+'||e.textContent.trim().startsWith('+JSON.stringify(label||'')+')));if(!b)return false;b.click();return true})()'});return !!found.result.value;};
+        const capture=async(name,selector)=>{let active=false;for(let i=0;i<60&&!active;i++){const r=await command('Runtime.evaluate',{expression:'!![...document.querySelectorAll('+JSON.stringify(selector)+')].find(e=>e.getClientRects().length)'});active=!!r.result.value;if(!active)await delay(150);}if(!active){results.push({route:name,width,height,status:'failed',error:'Detail did not become visible'});return false;}await command('Runtime.evaluate',{expression:'window.scrollTo(0,0);document.fonts.ready',awaitPromise:true});await delay(200);const s=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});const file=width+'x'+height+'-'+name+'.png';await writeFile(path.join(out,file),Buffer.from(s.data,'base64'));results.push({route:name,width,height,filename:file,status:'captured'});return true;};
+        if(route==='nutrition'){
+          if(await click('button[aria-label^="Open food diary"]')&&await capture('nutrition-diary','[data-diary-view="true"]'))await click('[data-diary-view="true"] button','Nutrition');else results.push({route:'nutrition-diary-open',width,height,status:'failed',error:'Diary could not be opened'});
+          if(await click('.fm-actions button','Saved foods')&&await capture('nutrition-library','[data-library-view="true"] .nutrition-detail-header')){
+            if(await click('[role="tab"]','Recipes'))await capture('nutrition-recipes','[role="tab"][aria-selected="true"].is-current');
+            await click('.nutrition-detail-header button');
+          }else results.push({route:'nutrition-library-open',width,height,status:'failed',error:'Library could not be opened'});
+          if(await click('.fm-card-heading button','Expand')){await capture('nutrition-micronutrients','.nutrition-micros-screen');await click('.nutrition-micros-screen header button');}else results.push({route:'nutrition-micronutrients',width,height,status:'failed',error:'Micronutrient detail could not be opened'});
+        }else if(await click('.academic-directory .detail-glass:first-of-type button.detail-list-row')){
+          if(await capture('course-overview','.course-detail-screen[data-figma-node="10:1076"]')){
+            for(const [name,node] of [['Topics','27:2543'],['Notes','27:2597'],['Resources','27:2640']]){
+              if(await click('.course-detail-screen button',name))await capture('course-'+name.toLowerCase(),'.course-detail-screen[data-figma-node="'+node+'"]');else results.push({route:'course-'+name.toLowerCase(),width,height,status:'failed',error:'Course tab unavailable'});
+            }
+          }
+        }else results.push({route:'course-details',width,height,status:'skipped',reason:'No visible course in sample workspace'});
       }
       // Capture the actual habit cards and tasks in the integrated workspace,
       // not just the separate legacy habits screen.
