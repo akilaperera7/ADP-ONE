@@ -1,201 +1,201 @@
-Figma node,Frame,Parent board,Width,Height,Current evidence,Path in evidence directory
-1:179,01 / Home / draft,,390,844,pending applicability and comparison,
-1:270,02 / Academics / draft,,390,844,pending applicability and comparison,
-1:336,03 / Financials / draft,,390,844,pending applicability and comparison,
-1:405,00 / Foundations / draft,,390,329,pending applicability and comparison,
-1:426,04 / Training / draft,,390,844,pending applicability and comparison,
-1:489,05 / Calendar / draft,,390,844,pending applicability and comparison,
-1:591,06 / Nutrition / draft,,390,844,pending applicability and comparison,
-1:665,07 / Settings / draft,,390,844,pending applicability and comparison,
-3:263,03A / Financials / detailed review,,390,844,paired; review open,pairs/financials.jpg
-3:346,03B / Add transaction / review,,390,844,pending applicability and comparison,
-3:403,03C / Budgets / review,,390,844,pending applicability and comparison,
-3:454,03D / Recurring payments / review,,390,844,pending applicability and comparison,
-7:345,02A / Academics / detailed,,390,844,paired; review open,pairs/academics.jpg
-7:416,02B / Courses / detailed,,390,844,pending applicability and comparison,
-7:456,02C / Study session / detailed,,390,844,pending applicability and comparison,
-7:500,02D / Exams / detailed,,390,844,pending applicability and comparison,
-7:540,02E / Academic tasks / detailed,,390,844,pending applicability and comparison,
-7:578,05A / Weekly calendar / 24-hour,,390,844,paired; review open,pairs/calendar.jpg
-7:857,05B / New event / detailed,,390,844,pending applicability and comparison,
-7:908,04A / Training / detailed,,390,844,paired; review open,pairs/training.jpg
-7:967,04B / Active workout / detailed,,390,844,pending applicability and comparison,
-7:1018,04C / Workout history / detailed,,390,844,pending applicability and comparison,
-7:1056,06A / Nutrition / detailed,,390,844,pending applicability and comparison,
-7:1141,06B / Log food / detailed,,390,844,pending applicability and comparison,
-7:1195,06C / Saved foods and recipes / detailed,,390,844,pending applicability and comparison,
-7:1236,07A / Settings / detailed,,390,844,paired; review open,pairs/settings.jpg
-7:1290,07B / Notification preferences / detailed,,390,844,pending applicability and comparison,
-7:1336,07C / Reminder popup / detailed,,390,844,pending applicability and comparison,
-10:664,01B / Home / reference refinement,,390,844,paired; review open,pairs/home.jpg
-10:783,01C / Tasks and habits / Overview,,390,844,paired; review open,pairs/my-tasks.jpg
-10:913,01D / Habits / Tracker,,390,844,paired; review open,pairs/habits.jpg
-10:1076,02F / Course detail / reference refinement,,390,844,pending applicability and comparison,
-10:1139,03E / Spending insights / reference refinement,,390,844,pending applicability and comparison,
-10:1211,04D / Training progress / Ultra Ego,,390,844,paired; review open,Training-comparison.jpg
-10:1362,01E / Add habit,,390,844,pending applicability and comparison,
-10:1402,02G / Add task,,390,844,pending applicability and comparison,
-10:1447,02H / Add exam,,390,844,pending applicability and comparison,
-10:1487,02I / Add course,,390,844,pending applicability and comparison,
-10:1522,03F / Transfer,,390,844,pending applicability and comparison,
-10:1567,03G / Budget editor,,390,844,pending applicability and comparison,
-10:1607,03H / Recurring editor,,390,844,pending applicability and comparison,
-10:1652,06D / Create saved food,,390,844,pending applicability and comparison,
-10:1702,06E / Recipe editor,,390,844,pending applicability and comparison,
-10:1747,07D / Goals and units,,390,844,pending applicability and comparison,
-10:1792,07E / Reminder categories,,390,844,pending applicability and comparison,
-10:1842,05C / Calendar day / 24-hour,,390,844,pending applicability and comparison,
-10:1964,05D / Calendar month,,390,844,pending applicability and comparison,
-10:2121,07F / iPhone lock screen notification / concept,,390,844,pending applicability and comparison,
-10:2141,08A / Confirmation and error states,,390,844,pending applicability and comparison,
-10:2947,09A / Desktop / 1440 Home,,1440,900,pending applicability and comparison,
-10:3041,09B / Tablet / 1024 Home,,1024,900,pending applicability and comparison,
-10:3135,09C / Mobile Home / Light theme,,390,844,pending applicability and comparison,
-10:3229,10 / Developer handoff and QA,,860,1745,pending applicability and comparison,
-16:1552,02J / Focus timer / study session,,390,844,pending applicability and comparison,
-16:1602,03I / Transaction ledger,,390,844,pending applicability and comparison,
-16:1656,06F / Micronutrient details,,390,844,pending applicability and comparison,
-16:1702,07G / Appearance preferences,,390,844,pending applicability and comparison,
-16:1739,07H / Home and widgets preferences,,390,844,pending applicability and comparison,
-19:1539,04E / Workout plan / Ultra Ego,,390,844,pending applicability and comparison,
-19:1606,04F / Cardio logging / Ultra Ego,,390,844,pending applicability and comparison,
-19:1657,01F / Body weight / progress,,390,844,pending applicability and comparison,
-19:1702,01G / Log weight,,390,844,pending applicability and comparison,
-19:1741,01H / Personal tasks / Tracker,,390,844,pending applicability and comparison,
-19:1799,07I / App layout,,390,844,pending applicability and comparison,
-19:1836,07J / Training preferences,,390,844,pending applicability and comparison,
-19:1873,07K / Nutrition preferences,,390,844,pending applicability and comparison,
-19:1915,07L / Data integrations,,390,844,pending applicability and comparison,
-19:1952,07M / Account and export,,390,844,pending applicability and comparison,
-19:1994,07N / Notification timing,,390,844,pending applicability and comparison,
-20:1777,04G / Edit workout plan,,390,844,pending applicability and comparison,
-20:1839,04H / Workout completion,,390,844,pending applicability and comparison,
-21:1835,03J / Accounts / balances,,390,844,pending applicability and comparison,
-21:1881,03K / Account editor,,390,844,pending applicability and comparison,
-21:1926,03L / Savings goals,,390,844,pending applicability and comparison,
-21:1965,03M / Savings goal editor,,390,844,pending applicability and comparison,
-21:2003,03N / Debt tracking,,390,844,pending applicability and comparison,
-21:2030,03O / Debt editor,,390,844,pending applicability and comparison,
-21:2068,03P / Edit transaction,,390,844,pending applicability and comparison,
-21:2112,03Q / Choose account,,390,844,pending applicability and comparison,
-21:2149,03R / Choose category,,390,844,pending applicability and comparison,
-21:2205,03S / Transaction validation,,390,844,pending applicability and comparison,
-21:2241,03T / Delete transaction confirmation,,390,844,pending applicability and comparison,
-21:2316,03U / Transaction amount input,,390,844,pending applicability and comparison,
-21:2370,03V / Transaction ready to save,,390,844,pending applicability and comparison,
-21:2416,03W / Transaction saved simulation,,390,844,pending applicability and comparison,
-21:2445,03X / Choose account / edit context,,390,844,pending applicability and comparison,
-21:2482,03Y / Choose category / edit context,,390,844,pending applicability and comparison,
-22:2034,09 / Desktop / Academics,,1440,900,pending applicability and comparison,
-22:2156,09 / Desktop / Financials,,1440,900,pending applicability and comparison,
-22:2299,09 / Desktop / Training,,1440,900,pending applicability and comparison,
-22:2423,09 / Desktop / Calendar,,1440,900,pending applicability and comparison,
-22:2735,09 / Desktop / Nutrition,,1440,900,pending applicability and comparison,
-22:2878,09 / Desktop / Tasks & Habits,,1440,900,pending applicability and comparison,
-22:2997,09 / Desktop / Settings,,1440,900,pending applicability and comparison,
-22:3119,09 / Tablet / Academics,,1024,900,pending applicability and comparison,
-22:3241,09 / Tablet / Financials,,1024,900,pending applicability and comparison,
-22:3384,09 / Tablet / Training,,1024,900,pending applicability and comparison,
-22:3508,09 / Tablet / Calendar,,1024,900,pending applicability and comparison,
-22:3820,09 / Tablet / Nutrition,,1024,900,pending applicability and comparison,
-22:3963,09 / Tablet / Tasks & Habits,,1024,900,pending applicability and comparison,
-22:4082,09 / Tablet / Settings,,1024,900,pending applicability and comparison,
-23:2412,00 / START HERE / Current design index,,820,1509,pending applicability and comparison,
-27:2543,02K / Course topics,,390,844,pending applicability and comparison,
-27:2597,02L / Course notes,,390,844,pending applicability and comparison,
-27:2640,02M / Course resources,,390,844,pending applicability and comparison,
-27:2747,08 / Simulated save / Study session,,390,844,pending applicability and comparison,
-27:2772,08 / Simulated save / Calendar event,,390,844,pending applicability and comparison,
-27:2797,08 / Simulated save / Task,,390,844,pending applicability and comparison,
-27:2822,08 / Simulated save / Course note,,390,844,pending applicability and comparison,
-27:2847,08 / Simulated save / Body weight,,390,844,pending applicability and comparison,
-27:2872,08 / Simulated save / Cardio session,,390,844,pending applicability and comparison,
-27:2897,08 / Simulated save / Habit,,390,844,pending applicability and comparison,
-27:2922,08 / Simulated save / Food log,,390,844,pending applicability and comparison,
-27:2947,07O / Reminder in context / Home,,390,844,pending applicability and comparison,
-27:3079,07P / Reminder snoozed / simulation,,390,844,pending applicability and comparison,
-29:2769,08B / Shared simulated save feedback,,344,183,pending applicability and comparison,
-29:2775,07Q / Device permission prompt preview,,344,271,pending applicability and comparison,
-29:2784,05E / Date and time picker preview,,344,272,pending applicability and comparison,
-29:2792,02N / Focus timer / Running preview,,390,844,pending applicability and comparison,
-29:2835,04I / Active workout / Extra set preview,,390,844,pending applicability and comparison,
-29:2882,07R / Backup status preview,,344,184,pending applicability and comparison,
-29:2929,08C / Responsive dialog / Focus session,,432,382,pending applicability and comparison,
-29:2946,08C / Responsive dialog / Workout session,,432,462,pending applicability and comparison,
-29:2967,08C / Responsive dialog / Cardio session,,432,462,pending applicability and comparison,
-29:2988,08C / Responsive dialog / Calendar event,,432,462,pending applicability and comparison,
-29:3009,08C / Responsive dialog / Food entry,,432,462,pending applicability and comparison,
-29:3030,08C / Responsive dialog / New task,,432,462,pending applicability and comparison,
-68:2637,11A / Access / Sign in,,390,844,pending applicability and comparison,
-68:2665,11B / Access / Sign in error,,390,844,pending applicability and comparison,
-68:2693,11C / Access / Password recovery,,390,844,pending applicability and comparison,
-68:2717,11D / Access / Recovery requested,,390,844,pending applicability and comparison,
-68:2739,11E / Access / Session expired,,390,844,pending applicability and comparison,
-68:2761,11 / Design completion / Access and outstanding gates,,650,1276,pending applicability and comparison,
-68:2800,12A / Shared states / Empty ledger,,390,844,pending applicability and comparison,
-68:2821,12C / Shared states / Offline,,390,844,pending applicability and comparison,
-68:2843,12D / Shared states / Notification permission denied,,390,844,pending applicability and comparison,
-68:2864,12B / Shared states / Loading,,390,844,pending applicability and comparison,
-70:2698,12E / Academics / No courses,,390,844,pending applicability and comparison,
-70:2769,12F / Financials / No accounts,,390,844,pending applicability and comparison,
-70:2840,12G / Training / No workout history,,390,844,pending applicability and comparison,
-70:2912,12H / Calendar / No events,,390,844,pending applicability and comparison,
-70:2983,12I / Nutrition / Empty diary,,390,844,pending applicability and comparison,
-70:3048,12J / Tasks & Habits / Empty,,390,844,pending applicability and comparison,
-70:3121,12 / Design completion / Module empty states,,650,673,pending applicability and comparison,
-72:2998,06G / Nutrition / Food diary detail,,390,844,paired; review open,pairs/food-diary.jpg
-72:3029,06H / Nutrition / Choose food,,390,844,pending applicability and comparison,
-72:3057,06I / Nutrition / Portion and meal,,390,844,pending applicability and comparison,
-72:3088,06J / Nutrition / Edit diary entry,,390,844,pending applicability and comparison,
-72:3119,06K / Nutrition / Remove entry confirmation,,390,844,pending applicability and comparison,
-72:3158,06L / Nutrition / Entry removed simulation,,390,844,pending applicability and comparison,
-76:3340,13 / Approved navigation / Solid glyph — all active states,,896,848,pending applicability and comparison,
-79:3727,14 / Approved branding / L Prism,,744,566,pending applicability and comparison,
-86:3409,15 / Approved typography / SF Pro and Rounded,,540,10030,pending applicability and comparison,
-93:3476,08D / Mobile bottom sheet / New transaction,,390,844,pending applicability and comparison,
-93:3504,08D / Mobile bottom sheet / Log food,,390,844,pending applicability and comparison,
-94:3417,08E / Mobile alert / Delete transaction,,390,844,pending applicability and comparison,
-94:3427,08E / Mobile alert / Remove food entry,,390,844,pending applicability and comparison,
-97:3434,08F / Selection menu / Choose account,,390,844,pending applicability and comparison,
-97:3455,08F / Selection menu / Choose category,,390,844,pending applicability and comparison,
-99:3456,15 / Home layout review / A — Agenda first,,390,844,pending applicability and comparison,
-99:3571,15 / Home layout review / B — Progress first,,390,844,pending applicability and comparison,
-99:3686,15 / Home layout review / C — Health first,,390,844,pending applicability and comparison,
-100:3561,15 / Home layout review / Full-size comparison,,1290,940,pending applicability and comparison,
-100:3563,15 / Home layout review / A — Agenda first,100:3561,390,844,pending applicability and comparison,
-100:3679,15 / Home layout review / B — Progress first,100:3561,390,844,pending applicability and comparison,
-100:3795,15 / Home layout review / C — Health first,100:3561,390,844,pending applicability and comparison,
-105:3666,15 / Academics layout review / Full-size comparison,,1290,940,pending applicability and comparison,
-105:3668,Academics layout review / A — Exam & deadlines first,105:3666,390,844,pending applicability and comparison,
-105:3785,Academics layout review / B — Courses first,105:3666,390,844,pending applicability and comparison,
-105:3902,Academics layout review / C — Study session first,105:3666,390,844,pending applicability and comparison,
-108:3771,15 / Financials layout review / Full-size comparison,,1290,940,pending applicability and comparison,
-108:3773,Financials layout review / A — Balance first,108:3771,390,844,pending applicability and comparison,
-108:3880,Financials layout review / B — Spending first,108:3771,390,844,pending applicability and comparison,
-108:3987,Financials layout review / C — Quick entry first,108:3771,390,844,pending applicability and comparison,
-113:3879,15 / Training layout review / Full-size comparison,,1290,940,pending applicability and comparison,
-113:3881,Training layout review / A — Workout first,113:3879,390,844,pending applicability and comparison,
-113:3988,Training layout review / B — Performance first,113:3879,390,844,pending applicability and comparison,
-113:4095,Training layout review / C — Fitness overview,113:3879,390,844,pending applicability and comparison,
-119:4000,15 / Training / Muscle artwork assets,,620,566,pending applicability and comparison,
-123:3994,04A / Training / Lower Body state,,390,844,pending applicability and comparison,
-128:4027,15 / Calendar layout review / Full-size comparison,,1290,940,pending applicability and comparison,
-128:4029,Calendar layout review / A — Weekly timeline first,128:4027,390,844,pending applicability and comparison,
-128:4321,Calendar layout review / B — Quick planning first,128:4027,390,844,pending applicability and comparison,
-128:4613,Calendar layout review / C — Daily schedule first,128:4027,390,844,pending applicability and comparison,
-131:4129,15 / Nutrition layout review / Full-size comparison,,1290,940,pending applicability and comparison,
-131:4131,Nutrition layout review / A — Calories first,131:4129,390,844,pending applicability and comparison,
-131:4231,Nutrition layout review / B — Meal logging first,131:4129,390,844,pending applicability and comparison,
-131:4331,Nutrition layout review / C — Macros first,131:4129,390,844,pending applicability and comparison,
-133:4234,15 / Nutrition layout review / D — Compact nutrients & meal breakdown,,390,844,paired; review open,pairs/nutrition.jpg
-139:4420,15 / Nutrition / Lower scroll verification,,390,844,pending applicability and comparison,
-142:4411,08G / Mobile bottom sheet / Water entry,,390,844,pending applicability and comparison,
-143:4304,15 / Tasks & Habits layout review / Full-size comparison,,1290,940,pending applicability and comparison,
-143:4306,Tasks & Habits layout review / A — Daily checklist,143:4304,390,844,pending applicability and comparison,
-143:4429,Tasks & Habits layout review / B — Consistency first,143:4304,390,844,pending applicability and comparison,
-143:4552,Tasks & Habits layout review / C — Action first,143:4304,390,844,pending applicability and comparison,
-146:4467,01D2 / Habits / Individual consistency details,,390,844,pending applicability and comparison,
-151:4449,01J / Tasks & Habits / Analytics,,390,844,pending applicability and comparison,
-158:4470,15 / Settings / Layout comparison,,858,924,pending applicability and comparison,
-158:4472,Settings review / A — Apple-style grouped settings,158:4470,390,844,pending applicability and comparison,
-158:4554,Settings review / B — Quick-access control center,158:4470,390,844,pending applicability and comparison,
+Figma node,Frame,Parent board,Width,Height,Current evidence,Path in evidence directory,Release reference status
+1:179,01 / Home / draft,,390,844,pending applicability and comparison,,archived superseded draft
+1:270,02 / Academics / draft,,390,844,pending applicability and comparison,,archived superseded draft
+1:336,03 / Financials / draft,,390,844,pending applicability and comparison,,archived superseded draft
+1:405,00 / Foundations / draft,,390,329,pending applicability and comparison,,archived superseded draft
+1:426,04 / Training / draft,,390,844,pending applicability and comparison,,archived superseded draft
+1:489,05 / Calendar / draft,,390,844,pending applicability and comparison,,archived superseded draft
+1:591,06 / Nutrition / draft,,390,844,pending applicability and comparison,,archived superseded draft
+1:665,07 / Settings / draft,,390,844,pending applicability and comparison,,archived superseded draft
+3:263,03A / Financials / detailed review,,390,844,paired; review open,pairs/financials.jpg,retained - verify applicable mobile state
+3:346,03B / Add transaction / review,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+3:403,03C / Budgets / review,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+3:454,03D / Recurring payments / review,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:345,02A / Academics / detailed,,390,844,paired; review open,pairs/academics.jpg,retained - verify applicable mobile state
+7:416,02B / Courses / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:456,02C / Study session / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:500,02D / Exams / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:540,02E / Academic tasks / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:578,05A / Weekly calendar / 24-hour,,390,844,paired; review open,pairs/calendar.jpg,retained - verify applicable mobile state
+7:857,05B / New event / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:908,04A / Training / detailed,,390,844,paired; review open,pairs/training.jpg,retained - verify applicable mobile state
+7:967,04B / Active workout / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:1018,04C / Workout history / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:1056,06A / Nutrition / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:1141,06B / Log food / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:1195,06C / Saved foods and recipes / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:1236,07A / Settings / detailed,,390,844,paired; review open,pairs/settings.jpg,retained - verify applicable mobile state
+7:1290,07B / Notification preferences / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+7:1336,07C / Reminder popup / detailed,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:664,01B / Home / reference refinement,,390,844,paired; review open,pairs/home.jpg,retained - verify applicable mobile state
+10:783,01C / Tasks and habits / Overview,,390,844,paired; review open,pairs/my-tasks.jpg,retained - verify applicable mobile state
+10:913,01D / Habits / Tracker,,390,844,paired; review open,pairs/habits.jpg,retained - verify applicable mobile state
+10:1076,02F / Course detail / reference refinement,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1139,03E / Spending insights / reference refinement,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1211,04D / Training progress / Ultra Ego,,390,844,paired; review open,Training-comparison.jpg,retained - verify applicable mobile state
+10:1362,01E / Add habit,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1402,02G / Add task,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1447,02H / Add exam,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1487,02I / Add course,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1522,03F / Transfer,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1567,03G / Budget editor,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1607,03H / Recurring editor,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1652,06D / Create saved food,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1702,06E / Recipe editor,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1747,07D / Goals and units,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1792,07E / Reminder categories,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1842,05C / Calendar day / 24-hour,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:1964,05D / Calendar month,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:2121,07F / iPhone lock screen notification / concept,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:2141,08A / Confirmation and error states,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:2947,09A / Desktop / 1440 Home,,1440,900,pending applicability and comparison,,deferred desktop or tablet
+10:3041,09B / Tablet / 1024 Home,,1024,900,pending applicability and comparison,,deferred desktop or tablet
+10:3135,09C / Mobile Home / Light theme,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+10:3229,10 / Developer handoff and QA,,860,1745,pending applicability and comparison,,retained - verify applicable mobile state
+16:1552,02J / Focus timer / study session,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+16:1602,03I / Transaction ledger,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+16:1656,06F / Micronutrient details,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+16:1702,07G / Appearance preferences,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+16:1739,07H / Home and widgets preferences,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1539,04E / Workout plan / Ultra Ego,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1606,04F / Cardio logging / Ultra Ego,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1657,01F / Body weight / progress,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1702,01G / Log weight,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1741,01H / Personal tasks / Tracker,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1799,07I / App layout,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1836,07J / Training preferences,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1873,07K / Nutrition preferences,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1915,07L / Data integrations,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1952,07M / Account and export,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+19:1994,07N / Notification timing,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+20:1777,04G / Edit workout plan,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+20:1839,04H / Workout completion,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:1835,03J / Accounts / balances,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:1881,03K / Account editor,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:1926,03L / Savings goals,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:1965,03M / Savings goal editor,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2003,03N / Debt tracking,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2030,03O / Debt editor,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2068,03P / Edit transaction,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2112,03Q / Choose account,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2149,03R / Choose category,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2205,03S / Transaction validation,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2241,03T / Delete transaction confirmation,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2316,03U / Transaction amount input,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2370,03V / Transaction ready to save,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2416,03W / Transaction saved simulation,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2445,03X / Choose account / edit context,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+21:2482,03Y / Choose category / edit context,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+22:2034,09 / Desktop / Academics,,1440,900,pending applicability and comparison,,deferred desktop or tablet
+22:2156,09 / Desktop / Financials,,1440,900,pending applicability and comparison,,deferred desktop or tablet
+22:2299,09 / Desktop / Training,,1440,900,pending applicability and comparison,,deferred desktop or tablet
+22:2423,09 / Desktop / Calendar,,1440,900,pending applicability and comparison,,deferred desktop or tablet
+22:2735,09 / Desktop / Nutrition,,1440,900,pending applicability and comparison,,deferred desktop or tablet
+22:2878,09 / Desktop / Tasks & Habits,,1440,900,pending applicability and comparison,,deferred desktop or tablet
+22:2997,09 / Desktop / Settings,,1440,900,pending applicability and comparison,,deferred desktop or tablet
+22:3119,09 / Tablet / Academics,,1024,900,pending applicability and comparison,,deferred desktop or tablet
+22:3241,09 / Tablet / Financials,,1024,900,pending applicability and comparison,,deferred desktop or tablet
+22:3384,09 / Tablet / Training,,1024,900,pending applicability and comparison,,deferred desktop or tablet
+22:3508,09 / Tablet / Calendar,,1024,900,pending applicability and comparison,,deferred desktop or tablet
+22:3820,09 / Tablet / Nutrition,,1024,900,pending applicability and comparison,,deferred desktop or tablet
+22:3963,09 / Tablet / Tasks & Habits,,1024,900,pending applicability and comparison,,deferred desktop or tablet
+22:4082,09 / Tablet / Settings,,1024,900,pending applicability and comparison,,deferred desktop or tablet
+23:2412,00 / START HERE / Current design index,,820,1509,pending applicability and comparison,,retained - verify applicable mobile state
+27:2543,02K / Course topics,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2597,02L / Course notes,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2640,02M / Course resources,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2747,08 / Simulated save / Study session,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2772,08 / Simulated save / Calendar event,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2797,08 / Simulated save / Task,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2822,08 / Simulated save / Course note,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2847,08 / Simulated save / Body weight,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2872,08 / Simulated save / Cardio session,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2897,08 / Simulated save / Habit,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2922,08 / Simulated save / Food log,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:2947,07O / Reminder in context / Home,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+27:3079,07P / Reminder snoozed / simulation,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+29:2769,08B / Shared simulated save feedback,,344,183,pending applicability and comparison,,retained - verify applicable mobile state
+29:2775,07Q / Device permission prompt preview,,344,271,pending applicability and comparison,,retained - verify applicable mobile state
+29:2784,05E / Date and time picker preview,,344,272,pending applicability and comparison,,retained - verify applicable mobile state
+29:2792,02N / Focus timer / Running preview,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+29:2835,04I / Active workout / Extra set preview,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+29:2882,07R / Backup status preview,,344,184,pending applicability and comparison,,retained - verify applicable mobile state
+29:2929,08C / Responsive dialog / Focus session,,432,382,pending applicability and comparison,,retained - verify applicable mobile state
+29:2946,08C / Responsive dialog / Workout session,,432,462,pending applicability and comparison,,retained - verify applicable mobile state
+29:2967,08C / Responsive dialog / Cardio session,,432,462,pending applicability and comparison,,retained - verify applicable mobile state
+29:2988,08C / Responsive dialog / Calendar event,,432,462,pending applicability and comparison,,retained - verify applicable mobile state
+29:3009,08C / Responsive dialog / Food entry,,432,462,pending applicability and comparison,,retained - verify applicable mobile state
+29:3030,08C / Responsive dialog / New task,,432,462,pending applicability and comparison,,retained - verify applicable mobile state
+68:2637,11A / Access / Sign in,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+68:2665,11B / Access / Sign in error,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+68:2693,11C / Access / Password recovery,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+68:2717,11D / Access / Recovery requested,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+68:2739,11E / Access / Session expired,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+68:2761,11 / Design completion / Access and outstanding gates,,650,1276,pending applicability and comparison,,retained - verify applicable mobile state
+68:2800,12A / Shared states / Empty ledger,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+68:2821,12C / Shared states / Offline,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+68:2843,12D / Shared states / Notification permission denied,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+68:2864,12B / Shared states / Loading,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+70:2698,12E / Academics / No courses,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+70:2769,12F / Financials / No accounts,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+70:2840,12G / Training / No workout history,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+70:2912,12H / Calendar / No events,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+70:2983,12I / Nutrition / Empty diary,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+70:3048,12J / Tasks & Habits / Empty,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+70:3121,12 / Design completion / Module empty states,,650,673,pending applicability and comparison,,retained - verify applicable mobile state
+72:2998,06G / Nutrition / Food diary detail,,390,844,paired; review open,pairs/food-diary.jpg,retained - verify applicable mobile state
+72:3029,06H / Nutrition / Choose food,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+72:3057,06I / Nutrition / Portion and meal,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+72:3088,06J / Nutrition / Edit diary entry,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+72:3119,06K / Nutrition / Remove entry confirmation,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+72:3158,06L / Nutrition / Entry removed simulation,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+76:3340,13 / Approved navigation / Solid glyph — all active states,,896,848,pending applicability and comparison,,retained - verify applicable mobile state
+79:3727,14 / Approved branding / L Prism,,744,566,pending applicability and comparison,,retained - verify applicable mobile state
+86:3409,15 / Approved typography / SF Pro and Rounded,,540,10030,pending applicability and comparison,,retained - verify applicable mobile state
+93:3476,08D / Mobile bottom sheet / New transaction,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+93:3504,08D / Mobile bottom sheet / Log food,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+94:3417,08E / Mobile alert / Delete transaction,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+94:3427,08E / Mobile alert / Remove food entry,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+97:3434,08F / Selection menu / Choose account,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+97:3455,08F / Selection menu / Choose category,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+99:3456,15 / Home layout review / A — Agenda first,,390,844,pending applicability and comparison,,historical comparison only
+99:3571,15 / Home layout review / B — Progress first,,390,844,pending applicability and comparison,,historical comparison only
+99:3686,15 / Home layout review / C — Health first,,390,844,pending applicability and comparison,,historical comparison only
+100:3561,15 / Home layout review / Full-size comparison,,1290,940,pending applicability and comparison,,historical comparison only
+100:3563,15 / Home layout review / A — Agenda first,100:3561,390,844,pending applicability and comparison,,historical comparison only
+100:3679,15 / Home layout review / B — Progress first,100:3561,390,844,pending applicability and comparison,,historical comparison only
+100:3795,15 / Home layout review / C — Health first,100:3561,390,844,pending applicability and comparison,,historical comparison only
+105:3666,15 / Academics layout review / Full-size comparison,,1290,940,pending applicability and comparison,,historical comparison only
+105:3668,Academics layout review / A — Exam & deadlines first,105:3666,390,844,pending applicability and comparison,,historical comparison only
+105:3785,Academics layout review / B — Courses first,105:3666,390,844,pending applicability and comparison,,historical comparison only
+105:3902,Academics layout review / C — Study session first,105:3666,390,844,pending applicability and comparison,,historical comparison only
+108:3771,15 / Financials layout review / Full-size comparison,,1290,940,pending applicability and comparison,,historical comparison only
+108:3773,Financials layout review / A — Balance first,108:3771,390,844,pending applicability and comparison,,historical comparison only
+108:3880,Financials layout review / B — Spending first,108:3771,390,844,pending applicability and comparison,,historical comparison only
+108:3987,Financials layout review / C — Quick entry first,108:3771,390,844,pending applicability and comparison,,historical comparison only
+113:3879,15 / Training layout review / Full-size comparison,,1290,940,pending applicability and comparison,,historical comparison only
+113:3881,Training layout review / A — Workout first,113:3879,390,844,pending applicability and comparison,,historical comparison only
+113:3988,Training layout review / B — Performance first,113:3879,390,844,pending applicability and comparison,,historical comparison only
+113:4095,Training layout review / C — Fitness overview,113:3879,390,844,pending applicability and comparison,,historical comparison only
+119:4000,15 / Training / Muscle artwork assets,,620,566,pending applicability and comparison,,retained - verify applicable mobile state
+123:3994,04A / Training / Lower Body state,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+128:4027,15 / Calendar layout review / Full-size comparison,,1290,940,pending applicability and comparison,,historical comparison only
+128:4029,Calendar layout review / A — Weekly timeline first,128:4027,390,844,pending applicability and comparison,,historical comparison only
+128:4321,Calendar layout review / B — Quick planning first,128:4027,390,844,pending applicability and comparison,,historical comparison only
+128:4613,Calendar layout review / C — Daily schedule first,128:4027,390,844,pending applicability and comparison,,historical comparison only
+131:4129,15 / Nutrition layout review / Full-size comparison,,1290,940,pending applicability and comparison,,historical comparison only
+131:4131,Nutrition layout review / A — Calories first,131:4129,390,844,pending applicability and comparison,,historical comparison only
+131:4231,Nutrition layout review / B — Meal logging first,131:4129,390,844,pending applicability and comparison,,historical comparison only
+131:4331,Nutrition layout review / C — Macros first,131:4129,390,844,pending applicability and comparison,,historical comparison only
+133:4234,15 / Nutrition layout review / D — Compact nutrients & meal breakdown,,390,844,paired; review open,pairs/nutrition.jpg,retained - verify applicable mobile state
+139:4420,15 / Nutrition / Lower scroll verification,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+142:4411,08G / Mobile bottom sheet / Water entry,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+143:4304,15 / Tasks & Habits layout review / Full-size comparison,,1290,940,pending applicability and comparison,,historical comparison only
+143:4306,Tasks & Habits layout review / A — Daily checklist,143:4304,390,844,pending applicability and comparison,,historical comparison only
+143:4429,Tasks & Habits layout review / B — Consistency first,143:4304,390,844,pending applicability and comparison,,historical comparison only
+143:4552,Tasks & Habits layout review / C — Action first,143:4304,390,844,pending applicability and comparison,,historical comparison only
+146:4467,01D2 / Habits / Individual consistency details,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+151:4449,01J / Tasks & Habits / Analytics,,390,844,pending applicability and comparison,,retained - verify applicable mobile state
+158:4470,15 / Settings / Layout comparison,,858,924,pending applicability and comparison,,historical comparison only
+158:4472,Settings review / A — Apple-style grouped settings,158:4470,390,844,pending applicability and comparison,,historical comparison only
+158:4554,Settings review / B — Quick-access control center,158:4470,390,844,pending applicability and comparison,,historical comparison only
