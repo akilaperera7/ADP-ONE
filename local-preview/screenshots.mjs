@@ -79,7 +79,7 @@ try {
   const homeOnly=process.argv.includes('--home-only');
   const academicsOnly=process.argv.includes('--academics-only');
   const refinement=process.argv.includes('--refinement');
-  const detailRoutes=['settings-preferences','settings-layout','settings-app-layout','settings-training','settings-nutrition','settings-targets','settings-integrations','settings-units','settings-account','settings-data','settings-privacy','settings-quote'];
+  const detailRoutes=['settings-preferences','settings-layout','settings-app-layout','settings-training','settings-nutrition','settings-targets','settings-integrations','settings-units','settings-account','settings-data','settings-privacy','settings-quote','settings-notification-timing'];
   const routes=refinement?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','training-history','training-tools','progress',...detailRoutes]:homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
   for(const [width,height] of (refinement?[[390,844],[320,844]]:[[390,844]])){
     await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -101,7 +101,7 @@ try {
       let ready=false;
       const deadline=Date.now()+90000;
       while(Date.now()<deadline){
-        const r=await command('Runtime.evaluate',{expression:`document.readyState!=='loading' && document.querySelector('[data-screen="${route.startsWith('settings-')?'settings-detail':route}"]')!==null && document.querySelector('h1,h2')!==null ${route.startsWith('settings-')?' && document.querySelector(\'[data-subscreen="'+route+'"] .settings-detail-page\')!==null':''}`});
+        const r=await command('Runtime.evaluate',{expression:`document.readyState!=='loading' && document.querySelector('[data-screen="${route.startsWith('settings-')?'settings-detail':route}"]')!==null && document.querySelector('h1,h2')!==null ${route.startsWith('settings-')?' && document.querySelector(\'[data-subscreen="'+route+'"] :is(.settings-detail-page,.settings-notifications)\')!==null':''}`});
         if(r.result.value){if(route==='home'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".fm-home .fm-metrics")'});if(!state.result.value){await delay(125);continue;}}if(route==='academics'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".fm-academics .fm-metrics")'});if(!state.result.value){await delay(125);continue;}}if(['financials','training','nutrition','settings'].includes(route)){const selector={financials:'.fm-finance',training:'.fm-training',nutrition:'.fm-nutrition-dashboard',settings:'.fm-settings'}[route];const state=await command('Runtime.evaluate',{expression:'!!document.querySelector('+JSON.stringify(selector)+')'});if(!state.result.value){await delay(125);continue;}}if(route==='workout'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".training-exercise-card")'});if(!state.result.value){await delay(125);continue;}}ready=true;break;}await delay(250);
       }
       if(!ready)throw Error('Could not verify '+route+' at '+width);
@@ -132,7 +132,7 @@ try {
       // Additional document-length capture where content extends below the viewport.
       // Nested scroll areas (e.g. weekly calendar) still need separate manual captures.
       const docHeight=JSON.parse(metrics.result.value).scrollHeight;
-      if(docHeight>height+8){
+      if(docHeight>height+8&&!(refinement&&route==='calendar')){
         const fullHeight=Math.min(docHeight,5000);
         try {
           const full=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:0,width,height:fullHeight,scale:1}});
