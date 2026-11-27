@@ -239,3 +239,21 @@
 @media(max-width:365px){
  .one-root[data-screen="calendar"] .mobile-planner.show-planner-tools .planner-tools{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Detail views retaining the shared dock: preserve the final actionable row
+   above its 64px height and safe-area offset. Dockless diary is excluded. */
+@media(max-width:767px){
+ .one-root:is([data-screen="settings-detail"],[data-screen="settings"],[data-screen="notifications"],[data-screen="financials"],[data-screen="training-history"],[data-screen="progress"]) .one-content,
+ .one-root[data-screen="nutrition"]:not(:has(.one-food-page[data-diary-view="true"])) .one-content{
+   padding-bottom:calc(116px + env(safe-area-inset-bottom))!important;
+ }
+ .one-root[data-screen="financials"]:has(.finance-account-screen) .one-content{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+ .one-root[data-screen="financials"] .fm-finance-first-account{gap:8px}
+ .one-root[data-screen="financials"] .fm-finance-first-account>.btn,.one-root[data-screen="financials"] .fm-finance-first-account>.fm-primary{width:100%;min-height:44px}
+ .one-root[data-screen="financials"] .fm-finance .fm-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .one-root[data-screen="financials"] .fm-finance .fm-metric{max-width:100%;width:100%}
+ .one-root[data-screen="settings-detail"] .one-legacy :is(.settings-grid,.settings-secondary,.panel,.form-grid,.field){min-width:0;max-width:100%}
+ .one-root[data-screen="settings-detail"] .one-legacy .form-actions{flex-wrap:wrap;gap:8px}
+ .one-root[data-screen="settings-detail"] .one-legacy .form-actions>.btn{min-width:0;white-space:normal}
+}
+@media(max-width:365px){.one-root[data-screen="settings-detail"] .one-legacy .form-grid{grid-template-columns:minmax(0,1fr)!important}}
