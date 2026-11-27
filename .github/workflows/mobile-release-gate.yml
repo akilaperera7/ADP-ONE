@@ -1,0 +1,65 @@
+name: Mobile release gate
+
+on:
+  push:
+    branches:
+      - qa/mobile-release-gate-20261128
+      - 'release/mobile-candidate-*'
+  pull_request:
+    branches:
+      - develop
+      - 'release/mobile-candidate-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Pinned build and synthetic regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      CLOUDFLARE_CF_FETCH_ENABLED: 'false'
+      WRANGLER_SEND_METRICS: 'false'
+      WRANGLER_WRITE_LOGS: 'false'
+    steps:
+      - name: Check out exact event revision
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned pnpm
+        run: |
+          npm install --global pnpm@11.25.0
+          test "$(node -p 'process.versions.node.split(".")[0]')" = 24
+          test "$(pnpm --version)" = 11.25.0
+          git rev-parse HEAD
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit --incremental false
+      - name: Node regression tests
+        run: node --test tests/*.test.mjs
+      - name: Production build (local only)
+        run: pnpm run build
+      - name: Synthetic Worker ownership and persistence
+        run: node scripts/qa/test-worker.mjs
+      - name: Synthetic private-file authorization
+        run: node scripts/qa/test-project-files.mjs
+      - name: Render local staging shell
+        run: node scripts/qa/package-shell.mjs
+      - name: Record scope
+        if: always()
+        run: |
+          echo "## Mobile gate" >> "$GITHUB_STEP_SUMMARY"
+          echo "Checked-out revision: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "This job uses local synthetic fixtures only. No deployment, real account verification, Figma acceptance or physical Safari acceptance is performed." >> "$GITHUB_STEP_SUMMARY"
