@@ -78,10 +78,11 @@ try {
   }
   const homeOnly=process.argv.includes('--home-only');
   const academicsOnly=process.argv.includes('--academics-only');
-  const refinement=process.argv.includes('--refinement');
+  const gallery=process.argv.includes('--gallery');
+  const refinement=gallery||process.argv.includes('--refinement');
   const detailRoutes=['settings-preferences','settings-layout','settings-app-layout','settings-training','settings-nutrition','settings-targets','settings-integrations','settings-units','settings-account','settings-data','settings-privacy','settings-quote','settings-notification-timing'];
-  const routes=refinement?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','training-history','training-tools','progress',...detailRoutes]:homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
-  for(const [width,height] of (refinement?[[390,844],[320,844]]:[[390,844]])){
+  const routes=gallery?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','progress','settings-preferences','settings-targets']:refinement?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','training-history','training-tools','progress',...detailRoutes]:homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
+  for(const [width,height] of (refinement&&!gallery?[[390,844],[320,844]]:[[390,844]])){
     await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     for(const route of routes){
       try {
