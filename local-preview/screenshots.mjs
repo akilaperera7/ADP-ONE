@@ -58,6 +58,24 @@ try {
   }
   const out=path.resolve('screenshots',new Date().toISOString().replace(/[:.]/g,'-'));await mkdir(out,{recursive:true});
   const results=[];
+  async function checkDockGlyphs() {
+    const result = await command('Runtime.evaluate', {awaitPromise:true, returnByValue:true, expression:`(async () => {
+      const nav = document.querySelector('.one-tabbar');
+      const dock = nav.getBoundingClientRect();
+      const buttons = [...nav.querySelectorAll('button')];
+      const checks = await Promise.all(buttons.map(async button => {
+        const glyph = button.querySelector('.dock-glyph');
+        const rect = glyph.getBoundingClientRect();
+        const image = new Image();
+        image.src = glyph.style.maskImage.slice(4, -1).replaceAll('"', '');
+        await image.decode();
+        return !button.innerText.trim() && rect.width === 24 && rect.height === 24 &&
+          Math.abs(rect.y + rect.height / 2 - dock.y - dock.height / 2) < 1;
+      }));
+      return buttons.length === 5 && checks.every(Boolean);
+    })()`});
+    return result.result.value === true;
+  }
   const homeOnly=process.argv.includes('--home-only');
   const academicsOnly=process.argv.includes('--academics-only');
   const routes=homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
@@ -133,17 +151,17 @@ try {
     process.exitCode=1;
   } else if(homeOnly){
     // Check the real rendered R9 DOM, not a screenshot mockup or prebuilt bundle.
-    const r=await command('Runtime.evaluate',{expression:`(()=>{const q=s=>document.querySelector(s), rect=s=>{const e=q(s);if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,bottom:b.bottom};};const home=q('.fm-home'),nav=q('.one-tabbar');return JSON.stringify({figmaNode:home?.dataset.figmaNode,viewport:[innerWidth,innerHeight],content:rect('.fm-home'),greeting:rect('.fm-greeting'),metricRing:rect('.fm-metric-ring'),metricCount:home?.querySelectorAll('.fm-metric').length,agenda:rect('.fm-agenda'),nutrition:rect('.fm-nutrition'),macroChart:rect('.fm-macro-body > svg'),weight:rect('.fm-weight'),actions:rect('.fm-actions'),dock:rect('.one-tabbar'),raisedHome:rect('.v2-home-tab > span'),tabOrder:nav?[...nav.querySelectorAll('small')].map(e=>e.textContent.trim()):[],assetLoads:[...document.querySelectorAll('.v2-brandbar img,.one-tabbar img')].map(e=>({src:e.getAttribute('src'),loaded:e.complete&&e.naturalWidth>0})),scrollWidth:document.documentElement.scrollWidth})})()`});
+    const r=await command('Runtime.evaluate',{expression:`(()=>{const q=s=>document.querySelector(s), rect=s=>{const e=q(s);if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,bottom:b.bottom};};const home=q('.fm-home'),nav=q('.one-tabbar');return JSON.stringify({figmaNode:home?.dataset.figmaNode,viewport:[innerWidth,innerHeight],content:rect('.fm-home'),greeting:rect('.fm-greeting'),metricRing:rect('.fm-metric-ring'),metricCount:home?.querySelectorAll('.fm-metric').length,agenda:rect('.fm-agenda'),nutrition:rect('.fm-nutrition'),macroChart:rect('.fm-macro-body > svg'),weight:rect('.fm-weight'),actions:rect('.fm-actions'),dock:rect('.one-tabbar'),tabOrder:nav?[...nav.querySelectorAll('button')].map(e=>e.getAttribute('aria-label')):[],assetLoads:[...document.querySelectorAll('.v2-brandbar img,.one-tabbar img')].map(e=>({src:e.getAttribute('src'),loaded:e.complete&&e.naturalWidth>0})),scrollWidth:document.documentElement.scrollWidth})})()`});
     const g=JSON.parse(r.result.value);const near=(a,b)=>Math.abs(a-b)<=2;
-    const assertions={correctFrame:g.figmaNode==='10:664',contentWidth:near(g.content?.width,350),ringSize:near(g.metricRing?.width,52)&&near(g.metricRing?.height,52),fourRings:g.metricCount===4,macroChart:near(g.macroChart?.width,91)&&near(g.macroChart?.height,91),dockSize:near(g.dock?.width,358)&&near(g.dock?.height,64),raisedHome:near(g.raisedHome?.width,50)&&near(g.raisedHome?.height,50),tabOrder:g.tabOrder.join(',')==='Academics,Financials,Home,Training,Calendar',assets:g.assetLoads.length===6&&g.assetLoads.every(x=>x.loaded),horizontalFit:g.scrollWidth<=g.viewport[0]+1,actionsAboveDock:g.actions?.bottom<=g.raisedHome?.y};
+    const assertions={correctFrame:g.figmaNode==='10:664',contentWidth:near(g.content?.width,350),ringSize:near(g.metricRing?.width,52)&&near(g.metricRing?.height,52),fourRings:g.metricCount===4,macroChart:near(g.macroChart?.width,91)&&near(g.macroChart?.height,91),dockSize:near(g.dock?.width,358)&&near(g.dock?.height,64),tabOrder:g.tabOrder.join(',')==='Academics,Financials,Home,Training,Calendar',assets:g.assetLoads.length>0&&g.assetLoads.every(x=>x.loaded),dockGlyphs:await checkDockGlyphs(),horizontalFit:g.scrollWidth<=g.viewport[0]+1,actionsAboveDock:g.actions?.bottom<=g.dock?.y};
     await writeFile(path.join(out,'home-fidelity-report.json'),JSON.stringify({geometry:g,assertions},null,2));
     console.log('Home fidelity report: '+out);
     for(const [key,pass] of Object.entries(assertions))console.log((pass?'PASS ':'FAIL ')+key);
     if(results.some(x=>x.status==='failed')||Object.values(assertions).some(x=>!x))process.exitCode=1;
   } else if(academicsOnly){
-    const r=await command('Runtime.evaluate',{expression:`(()=>{const q=s=>document.querySelector(s),rect=s=>{const e=q(s);if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,bottom:b.bottom}};return JSON.stringify({figmaNode:q('.fm-academics')?.dataset.figmaNode,viewport:[innerWidth,innerHeight],content:rect('.fm-academics'),week:rect('.fm-week'),weekDays:document.querySelectorAll('.fm-week button').length,metricRing:rect('.fm-academics .fm-metric-ring'),metricCount:document.querySelectorAll('.fm-academics .fm-metric').length,exam:rect('.fm-exam'),courses:rect('.fm-courses'),timer:rect('.fm-study-tile'),chart:rect('.fm-study-chart svg'),tasks:rect('.fm-academic-tasks'),dock:rect('.one-tabbar'),raisedHome:rect('.v2-home-tab > span'),assetLoads:[...document.querySelectorAll('.v2-brandbar img,.one-tabbar img')].map(e=>({src:e.getAttribute('src'),loaded:e.complete&&e.naturalWidth>0})),scrollWidth:document.documentElement.scrollWidth})})()`});
+    const r=await command('Runtime.evaluate',{expression:`(()=>{const q=s=>document.querySelector(s),rect=s=>{const e=q(s);if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,bottom:b.bottom}};return JSON.stringify({figmaNode:q('.fm-academics')?.dataset.figmaNode,viewport:[innerWidth,innerHeight],content:rect('.fm-academics'),week:rect('.fm-week'),weekDays:document.querySelectorAll('.fm-week button').length,metricRing:rect('.fm-academics .fm-metric-ring'),metricCount:document.querySelectorAll('.fm-academics .fm-metric').length,exam:rect('.fm-exam'),courses:rect('.fm-courses'),timer:rect('.fm-study-tile'),chart:rect('.fm-study-chart svg'),tasks:rect('.fm-academic-tasks'),dock:rect('.one-tabbar'),assetLoads:[...document.querySelectorAll('.v2-brandbar img,.one-tabbar img')].map(e=>({src:e.getAttribute('src'),loaded:e.complete&&e.naturalWidth>0})),scrollWidth:document.documentElement.scrollWidth})})()`});
     const g=JSON.parse(r.result.value),near=(a,b)=>Math.abs(a-b)<=2;
-    const assertions={correctFrame:g.figmaNode==='7:345',contentWidth:near(g.content?.width,350),weekDays:g.weekDays===7,weekHeight:near(g.week?.height,28),fourRings:g.metricCount===4,ringSize:near(g.metricRing?.width,57)&&near(g.metricRing?.height,57),chartSize:near(g.chart?.width,140)&&near(g.chart?.height,43),dockSize:near(g.dock?.width,358)&&near(g.dock?.height,64),assets:g.assetLoads.length===6&&g.assetLoads.every(x=>x.loaded),horizontalFit:g.scrollWidth<=g.viewport[0]+1,tasksAboveDock:g.tasks?.bottom<=g.raisedHome?.y};
+    const assertions={correctFrame:g.figmaNode==='7:345',contentWidth:near(g.content?.width,350),weekDays:g.weekDays===7,weekHeight:near(g.week?.height,28),fourRings:g.metricCount===4,ringSize:near(g.metricRing?.width,57)&&near(g.metricRing?.height,57),chartSize:near(g.chart?.width,140)&&near(g.chart?.height,43),dockSize:near(g.dock?.width,358)&&near(g.dock?.height,64),assets:g.assetLoads.length>0&&g.assetLoads.every(x=>x.loaded),dockGlyphs:await checkDockGlyphs(),horizontalFit:g.scrollWidth<=g.viewport[0]+1,tasksAboveDock:g.tasks?.bottom<=g.dock?.y};
     await writeFile(path.join(out,'academics-fidelity-report.json'),JSON.stringify({geometry:g,assertions},null,2));
     for(const [key,pass] of Object.entries(assertions))console.log((pass?'PASS ':'FAIL ')+key);
     if(results.some(x=>x.status==='failed')||Object.values(assertions).some(x=>!x))process.exitCode=1;
