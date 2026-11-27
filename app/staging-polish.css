@@ -165,8 +165,6 @@ html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.fill
 .one-root[data-screen="my-tasks"] .v2-habit-grid h3 { font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 767px) {
   /* Fit more live content above the dock, while allowing extra real records to scroll. */
-  .one-root[data-screen="home"] .one-content { padding-top: 10px !important; padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
-  .one-root[data-screen="home"] .one-preview-banner { padding-block: 4px; margin-bottom: 5px; }
   .one-root[data-screen="home"] .one-home-head { min-height: 0; margin-block: 3px !important; }
   .one-root[data-screen="home"] .one-home-hero { height: auto !important; min-height: 66px !important; padding: 10px 14px !important; }
   .one-root[data-screen="home"] .one-rings { margin-block: 5px !important; }

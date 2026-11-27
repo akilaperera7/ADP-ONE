@@ -12,7 +12,7 @@ import {recordedNutrient} from '@/lib/fitness/nutrition-period';
 const mint='#65dedc', lavender='#b89af7', amber='#e9a56b';
 const clamp=(value:number)=>Math.max(0,Math.min(1,Number.isFinite(value)?value:0));
 function Arc({size,radius,ratio,color}:{size:number;radius:number;ratio:number;color:string}){
- return <g fill="none" strokeWidth="5" transform={`rotate(-90 ${size/2} ${size/2})`}><circle cx={size/2} cy={size/2} r={radius} stroke="#354354"/>{ratio>0&&<circle cx={size/2} cy={size/2} r={radius} stroke={color} strokeLinecap="round" pathLength="100" strokeDasharray={`${clamp(ratio)*100} 100`}/>}</g>;
+ return <g fill="none" strokeWidth="5" transform={`rotate(-90 ${size/2} ${size/2})`}><circle cx={size/2} cy={size/2} r={radius} stroke="#303c48"/>{ratio>0&&<circle cx={size/2} cy={size/2} r={radius} stroke={color} strokeLinecap="round" pathLength="100" strokeDasharray={`${clamp(ratio)*100} 100`}/>}</g>;
 }
 function Metric({label,value,ratio,color,onClick}:{label:string;value:string;ratio:number;color:string;onClick:()=>void}){
  return <button className="fm-metric" onClick={onClick} aria-label={`${label}: ${value}`}><span className="fm-metric-ring"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><Arc size={52} radius={21} ratio={ratio} color={color}/></svg><b>{value}</b></span><small>{label}</small></button>;
@@ -24,7 +24,7 @@ export default function FigmaMobileHome({go,finance,overview}:{overview:CourseOv
  const balance=finance&&finance.budget?financeTotals(finance,today):null;
  const events=data.studyEvents.flatMap(e=>{const segment=eventDaySegment(e,today,data.targets.timezone);return segment?[segment]:[];}).sort((a,b)=>a.startTime.localeCompare(b.startTime));
  const entries=data.entries.filter(e=>e.date===today),total=sumNutrients(entries);
- const macros=[{key:'protein',label:'Protein',color:mint},{key:'carbs',label:'Carbs',color:lavender},{key:'fat',label:'Fat',color:amber}] as const;
+ const macros=[{key:'protein',label:'Protein',color:'#65dfdb'},{key:'carbs',label:'Carbs',color:'#b19af5'},{key:'fat',label:'Fat',color:amber}] as const;
  const weights=data.measurements.filter(m=>m.weight!==null&&m.date<=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);
  const values=weights.map(w=>w.weight!),min=Math.min(...values),max=Math.max(...values);
  const points=values.map((v,i)=>`${i*130/Math.max(1,values.length-1)},${max===min?18:32-(v-min)/(max-min)*28}`).join(' ');
