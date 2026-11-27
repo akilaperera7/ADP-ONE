@@ -400,3 +400,6 @@
  html.dark body .history-sheet [data-slot="sheet-close"]{color:#f5edff!important;background:#3a2b50!important;border-radius:12px!important;opacity:1}
 }
 @media(max-width:365px){.one-root:has(.training-subpage,.fm-routine-plan,.cardio-detail-screen) .one-content{padding-inline:14px!important}}
+
+/* Preserve the return action when a secondary Training page is opened on desktop. */
+@media(min-width:768px){.training-detail-brand{display:flex;justify-content:flex-end;--detail-accent:#c5b4ff}.training-detail-brand>img,.training-detail-brand>strong,.training-detail-brand>a:not(.training-detail-back){display:none}html.light .training-detail-brand{--detail-accent:#6552a0}}
