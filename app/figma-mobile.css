@@ -539,3 +539,34 @@ html[data-solid=true] .settings-theme-card,html[data-solid=true] .settings-relat
  .one-root .fm-card :is(.fm-academic-row,.fm-course-row){line-height:1.35}
  .one-root :is(.fm-card,.settings-theme-card,.settings-related) :is(button,a):focus-visible{outline:2px solid currentColor;outline-offset:2px}
 }
+
+/* Notifications preserves actual permission state and existing save/cancel
+   transaction; compact groups share Settings' card material. */
+.settings-notifications{display:grid;gap:10px;min-width:0;color:var(--settings-text,inherit);max-width:680px;margin:0 auto}
+.settings-notifications .notification-group{display:grid;gap:4px;min-width:0;padding:10px 12px;background:var(--settings-glass);border:1px solid var(--settings-edge);border-radius:20px}
+.settings-notifications .notification-group h3{margin:0;font-size:15px;line-height:1.25;font-weight:600}
+.settings-notifications .notification-group .muted,.settings-notifications .method-note{font-size:11px;line-height:1.4}
+.settings-notifications .notification-group .notification-controls{margin:0}
+.settings-notifications .notification-group .notification-controls label{padding:6px 0;min-height:36px;font-size:12px;line-height:1.3;border:0}
+.settings-notifications .notification-group .form-grid{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.settings-notifications .notification-group .form-grid>.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);align-items:center;gap:8px}
+.settings-notifications .notification-group .field>span{font-size:12px;line-height:1.3}
+.settings-notifications .notification-group .field :is(input,select){min-height:44px;font-size:16px}
+.settings-notifications .notification-group .notification-controls input[type=checkbox]{appearance:none;-webkit-appearance:none;width:38px!important;min-width:38px!important;flex:0 0 38px!important;height:22px!important;border-radius:11px!important;background:#535563!important;border:0!important;position:relative;cursor:pointer}
+.settings-notifications .notification-group .notification-controls input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:white}
+.settings-notifications .notification-group .notification-controls input[type=checkbox]:checked{background:#2bc653!important}
+.settings-notifications .notification-group .notification-controls input[type=checkbox]:checked::after{left:19px}
+.settings-notifications .notification-group .notification-controls input[type=checkbox]:focus-visible{outline:2px solid var(--settings-accent);outline-offset:3px}
+.settings-notifications .notification-group .notification-controls input[type=checkbox]:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:767px){
+ .one-root[data-screen="notifications"] .settings-notifications .notification-permission{border:1px solid var(--settings-edge)!important;background:var(--settings-flat,#1c2130)!important;border-radius:20px!important;padding:12px!important;box-shadow:none!important;margin:0;backdrop-filter:none!important}
+ html.light .one-root[data-screen="notifications"]{--settings-flat:#fff}
+ .one-root[data-screen="notifications"] .settings-notifications .reminder-preferences{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;margin:0}
+ .settings-notifications fieldset{display:grid;gap:8px}
+ .settings-notifications .reminder-preferences>.panel-head{display:none}
+ .settings-notifications .notification-permission .notification-controls{display:grid;gap:8px}
+ .settings-notifications .notification-permission .notification-controls>.btn,.settings-notifications>.btn{width:100%;min-height:44px;border-radius:22px}
+ .settings-notifications .notification-list .panel{margin:0}
+ .settings-notifications .notification-row{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:365px){.settings-notifications .notification-group .form-grid>.field{grid-template-columns:minmax(0,1fr)}}
