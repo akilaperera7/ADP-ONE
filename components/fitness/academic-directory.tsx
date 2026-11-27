@@ -13,7 +13,7 @@ import type {AcademicTask,StudyEvent} from '@/lib/fitness/academics';
 const routes={
  'academic-courses':{title:'Courses',subtitle:'Manage topics and completion',node:'7:416'},
  'academic-exams':{title:'Exams',subtitle:'Plan your preparation',node:'7:500'},
- 'academic-study':{title:'Study sessions',subtitle:'Record focused study time',node:'7:456'},
+ 'academic-study':{title:'Study sessions',subtitle:'Record focused study time',node:undefined},
  'academic-tasks':{title:'Tasks',subtitle:'Assignments and study priorities',node:'7:540'},
 } as const;
 type Page=keyof typeof routes;
