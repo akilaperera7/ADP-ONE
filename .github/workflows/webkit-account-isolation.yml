@@ -1,0 +1,61 @@
+name: WebKit account isolation
+on:
+  pull_request:
+    branches: [release/mobile-candidate-20261127]
+    paths:
+      - 'scripts/qa/webkit-account-cookie.py'
+      - '.github/workflows/webkit-account-isolation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Build disposable preview
+        run: |
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile
+          pnpm run build
+          node scripts/qa/package-shell.mjs
+      - name: Install isolated WebKit runtime
+        run: |
+          python3 -m venv "$RUNNER_TEMP/adp-webkit"
+          "$RUNNER_TEMP/adp-webkit/bin/pip" install playwright==1.51.0
+          "$RUNNER_TEMP/adp-webkit/bin/python" -m playwright install --with-deps webkit
+      - name: Verify syntax and reject nonlocal target
+        run: |
+          python3 -m py_compile scripts/qa/webkit-account-cookie.py
+          if ADP_BASE_URL=https://example.invalid python3 scripts/qa/webkit-account-cookie.py > "$RUNNER_TEMP/guard.log" 2>&1; then
+            exit 1
+          fi
+          grep -F 'Use only the disposable' "$RUNNER_TEMP/guard.log"
+      - name: Run real-cookie journey
+        run: |
+          set -euo pipefail
+          node local-preview/serve.mjs --accounts > "$RUNNER_TEMP/adp-preview.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8374/staging-accounts | grep -Fq 'Closing the server clears both accounts.'; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8374/staging-accounts | grep -Fq 'Closing the server clears both accounts.'
+          "$RUNNER_TEMP/adp-webkit/bin/python" scripts/qa/webkit-account-cookie.py
+      - name: Preserve synthetic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: webkit-account-evidence
+          path: |
+            screenshots/webkit-accounts/
+            ${{ runner.temp }}/adp-preview.log
+          if-no-files-found: warn
+          retention-days: 7
