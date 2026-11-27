@@ -78,8 +78,10 @@ try {
   }
   const homeOnly=process.argv.includes('--home-only');
   const academicsOnly=process.argv.includes('--academics-only');
-  const routes=homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
-  for(const [width,height] of [[390,844]]){
+  const refinement=process.argv.includes('--refinement');
+  const detailRoutes=['settings-preferences','settings-layout','settings-app-layout','settings-training','settings-nutrition','settings-targets','settings-integrations','settings-units','settings-account','settings-data','settings-privacy','settings-quote'];
+  const routes=refinement?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','training-history','training-tools','progress',...detailRoutes]:homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
+  for(const [width,height] of (refinement?[[390,844],[320,844]]:[[390,844]])){
     await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     for(const route of routes){
       try {
@@ -99,17 +101,34 @@ try {
       let ready=false;
       const deadline=Date.now()+90000;
       while(Date.now()<deadline){
-        const r=await command('Runtime.evaluate',{expression:`document.readyState!=='loading' && document.querySelector('[data-screen="${route.startsWith('settings-')?'settings-detail':route}"]')!==null && document.querySelector('h1,h2')!==null`});
+        const r=await command('Runtime.evaluate',{expression:`document.readyState!=='loading' && document.querySelector('[data-screen="${route.startsWith('settings-')?'settings-detail':route}"]')!==null && document.querySelector('h1,h2')!==null ${route.startsWith('settings-')?' && document.querySelector(\'[data-subscreen="'+route+'"] .settings-detail-page\')!==null':''}`});
         if(r.result.value){if(route==='home'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".fm-home .fm-metrics")'});if(!state.result.value){await delay(125);continue;}}if(route==='academics'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".fm-academics .fm-metrics")'});if(!state.result.value){await delay(125);continue;}}if(['financials','training','nutrition','settings'].includes(route)){const selector={financials:'.fm-finance',training:'.fm-training',nutrition:'.fm-nutrition-dashboard',settings:'.fm-settings'}[route];const state=await command('Runtime.evaluate',{expression:'!!document.querySelector('+JSON.stringify(selector)+')'});if(!state.result.value){await delay(125);continue;}}if(route==='workout'){const state=await command('Runtime.evaluate',{expression:'!!document.querySelector(".training-exercise-card")'});if(!state.result.value){await delay(125);continue;}}ready=true;break;}await delay(250);
       }
       if(!ready)throw Error('Could not verify '+route+' at '+width);
       await command('Runtime.evaluate',{expression:'window.scrollTo(0,0); document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))',awaitPromise:true});
-      const metrics=await command('Runtime.evaluate',{expression:'JSON.stringify({figmaNode:document.querySelector("[data-figma-node]")?.getAttribute("data-figma-node"),heading:document.querySelector("h1,h2")?.textContent,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,screen:document.querySelector("[data-screen]")?.getAttribute("data-screen")})'});
+      const metrics=await command('Runtime.evaluate',{expression:'JSON.stringify({figmaNode:document.querySelector("[data-figma-node]")?.getAttribute("data-figma-node"),heading:document.querySelector("h1,h2")?.textContent,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,screen:document.querySelector("[data-screen]")?.getAttribute("data-screen"),subscreen:document.querySelector("[data-subscreen]")?.getAttribute("data-subscreen"),dockVisible:!!document.querySelector(".one-tabbar")?.getClientRects().length,font:getComputedStyle(document.querySelector("h1")||document.body).fontFamily})'});
       const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
       const filename=width+'x'+height+'-'+route+'.png';
       await writeFile(path.join(out,filename),Buffer.from(shot.data,'base64'));
       results.push({route,width,height,filename,status:'captured',metrics:JSON.parse(metrics.result.value)});
       console.log('Captured '+filename);
+      if(refinement){
+        const data=JSON.parse(metrics.result.value);
+        if(data.scrollWidth>width+1)results.push({route:route+'-horizontal-fit',width,height,status:'failed',error:'Document width '+data.scrollWidth+' exceeds '+width});
+        if((route==='settings'||route==='notifications'||route.startsWith('settings-'))&&data.dockVisible)results.push({route:route+'-dock',width,height,status:'failed',error:'Unexpected visible mobile dock'});
+        if(route==='calendar'){
+          for(const view of ['Day','Week','Month']){
+            const selected=await command('Runtime.evaluate',{expression:`(()=>{const b=[...document.querySelectorAll('.planner-views button')].find(b=>b.textContent.trim()===${JSON.stringify(view)});if(!b)return false;b.click();return true})()`});
+            if(!selected.result.value){results.push({route:'calendar-'+view,width,height,status:'failed',error:'View button missing'});continue;}
+            await delay(300);
+            const active=await command('Runtime.evaluate',{expression:`!!document.querySelector('.career-planner.view-${view.toLowerCase()}')`});
+            if(!active.result.value){results.push({route:'calendar-'+view,width,height,status:'failed',error:'View did not activate'});continue;}
+            const extra=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+            const file=width+'x'+height+'-calendar-'+view.toLowerCase()+'.png';await writeFile(path.join(out,file),Buffer.from(extra.data,'base64'));
+            results.push({route:'calendar-'+view,width,height,filename:file,status:'captured'});
+          }
+        }
+      }
       // Additional document-length capture where content extends below the viewport.
       // Nested scroll areas (e.g. weekly calendar) still need separate manual captures.
       const docHeight=JSON.parse(metrics.result.value).scrollHeight;
@@ -142,7 +161,10 @@ try {
       await writeFile(path.join(out,'capture-report.json'),JSON.stringify(results,null,2));
     }
   }
-  if((homeOnly||academicsOnly)&&!results.some(r=>r.route===(homeOnly?'home':'academics')&&r.status==='captured')){
+  if(refinement){
+    console.log('Refinement capture report: '+out);
+    if(results.some(r=>r.status==='failed'))process.exitCode=1;
+  } else if((homeOnly||academicsOnly)&&!results.some(r=>r.route===(homeOnly?'home':'academics')&&r.status==='captured')){
     const route=homeOnly?'home':'academics';
     const error=results.find(r=>r.route===route)?.error||'No screenshot was captured.';
     await writeFile(path.join(out,route+'-fidelity-report.json'),JSON.stringify({status:'blocked',error,geometry:null,assertions:null},null,2));
@@ -167,6 +189,7 @@ try {
     if(results.some(x=>x.status==='failed')||Object.values(assertions).some(x=>!x))process.exitCode=1;
   } else {
   // Functional checks run only in the disconnected, fresh browser profile.
+  if(refinement) { console.log('Combined screenshot pass finished.'); } else {
   const checks=[];
   const evaluate=async(expression)=>{const r=await command('Runtime.evaluate',{expression,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value;};
   const wait=async(expression)=>{for(let i=0;i<80;i++){if(await evaluate(expression))return;await delay(125);}throw Error('Timed out: '+expression);};
@@ -270,5 +293,6 @@ try {
   if(checks.some(c=>c.status!=='passed'))process.exitCode=1;
   console.log('Saved screenshots and capture report to '+out);
   if(results.some(r=>r.status==='failed'))process.exitCode=1;
+  }
   }
 } finally {ws?.close();child.kill();await new Promise(resolve=>{if(child.exitCode!==null)resolve();else{child.once('exit',resolve);setTimeout(resolve,2000).unref();}});await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200}).catch(()=>{});}
