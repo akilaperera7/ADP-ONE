@@ -70,7 +70,7 @@
    Preserve real date ranges, 7-day heatmap semantics and live muscle art. */
 @media(max-width:767px){
  .progress[data-figma-node="10:1211"]{
-   font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+   font-family:var(--adp-mobile-font,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);
    --progress-violet-glass:linear-gradient(149deg,rgba(182,123,255,.435) 10.236%,rgba(77,36,127,.12) 37.795%,rgba(35,19,53,.03) 66.929%,rgba(151,82,232,.375) 88.976%),linear-gradient(#20152f,#20152f);
    --progress-violet-edge:linear-gradient(149deg,rgba(196,154,255,.82),rgba(107,77,154,.52) 50%,rgba(166,109,243,.82));
  }
@@ -113,8 +113,8 @@
  :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heatmap-panel),
  :global(html.dark .one-root[data-screen="progress"]) .progress .muscle,
  :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button{
-   background:var(--progress-violet-glass) padding-box,var(--progress-violet-edge) border-box!important;
-   border:1px solid transparent!important;box-shadow:0 4px 12px #00000038,inset 0 1px 5px #e1c2ff1f!important;
+   background:var(--progress-violet-glass)!important;
+   border:1px solid #a98bc5a6!important;box-shadow:0 4px 12px #00000038!important;backdrop-filter:none!important;
  }
  .progress[data-figma-node="10:1211"] :global(.heatmap-panel),
  .progress[data-figma-node="10:1211"] .muscle{border-radius:24px!important;padding:12px 14px!important}
