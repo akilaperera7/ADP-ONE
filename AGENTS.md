@@ -3,6 +3,9 @@
 ## Start here
 This is an existing private application, not a greenfield project. The canonical source is the `develop` branch of https://github.com/akilaperera7/ADP-ONE. `main` is reserved for accepted releases; do not mistake its initial policy-only tree for the application. Start from the latest verified remote `develop` commit, fetch all refs, and create a feature branch. Preserve `recovery-2026-11-26` as a rollback reference.
 
+## Immediate mandate: mobile release only (27 November 2026)
+The owner needs daily tracking restored urgently. Focus execution on the existing iPhone app and private HTTPS Safari release. Follow the release gate at the top of the roadmap. No desktop/iPad-specific polish, new optional features or unrelated refactors until the owner has accepted the usable mobile release. Keep existing nonmobile code intact. Prioritize safe working logging, account isolation, record persistence and blocking mobile design/usability defects; document nonblocking cosmetic differences for owner acceptance rather than treating them as silently approved. Do not claim a deployed app without a verified link and revision.
+
 ## Context-efficient onboarding
 
 Read [PROJECT-PREFERENCES.md](PROJECT-PREFERENCES.md) and the [current roadmap](docs/recovery/ROADMAP.md) first. These are the compact owner context and task register. Do not re-read every historical archive at the start of each session.
