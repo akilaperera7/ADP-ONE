@@ -53,6 +53,300 @@ async function capture(name,scroll='top'){
   assert.equal(size.width,390,name+' horizontal overflow');
   results.push({route:name,...size});console.log('CAPTURE',name,size);
 }
+
+async function verifyFinance(){
+  // This journey only runs against localWorker's disposable fixture accounts.
+  // All mutations below go through the mounted UI; the Worker is the oracle.
+  const screen=page.locator('.fm-finance:visible');
+  const button=(root,name)=>root.getByRole('button',{name,exact:true});
+  const dialog=page.getByRole('dialog');
+  const finance=()=>call('finance');
+  const euros=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n/100);
+  const checkBalance=async(name,cents)=>{
+    const row=page.getByRole('button',{name:'Edit '+name,exact:true});
+    await row.waitFor();
+    assert.equal((await row.locator('strong').innerText()).replace(/\s/g,''),euros(cents).replace(/\s/g,''),name+' balance');
+  };
+  const waitRevision=async previous=>{
+    const value=await finance();
+    assert.equal(value.revision,previous+1,'exactly one committed financial mutation');
+    return value;
+  };
+  const initial=await finance();
+  assert.equal(initial.accounts.length,0);
+  assert.equal(initial.transactions.length,0);
+  await screen.waitFor();
+  assert.equal(await button(screen,'Add transaction').isDisabled(),true);
+  assert.equal(await button(screen,'Transfer').isDisabled(),true);
+  await capture('finance-empty');
+  await button(screen,'Add first account ›').click();
+  const addAccount=async(name,kind,opening,previous)=>{
+    await button(page,'+ Add account').click();
+    const form=page.locator('.finance-account-form');
+    await form.locator('[name=name]').fill(name);
+    await form.locator('[name=kind]').selectOption(kind);
+    await form.locator('[name=amount]').fill(opening);
+    await button(form,'Save account').click();
+    await form.waitFor({state:'hidden'});
+    return waitRevision(previous);
+  };
+  let state=await addAccount('QA Cash','Cash','100',initial.revision);
+  assert.equal(state.accounts.length,1);
+  await checkBalance('QA Cash',10000);
+  assert.equal(await button(page,'Transfer between accounts').isDisabled(),true);
+  state=await addAccount('QA Bank','Card','200',state.revision);
+  assert.equal(state.accounts.length,2);
+  const cash=state.accounts.find(a=>a.name==='QA Cash').id;
+  const bank=state.accounts.find(a=>a.name==='QA Bank').id;
+  await checkBalance('QA Bank',20000);
+  await capture('finance-two-accounts');
+  await button(page,'‹ Financials').click();
+  await screen.waitFor();
+  const fillTx=async(kind,account,amount,category,note,destination)=>{
+    await dialog.locator('[name=kind]').selectOption(kind);
+    await dialog.locator('[name=account]').selectOption(account);
+    if(kind==='Transfer'){
+      const dest=dialog.locator('[name=to]');
+      assert.equal(await dest.locator('option').evaluateAll((options,id)=>options.some(o=>o.value===id),account),false,'same-account transfer unavailable');
+      await dest.selectOption(destination);
+    }
+    await dialog.locator('[name=amount]').fill(amount);
+    await dialog.locator('[name=date]').fill(day());
+    await dialog.locator('[name=category]').fill(category);
+    await dialog.locator('[name=note]').fill(note);
+  };
+  const saveTx=async previous=>{
+    await button(dialog,'Save').click();
+    await dialog.waitFor({state:'hidden'});
+    return waitRevision(previous);
+  };
+  await button(screen,'Add transaction').click();
+  await fillTx('Expense',cash,'0','QA Groceries','QA invalid');
+  assert.equal(await dialog.locator('[name=amount]').evaluate(el=>el.validity.valid),false);
+  await button(dialog,'Save').click();
+  assert.equal((await finance()).revision,state.revision,'invalid input must not persist');
+  await fillTx('Expense',cash,'12.50','QA Groceries','QA expense');
+  state=await saveTx(state.revision);
+  const expenseId=state.transactions.find(t=>t.note==='QA expense').id;
+  assert.equal(state.transactions.find(t=>t.id===expenseId).amount,1250);
+  await button(screen,'Add transaction').click();
+  await fillTx('Income',bank,'50','QA Income','QA income');
+  state=await saveTx(state.revision);
+  await button(screen,'Transfer').click();
+  await fillTx('Transfer',bank,'25','QA Transfer','QA transfer',cash);
+  await capture('finance-transfer-editor');
+  state=await saveTx(state.revision);
+  const transfer=state.transactions.find(t=>t.note==='QA transfer');
+  assert.deepEqual([transfer.accountId,transfer.toAccountId,transfer.amount],[bank,cash,2500]);
+  assert.equal(state.transactions.length,3);
+  await button(screen,'Accounts ›').click();
+  await checkBalance('QA Cash',11250);
+  await checkBalance('QA Bank',22500);
+  await button(page,'‹ Financials').click();
+  await button(screen,'Ledger ›').click();
+  const ledger=page.locator('.finance-detail-screen:visible');
+  await button(ledger,'QA expense').click();
+  await dialog.locator('[name=amount]').fill('15');
+  state=await saveTx(state.revision);
+  assert.equal(state.transactions.length,3);
+  assert.equal(state.transactions.find(t=>t.id===expenseId).amount,1500,'edit preserves ID');
+  await page.reload();
+  await ledger.waitFor();
+  await button(ledger,'QA expense').waitFor();
+  assert.deepEqual(await finance(),state,'reload retains committed ledger');
+  await capture('finance-ledger');
+  await button(ledger,'QA expense').click();
+  await button(dialog,'Delete transaction…').click();
+  await button(dialog,'Cancel').click();
+  assert.equal((await finance()).revision,state.revision,'cancel must not delete');
+  await button(dialog,'Delete transaction…').click();
+  await button(dialog,'Delete transaction').click();
+  await dialog.waitFor({state:'hidden'});
+  state=await waitRevision(state.revision);
+  assert.equal(state.transactions.length,2);
+  assert.equal(state.transactions.some(t=>t.id===expenseId),false);
+  await button(ledger,'‹ Financials').click();
+  await button(screen,'Accounts ›').click();
+  await checkBalance('QA Cash',12500);
+  await checkBalance('QA Bank',22500);
+  await capture('finance-after-delete');
+  await page.reload();
+  await screen.waitFor();
+  assert.deepEqual(await finance(),state,'delete persists after reload');
+  assert.equal((await call('finance',undefined,ownerA)).accounts.length,0);
+  assert.equal((await call('finance',undefined,ownerA)).transactions.length,0);
+  owner=ownerA;
+  await page.reload();
+  await screen.waitFor();
+  await button(screen,'Add first account ›').waitFor();
+  assert.equal(await button(screen,'Add transaction').isDisabled(),true);
+  assert.equal((await finance()).transactions.length,0);
+  owner=ownerB;
+  await page.reload();
+  await screen.waitFor();
+  assert.deepEqual(await finance(),state,'switching back preserves only original owner records');
+  await button(screen,'Accounts ›').click();
+  await checkBalance('QA Cash',12500);
+  await checkBalance('QA Bank',22500);
+  console.log('PASS finance UI: account onboarding, validation, income, expense, transfer, balances, edit, cancel/delete, reload and fixture account separation');
+
+  // Continue on the same two-account fixture. Budgets, commitments and
+  // goal contributions must not introduce hidden ledger mutations.
+  await button(page,'‹ Financials').click();
+  await screen.waitFor();
+  const detail=page.locator('.finance-detail-screen:visible');
+  const safe=screen.locator('.fm-safe strong');
+  const expectSafe=async cents=>{
+    await safe.waitFor();
+    assert.equal((await safe.innerText()).replace(/\s/g,''),euros(cents).replace(/\s/g,''),'safe to spend');
+  };
+  await button(screen,'Set monthly budget').click();
+  await dialog.locator('[name=amount]').fill('300');
+  state=await saveTx(state.revision);
+  assert.equal(state.budget,30000);
+  await expectSafe(30000);
+  await button(screen,'Budgets ›').click();
+  await button(detail,'Add category budget').click();
+  await dialog.locator('[name=category]').fill('QA Utilities');
+  await dialog.locator('[name=amount]').fill('25');
+  await dialog.locator('[name=alertPercent]').fill('80');
+  state=await saveTx(state.revision);
+  assert.deepEqual(state.categoryBudgets.map(({category,limit,alertPercent})=>({category,limit,alertPercent})),[{category:'QA Utilities',limit:2500,alertPercent:80}]);
+  await button(detail,'Add category budget').click();
+  await dialog.locator('[name=category]').fill(' qa utilities ');
+  await dialog.locator('[name=amount]').fill('50');
+  await button(dialog,'Save').click();
+  await dialog.getByRole('alert').filter({hasText:'A budget for that category already exists.'}).waitFor();
+  assert.deepEqual(await finance(),state,'duplicate category budget cannot mutate state');
+  await button(dialog,'Cancel').click();
+  await dialog.waitFor({state:'hidden'});
+  await button(detail,'‹ Financials').click();
+  await button(screen,'Recurring payments ›').click();
+  await button(detail,'+ Recurring payment').click();
+  const due=day();
+  await dialog.locator('[name=name]').fill('QA subscription');
+  await dialog.locator('[name=account]').selectOption(bank);
+  await dialog.locator('[name=amount]').fill('20');
+  await dialog.locator('[name=category]').fill('QA Utilities');
+  await dialog.locator('[name=date]').fill(due);
+  state=await saveTx(state.revision);
+  const recurring=state.recurring.find(x=>x.title==='QA subscription');
+  assert.equal(recurring.nextDate,due);
+  assert.equal(state.transactions.length,2,'scheduled payment is not a ledger expense');
+  await button(detail,'‹ Financials').click();
+  await expectSafe(28000);
+  await button(screen,'Recurring payments ›').click();
+  const recurringRow=detail.locator('.v2-task').filter({hasText:'QA subscription'});
+  const paid=button(recurringRow,'Mark paid');
+  const pause=recurringRow.getByRole('button',{name:'Pause QA subscription',exact:true});
+  await pause.click();
+  await recurringRow.getByText('Resume',{exact:true}).waitFor();
+  state=await waitRevision(state.revision);
+  assert.equal(state.recurring.find(x=>x.id===recurring.id).active,false);
+  assert.equal(await paid.isDisabled(),true,'paused bill cannot be posted');
+  await button(recurringRow,'Resume QA subscription').click();
+  await recurringRow.getByText('Pause',{exact:true}).waitFor();
+  state=await waitRevision(state.revision);
+  assert.equal(state.recurring.find(x=>x.id===recurring.id).active,true);
+  const [year,month,anchor]=due.split('-').map(Number);
+  const expectedNext=new Date(Date.UTC(year,month,Math.min(anchor,new Date(Date.UTC(year,month+1,0)).getUTCDate()))).toISOString().slice(0,10);
+  await paid.click();
+  await recurringRow.getByText(new RegExp('^'+expectedNext+' ·')).waitFor();
+  state=await waitRevision(state.revision);
+  const posted=state.transactions.filter(t=>t.recurringId===recurring.id);
+  assert.equal(posted.length,1);
+  assert.deepEqual([posted[0].kind,posted[0].accountId,posted[0].amount,posted[0].date],['Expense',bank,2000,due]);
+  assert.equal(state.transactions.length,3);
+  assert.equal(state.recurring.find(x=>x.id===recurring.id).nextDate,expectedNext);
+  assert.equal(await paid.isDisabled(),true,'future bill must not be posted a second time');
+  await page.reload();
+  await recurringRow.waitFor();
+  assert.equal(await paid.isDisabled(),true);
+  assert.deepEqual(await finance(),state,'posted payment and next date persist');
+  await capture('finance-recurring-posted');
+  await button(detail,'‹ Financials').click();
+  await expectSafe(28000); // commitment became expense, not both
+  await button(screen,'Budgets ›').click();
+  const categoryRow=detail.locator('.v2-task').filter({hasText:'QA Utilities'});
+  await categoryRow.getByRole('status').filter({hasText:'Spending threshold reached'}).waitFor();
+  const usage=(await categoryRow.innerText()).replace(/\s/g,'');
+  assert(usage.includes(euros(2000).replace(/\s/g,'')+'/'+euros(2500).replace(/\s/g,'')));
+  await capture('finance-category-threshold');
+  await button(detail,'‹ Financials').click();
+  await button(screen,'Accounts ›').click();
+  await checkBalance('QA Cash',12500);
+  await checkBalance('QA Bank',20500);
+  await button(page,'‹ Financials').click();
+  const ledgerBeforeGoals=state.transactions;
+  const goalBeforeAccounts=state.accounts;
+  const createGoal=async(kind,title,target,saved)=>{
+    await button(detail,kind==='Goal'?'Add savings goal':'Add debt').click();
+    assert.equal(await dialog.locator('[name=kind]').inputValue(),kind);
+    await dialog.locator('[name=name]').fill(title);
+    await dialog.locator('[name=amount]').fill(target);
+    await dialog.locator('[name=saved]').fill(saved);
+    await dialog.locator('[name=linkedAccountId]').selectOption(bank);
+    state=await saveTx(state.revision);
+    const goal=state.goals.find(g=>g.title===title);
+    assert.equal(goal.kind,kind);
+    assert.equal(goal.linkedAccountId,bank);
+    return goal.id;
+  };
+  await screen.getByText('Savings goal',{exact:true}).click();
+  const savingsId=await createGoal('Goal','QA reserve','100','20');
+  await button(detail,'Add savings').click();
+  await dialog.locator('[name=amount]').fill('81');
+  await button(dialog,'Save').click();
+  await dialog.getByRole('alert').filter({hasText:'no greater than the remaining amount'}).waitFor();
+  assert.deepEqual(await finance(),state,'over-contribution must not persist');
+  await dialog.locator('[name=amount]').fill('30');
+  state=await saveTx(state.revision);
+  assert.equal(state.goals.find(g=>g.id===savingsId).saved,5000);
+  await capture('finance-savings-goal');
+  await button(detail,'‹ Financials').click();
+  await screen.getByText('Outstanding debt',{exact:true}).click();
+  const debtId=await createGoal('Debt','QA debt','120','20');
+  await button(detail,'Record repayment').click();
+  await dialog.locator('[name=amount]').fill('100');
+  state=await saveTx(state.revision);
+  assert.equal(state.goals.find(g=>g.id===debtId).saved,12000);
+  assert.equal(await button(detail,'Record repayment').isDisabled(),true);
+  assert.deepEqual(state.transactions,ledgerBeforeGoals,'manual goal tracking cannot create transactions');
+  assert.deepEqual(state.accounts,goalBeforeAccounts,'manual goal tracking cannot alter opening balances');
+  await capture('finance-debt-complete');
+  await page.reload();
+  await button(detail,'Record repayment').waitFor();
+  assert.deepEqual(await finance(),state);
+  const other=await call('finance',undefined,ownerA);
+  assert.equal(other.budget,0);
+  assert.equal((other.categoryBudgets??[]).length,0);
+  assert.equal(other.recurring.length,0);
+  assert.equal(other.goals.length,0);
+  await button(detail,'‹ Financials').click();
+  await expectSafe(28000);
+  await button(screen,'Accounts ›').click();
+  await checkBalance('QA Cash',12500);
+  await checkBalance('QA Bank',20500);
+  // Simulate a second client updating the same disposable document.
+  // A stale screen must not silently overwrite its newer revision.
+  await button(page,'‹ Financials').click();
+  await button(screen,'Set monthly budget').click();
+  await dialog.locator('[name=amount]').fill('400');
+  const newer=await call('finance',{...state,budget:31000});
+  assert.equal(newer.revision,state.revision+1);
+  await button(dialog,'Save').click();
+  await button(dialog,'Discard draft and reload').waitFor();
+  assert.equal(await button(dialog,'Save').isDisabled(),true);
+  assert.deepEqual(await finance(),newer,'stale draft cannot replace newer committed document');
+  await button(dialog,'Discard draft and reload').click();
+  await dialog.waitFor({state:'hidden'});
+  await expectSafe(29000);
+  assert.deepEqual(await finance(),newer,'reload must preserve the winning revision');
+  await capture('finance-conflict-reloaded');
+  console.log('PASS finance extended UI: budgets, duplicate category rejection, commitment/posting, pause/resume, monthly rollover, savings/debt progress, isolation and stale-write recovery');
+
+}
+
 async function verifyNutrition(){
   const food={id:'qa-m02a-food',name:'Fixture oats',brand:'QA',unit:'g',servingSize:100,calories:200,protein:10,carbs:30,fat:4,fiber:3,sugar:null,sodium:null,source:'Synthetic fixture',confidence:'User defined'};
   await call('fitness',{action:'save',collection:'foods',value:food});
@@ -207,7 +501,13 @@ async function runJourneys(){
   }
 }
 try {
-  if(process.argv.includes('--nutrition-only')){
+  if(process.argv.includes('--finance-only')){
+    owner=ownerB;
+    await call('fitness',undefined,ownerA);
+    await call('fitness');
+    await route('financials');
+    await verifyFinance();
+  } else if(process.argv.includes('--nutrition-only')){
     owner=ownerB;
     await call('fitness',undefined,ownerA);
     await call('fitness');
