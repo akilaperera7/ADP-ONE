@@ -141,3 +141,20 @@
  .progress[data-figma-node="10:1211"] .muscle :global(.v2-muscle-figure)>div{border-radius:12px;overflow:hidden}
  :global(html.dark .one-root[data-screen="progress"]) .progress .muscle :global(.v2-muscle-figure)>div{background:#231338}
 }
+
+
+/* Actual owner preview, 2026-11-27: legacy minimum cell heights made
+   heatmap rows overlap; nested two-column muscle list clipped text. */
+@media(max-width:767px){
+ .progress[data-figma-node="10:1211"] :global(.heatmap){grid-template-rows:repeat(7,8px)!important;grid-auto-rows:8px;gap:3px!important;overflow-x:auto!important;overflow-y:hidden!important;min-width:0;padding:2px!important;scrollbar-width:thin}
+ .progress[data-figma-node="10:1211"] :global(.heatmap .heat-cell){min-height:0!important;height:8px!important;max-height:8px!important;aspect-ratio:auto!important;border-width:0!important;border-radius:2px;box-sizing:border-box}
+ .progress[data-figma-node="10:1211"] :global(.heatmap-day-labels){height:74px;min-width:23px}
+ .progress[data-figma-node="10:1211"] .muscle :global(.muscle-content){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start;gap:10px}
+ .progress[data-figma-node="10:1211"] .muscle :global(.muscle-bars){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%;min-width:0!important;max-height:none!important;overflow:visible!important}
+ .progress[data-figma-node="10:1211"] .muscle :global(.muscle-bars)>div{min-width:0!important;width:100%!important;margin:0!important}
+ .progress[data-figma-node="10:1211"] .muscle :global(.muscle-bars)>div>div:first-child{display:flex!important;flex-wrap:wrap;gap:2px 6px;font-size:11px!important;line-height:1.2;margin-bottom:3px}
+ .progress[data-figma-node="10:1211"] .muscle :global(.muscle-bars .mono){font-size:10px!important;white-space:nowrap}
+ .progress[data-figma-node="10:1211"] .muscle :global(.muscle-track){min-width:0;width:100%}
+ .progress[data-figma-node="10:1211"] :global(.period-tabs){max-width:none!important;justify-content:stretch}
+ .progress[data-figma-node="10:1211"] :global(.period-tabs)>button{width:100%;max-width:none!important}
+}
