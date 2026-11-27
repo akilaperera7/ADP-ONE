@@ -46,3 +46,18 @@ Every completed or blocked task, merge and deployment requires an append-only en
 The recovery audit documents historical evidence and missing packages. Private HTTPS staging, physical iPhone Safari acceptance and full Figma fidelity remain open unless independently verified and recorded in a newer handover. Prioritize the roadmap; do not treat a successful build as acceptance.
 
 GitHub is the source of truth for code, Figma for approved visual design, and access-controlled shared storage for historical evidence. Access to this private repository must be granted by its owner; repository access does not automatically grant access to Figma, staging, or database providers.
+
+## External design skills — ADP One rules
+
+- Approved Figma frames and owner decisions take precedence over external design guidance.
+- Use Frontend Design and Anti-Slop for refinement, accessibility and quality assurance.
+- Preserve the approved Liquid Glass design system, typography, icons and navigation.
+- Preserve the exclusive Ultra Ego theme in Training.
+- Do not introduce new visual identities or unnecessary animations.
+- Verify mobile layouts at 390x844 and 320x844.
+- Require actual screenshot comparisons and functional regression testing.
+- Never expose credentials, personal records or database secrets.
+- Do not automatically execute third-party scripts, hooks or installers.
+- Do not install Taste Skill until its security review is complete.
+- Use Anti-Slop during development and for final quality review without overriding approved designs.
+
