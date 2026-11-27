@@ -29,7 +29,7 @@ export default function CareerView(){
  const touchDrag=useRef<{event:StudyEvent;date:string;y:number;start:number}|null>(null);
  const [selection,setSelection]=useState<{date:string;start:number;end:number}|null>(null),[resizing,setResizing]=useState<{id:string;end:number}|null>(null);
  const drag=useRef<{event:StudyEvent;date:string}|null>(null),range=useRef<{date:string;start:number;end:number}|null>(null),resize=useRef<{event:StudyEvent;y:number;end:number}|null>(null),ignoreClick=useRef(false),scroller=useRef<HTMLDivElement>(null);
- useEffect(()=>{if(view==='Week'||view==='Day')scroller.current?.scrollTo({top:mobile?0:7.5*60});},[view,mobile,hourHeight]);
+ useEffect(()=>{if(view==='Week'||view==='Day')scroller.current?.scrollTo({top:mobile?6*hourHeight:7.5*60});},[view,mobile,hourHeight]);
  const match=(title:string,topic:string)=>(subject==='All topics'||subject===topic)&&(!query||`${title} ${topic}`.toLowerCase().includes(query.toLowerCase()));
  const events=data.studyEvents.filter(e=>match(e.title,e.subject)),tasks=data.academicTasks.filter(t=>match(t.title,t.subject));
  const topics=Array.from(new Set([...SUBJECTS,...data.studyEvents.map(e=>e.subject),...data.academicTasks.map(t=>t.subject)]));
