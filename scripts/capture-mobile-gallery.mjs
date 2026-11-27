@@ -36,7 +36,7 @@ const folders=readdirSync(screenshotRoot).filter(f=>!previous.has(f)&&existsSync
 if(folders.length!==1)throw Error('No unique fresh capture report. No gallery was updated.');
 const folder=path.join(screenshotRoot,folders[0]);
 const results=JSON.parse(readFileSync(path.join(folder,'capture-report.json'),'utf8'));
-const order=['home','academics','financials','training','calendar-Day','calendar-Week','calendar-Month','nutrition','my-tasks','settings','notifications','progress','settings-preferences','settings-targets'];
+const order=['home','academics','financials','training','calendar-Day','calendar-Week','calendar-Month','nutrition','my-tasks','settings','notifications','progress','settings-preferences','settings-targets','academic-courses','course-overview','course-topics','course-notes','course-resources','academic-exams','academic-study','academic-tasks','finance-budgets','finance-recurring','finance-savings-section','finance-debt-section','finance-ledger','finance-insights','nutrition-diary','nutrition-library','nutrition-recipes','nutrition-micronutrients','body-weight','cardio','my-tasks-habit-details','my-tasks-analytics'];
 const images=order.flatMap(route=>{const item=results.find(r=>r.route===route&&r.status==='captured'&&r.width===390&&r.height===844);return item?[item]:[];});
 if(!images.length)throw Error('No actual 390×844 screenshots captured.');
 const versionDir='evidence/mobile/'+revision.slice(0,12)+'-'+evidence.sourceSha256.slice(0,8);
