@@ -210,3 +210,41 @@
  .one-root[data-screen="calendar"] .career-planner.view-week .planner-event.timed-event small{display:none}
  .one-root[data-screen="calendar"] .career-planner.view-week .planner-event.timed-event b{font-size:9px!important;line-height:1.15;overflow-wrap:anywhere}
 }
+
+
+/* Actual second-round owner screenshots: repair missing headers, clipping,
+   native green progress bar, and plan chrome (19:1539). */
+@media(max-width:767px){
+ .one-root[data-screen="calendar"] .career-planner .planner-toolbar>.fm-calendar-actions{width:100%!important;align-self:stretch}
+ .one-root[data-screen="calendar"] .career-planner:not(.view-month) .planner-toolbar>.fm-calendar-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .one-root[data-screen="calendar"] .career-planner .planner-toolbar>.fm-calendar-actions>*{width:100%;min-width:0}
+ .one-root[data-screen="calendar"] .career-planner .planner-time-head{position:sticky!important;top:0!important;z-index:12!important;min-height:25px!important;height:25px!important}
+ .one-root[data-screen="calendar"] .career-planner .planner-time-inner{overflow:visible!important}
+ .one-root[data-screen="calendar"] .career-planner .planner-time-scroll{position:relative;isolation:isolate}
+ .one-root[data-screen="calendar"] .career-planner .planner-time-head>button{overflow:hidden;white-space:nowrap;min-width:0}
+ .one-root[data-screen="calendar"] .career-planner .planner-page-head p{line-height:1.35}
+ .one-root:has(.fm-routine-plan) .one-tabbar{display:none!important}
+ .one-root:has(.fm-routine-plan) .one-content{padding:max(32px,env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important}
+ .one-root:has(.fm-routine-plan) .v2-brandbar>div{display:none}
+ .one-root:has(.fm-routine-plan) .one-back{display:none}
+ .one-root:has(.fm-routine-plan) .fm-routine-back{min-height:32px;font-size:12px}
+ .one-root:has(.fm-routine-plan) .fm-routine-plan{gap:10px;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+ html.dark .one-root .fm-routine-plan :is(.fm-routine-goal,.fm-routine-exercises){
+   background:linear-gradient(149deg,rgba(182,123,255,.435) 10.236%,rgba(77,36,127,.12) 37.795%,rgba(35,19,53,.03) 66.929%,rgba(151,82,232,.375) 88.976%) padding-box,linear-gradient(#20152f,#20152f) padding-box,linear-gradient(149deg,#c49affd1,#6b4d9a85 50%,#a66df3d1) border-box!important;
+   border:1px solid transparent!important;border-radius:20px;padding:12px 14px;
+ }
+ .one-root .fm-routine-plan .fm-routine-exercise{border-bottom:0;min-height:48px;gap:8px}
+ .one-root .fm-routine-plan .fm-routine-goal progress{appearance:none;-webkit-appearance:none;border:0;border-radius:4px;background:#463353;height:6px;overflow:hidden;accent-color:#c88bff;color:#c88bff}
+ .one-root .fm-routine-plan .fm-routine-goal progress::-webkit-progress-bar{background:#463353;border-radius:4px}
+ .one-root .fm-routine-plan .fm-routine-goal progress::-webkit-progress-value{background:#c88bff;border-radius:4px}
+ .one-root .fm-routine-plan .fm-routine-goal progress::-moz-progress-bar{background:#c88bff;border-radius:4px}
+ html.dark .one-root .fm-routine-plan>.btn,html.dark .one-root .fm-routine-plan .fm-routine-actions>.btn{
+   background:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%),#50356e!important;
+   border:1px solid #ffffff61!important;border-radius:22px!important;min-height:44px;font-weight:600;color:#f4f5fd!important;
+ }
+ html.dark .one-root .fm-routine-plan .fm-routine-actions>.btn{background:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%),#21192e!important}
+ .one-root[data-screen="nutrition"] .one-food-page:not([data-diary-view="true"]) .nutrition-fidelity-summary{border-radius:20px}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-name h3{overflow-wrap:anywhere}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-entry-info{min-width:0}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-entry-info strong{overflow-wrap:anywhere;white-space:normal}
+}
