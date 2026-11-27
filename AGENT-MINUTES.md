@@ -62,3 +62,13 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - The wider browser-journeys script stopped when it tried to click the hidden dock on a saved course. The dirty-note guard was exercised independently using the current note form. No full journey-suite pass claimed.
 - No storage, account or live data changes. NOT DEPLOYED. Physical iPhone and private staging remain unverified.
 - Next: M02a Nutrition. Use the reviewed dock candidate as the integration base and verify diary entry, food edits, hydration, totals and reload with synthetic accounts.
+
+### 2026-11-27 — Integration / M02a Nutrition
+- COMPLETED locally. Develop base 2c01d993, stacked on M01 handoff 1ee157a. Code 145aa831375a97a91225c852166bdd84e2d67112, branch fix/mobile-nutrition-m02a, [PR #3](https://github.com/akilaperera7/ADP-ONE/pull/3).
+- Updated the mobile Food diary card to show the selected date and compact meal totals per 133:4234. Retained the single mobile energy summary, paired hydration/micronutrients and focused diary landing. Compared 133:4234 and lower scroll 139:4420. [390×844 dashboard, diary and water sheet](docs/recovery/evidence/m02a-nutrition.webp).
+- Files: components/fitness/one-nutrition.tsx, nutrition-mobile.module.css, scripts/qa/agent03_progress_diary.py and browser-journeys.mjs, screenshot evidence, roadmap and minutes.
+- PASS: typecheck, 95 Node tests, build, local shell packaging. Run `node scripts/qa/browser-journeys.mjs --nutrition-only` with the documented browser environment to repeat the two-fixture local Worker journey.
+- PASS: diary heading visible immediately; added 150 g at lunch (300 kcal), edited to 50 g at dinner (100 kcal, 5 g protein, 15 g carbs, 2 g fat); verified one entry after reload, no entry for the other owner, and deletion persisted.
+- PASS: added 250/500/750 ml, simulated lost acknowledgement and retried the identical operation. Reload showed 1,500 ml across three entries. Removed 500 ml, reloaded, switched accounts and verified 0 ml / 1,000 ml independently.
+- NOT DEPLOYED. Nutrition Data API and authentication used fixtures; hydration used local migrated D1. No live accounts, records or migrations touched. Physical Safari and existing private hosting verification remain open.
+- Next: M02b Training. Verify starting, logging and finishing a workout, history/progress and cardio on the integrated mobile candidate.
