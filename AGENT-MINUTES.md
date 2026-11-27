@@ -45,3 +45,11 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - PASS: read canonical Figma node 76:3340 after reconnection. Its title identifies the approved solid-glyph navigation and its annotation specifies icon-only tabs with no selection background.
 - M00 remains blocked on authenticated local checkout and a working browser. App screenshots and runtime comparison remain pending. Existing hosting access is still unverified.
 - Documentation only, appended on the branch for PR #1. No application or deployment changes.
+
+### 2026-11-27 12:45 Europe/Rome — Integration / M00 baseline
+- Local baseline completed on develop 2c01d993c1d05da91df1a8ed91762d8bfc07fb02. Recovered tracked files through authenticated GitHub reads and verified the complete local Git tree f78002de6ed9df1e5993b9b3071dbc596e901828 against the commit. Git history was not cloned.
+- PASS (exit 0): Node 24.22.3 / pnpm 11.25.0 frozen install, TypeScript, 95 Node tests, production build, Worker checks, private-file checks and shell packaging. Tests used a writable TMPDIR after the default temporary location failed.
+- Chromium 158, synthetic disconnected preview at 390×844: all five tabs selected successfully, with aria-current observed. Dock bounding box was 358×64 at (16,760) for every tab. [Five baseline screens](docs/recovery/evidence/m00-mobile-baseline.webp).
+- Approved Figma reference 76:3340 accessible. These captures establish the pre-M01 appearance. Physical iPhone Safari and live authentication/persistence remain unverified.
+- PR #1 / qa/mobile-baseline-20261127. Files: minutes, roadmap baseline note and screenshot evidence. No application or production data changes. NOT DEPLOYED.
+- Existing private hosting lookup remains blocked (project returned 404). Next code task: M01, verify and fix the mounted mobile tabs against the approved dock; hosting recovery can proceed independently.
