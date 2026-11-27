@@ -35,3 +35,29 @@
    color:#f4f5fd;box-shadow:inset 0 1px 2px #ffffff26,0 3px 7px #00000029;
  }
 }
+
+
+/* 10:1076, 27:2543, 27:2640 — mobile course detail states.
+   Keep data-dependent rows, checkboxes, uploads and form feedback. */
+@media(max-width:767px){
+ .screen:is([data-figma-node="10:1076"],[data-figma-node="27:2543"],[data-figma-node="27:2640"]){
+   font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;gap:10px;
+ }
+ .screen[data-figma-node="10:1076"]{gap:8px}
+ .screen:is([data-figma-node="10:1076"],[data-figma-node="27:2543"],[data-figma-node="27:2640"]) .header h1{font-size:26px!important;font-weight:600!important;letter-spacing:0}
+ .screen:is([data-figma-node="10:1076"],[data-figma-node="27:2543"],[data-figma-node="27:2640"]) .tabs button{min-height:44px!important}
+ :global(html.dark) .screen:is([data-figma-node="10:1076"],[data-figma-node="27:2543"],[data-figma-node="27:2640"]) .card{
+   background:linear-gradient(149.273deg,rgba(61,201,231,.39) 10.236%,rgba(16,59,82,.09) 32.283%,rgba(16,24,37,.03) 61.417%,rgba(153,112,240,.33) 88.976%) padding-box,linear-gradient(#1c2130,#1c2130) padding-box,linear-gradient(149.273deg,rgba(120,221,234,.76),rgba(94,119,138,.42) 46%,rgba(178,153,248,.73)) border-box;
+   border:1px solid transparent;box-shadow:0 4px 12px #00000038,inset 0 1px 5px #b4f4ff1a;
+ }
+ .screen[data-figma-node="10:1076"] .ring b{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
+ .screen[data-figma-node="10:1076"] .topicPreview{min-height:21px;grid-template-columns:12px minmax(0,1fr) minmax(32px,70px) 38px}
+ .screen[data-figma-node="10:1076"] .task{min-height:30px}
+ .screen:is([data-figma-node="27:2543"],[data-figma-node="27:2640"]) .detailRow{min-height:48px}
+ .screen:is([data-figma-node="27:2543"],[data-figma-node="27:2640"]) .detailRow strong{font-size:14px;line-height:1.3}
+ .screen:is([data-figma-node="27:2543"],[data-figma-node="27:2640"]) .detailRow small{font-size:11px;line-height:1.3}
+ .screen[data-figma-node="27:2543"] .topicControls select{min-height:44px}
+ :global(html.dark) .screen:is([data-figma-node="10:1076"],[data-figma-node="27:2543"],[data-figma-node="27:2640"]) .primary{
+   background:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%),rgba(32,93,100,.7);border:1px solid #ffffff61;border-radius:22px;color:#f4f5fd;box-shadow:inset 0 1px 2px #ffffff26,0 3px 7px #00000029;
+ }
+}
