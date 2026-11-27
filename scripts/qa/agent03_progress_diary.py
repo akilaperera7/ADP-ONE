@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.parse import urlsplit
+import re
 from playwright.sync_api import sync_playwright, expect
 BASE=os.environ.get('ADP_BASE_URL','http://127.0.0.1:3000').rstrip('/')
 u=urlsplit(BASE)
@@ -45,7 +46,7 @@ with sync_playwright() as p:
     expect(volume).to_contain_text('0.9');expect(strength).to_contain_text('+25');expect(muscle).to_contain_text('Chest');
     assert visible_top(volume)<visible_top(strength)<visible_top(muscle), 'Incorrect overview order'
     capture(page,'10-1211-progress');strength.click();expect(progress.locator('.strength-panel')).to_be_in_viewport();
-    page.goto(BASE+'/#nutrition');meals=page.get_by_role('button',name='480 kcal ›',exact=True);expect(meals).to_be_visible();meals.click()
+    page.goto(BASE+'/#nutrition');meals=page.get_by_role('button',name=re.compile('^Open food diary for '));expect(meals).to_be_visible();meals.click()
     diary=page.locator('[data-figma-node="72:2998"]');heading=diary.get_by_role('heading',name='Food diary',exact=True);totals=diary.get_by_label('Daily diary totals');expect(heading).to_be_focused();expect(totals).to_contain_text('480 kcal');assert visible_top(heading)<visible_top(totals);expect(page.locator('.fm-nutrition-dashboard').first).to_be_hidden();capture(page,'72-2998-diary-total')
     diary.get_by_role('button',name='Nutrition',exact=True).click();expect(meals).to_be_focused();expect(page.locator('.fm-nutrition-dashboard').first).to_be_visible()
     lunch=page.locator('.fm-nutrition-dashboard button').filter(has_text='Synthetic lunch');expect(lunch).to_be_visible();lunch.click();expect(heading).to_be_focused();expect(diary.locator('#fm-meal-Lunch')).to_have_attribute('data-selected-meal','true');assert visible_top(heading)<visible_top(totals);capture(page,'72-2998-diary-meal')
