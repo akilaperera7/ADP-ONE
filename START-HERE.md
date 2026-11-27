@@ -1,5 +1,5 @@
 # ADP One — START HERE (incoming agent)
-Current operating brief, 27 November 2026. Read this and AGENTS.md first. Do not load every historical handover. The current release is mobile only; restore daily tracking urgently.
+Current operating brief, 27 November 2026. Read this, AGENTS.md and the latest [AGENT-MINUTES.md](AGENT-MINUTES.md) entries first. Execute the first open task in [MOBILE-EXECUTION-QUEUE.md](docs/recovery/MOBILE-EXECUTION-QUEUE.md); M00 establishes baseline and M01 fixes the live navigation. Do not load every historical handover. The current release is mobile only; restore daily tracking urgently.
 
 ## First execution pass
 1. Verify access to private GitHub repository akilaperera7/ADP-ONE. Default main is policy/accepted releases, NOT the working app. Fetch develop and record its current SHA; use a fresh feature branch. Never reset or force-push existing branches.
@@ -19,7 +19,7 @@ Current operating brief, 27 November 2026. Read this and AGENTS.md first. Do not
 - Source of truth: latest owner decision > this brief and dated active requirements > approved Figma for visuals (shared approved boards override older embedded shell) > current Git source for behavior > historical notes. If an unresolved contradiction materially affects appearance or safety, flag precisely; otherwise use current retained reference and keep change reversible.
 
 ## Quick source map
-- app/page.tsx: app entry; components/fitness/: module UI and shared navigation; app/globals.css: shared style entry; lib/fitness/: logic, validation, storage and auth.
+- app/page.tsx -> components/fitness/app.tsx -> components/fitness/one.tsx (mounted OneApp): live entry and shared navigation. Do not fix the unused legacy shell instead. app/layout.tsx lists stylesheet import order; multiple historical CSS files override the dock. See M01 for exact source paths and acceptance. lib/fitness/: logic, validation, storage and auth.
 - db/schema.ts and drizzle/: schema/migrations (inspect live migration state, never assume).
 - package.json and pnpm-lock.yaml: dependencies; scripts/qa/, tests/, local-preview/: verification. See architecture doc for exact commands.
 - .env.example, local-preview/.env.example: blank environment templates. .openai/hosting.json: previous hosting identity (not proof of access). public/staging-revision.txt: historical only.
@@ -29,4 +29,4 @@ Current operating brief, 27 November 2026. Read this and AGENTS.md first. Do not
 Record actual PASS / FAIL / NOT RUN for each: build/typecheck/tests; authenticated persistence and reload; account switching and negative cross-account reads/writes; legacy data, retries and rollback; food/workout/finance/study/tasks/habits/calendar create/edit flows; mobile keyboard, safe areas, navigation and matched Figma captures; private hosting and exact revision; physical iPhone Safari. For daily use, confirm intended real-user records are available through authorized live services after staging checks and explicit release approval, not just mock data. Never use real data for destructive tests. Owner acceptance is separate from technical QA. Report blockers and provide verified link only when actually available.
 
 ## Handover after each increment
-Record base and final SHA, branch/PR, scope, changed files, Figma node IDs, actual checks, visual evidence, open issues, deployment status, one next task. Save durable evidence links. A later agent should not need the chat. Use historical recovery documents only if a concrete missing dependency requires them.
+Append a durable entry to AGENT-MINUTES.md after every completed or blocked task and each merge/deployment. Record base and final SHA, branch/PR, scope, changed files, Figma node IDs, actual checks, visual evidence, open issues, deployment status, one next task. Integration lead ensures the entry reaches develop; preserve concurrent entries. Save durable evidence links. A later agent should not need the chat. Use historical recovery documents only if a concrete missing dependency requires them.
