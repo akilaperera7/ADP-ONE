@@ -41,3 +41,9 @@ Logs inspected: [#13 run](https://github.com/akilaperera7/ADP-ONE/actions/runs/4
 - Verify backup/export, rollback deployment and compatible data recovery in disposable staging; no destructive live reset. Owner records acceptance and explicit release decision.
 
 **Staging URL: unverified; no deployment made.** Continue from release/mobile-combined-20261128 after checking latest SHA and available agent PRs. Obtain actual logs and screenshot evidence before changing any gate. No production release until explicit approval.
+
+## Concurrent sprint arrivals (rechecked during audit)
+- final/04-calendar-settings exists but is identical to original candidate at inspection. No new work claimed.
+- final/05-financials-gate is stacked on #16, nine commits ahead. Handover final-05.md reports source/model checks but no full runtime. It adds uncertain-response recovery; review and test the latest stacked branch instead of separately applying #16.
+- final/06-webkit-mobile-gate is seven commits ahead, extends #17 with 320/390/402px matrix and navigation checks. Do not overwrite supervisor workflow triggers or reapply base #17; reconcile only incremental test changes after checking run evidence.
+- final/09-deployment, draft PR #18, adds revision-stamp build wrapper; mock checks only. See [Agent 09 handover](https://github.com/akilaperera7/ADP-ONE/blob/final/09-deployment/docs/handover/final-09.md). **Release blocker:** Agent 09 source audit reports historical iPhone staging hostname uses synthetic profiles and rejects real Supabase login. Agent 07/10 must verify and fix real-account staging configuration before any real records are exposed; verify original private hosting project and bindings. No deployment performed. Preserve original project, avoid placeholder wrangler config, do not change live migrations. Review wrapper on actual build before integration. Other agent branches/PRs may appear; recheck on continuation.
