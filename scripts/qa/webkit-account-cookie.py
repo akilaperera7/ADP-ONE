@@ -5,13 +5,14 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
-from playwright.sync_api import sync_playwright, expect
 
 BASE = os.environ.get('ADP_BASE_URL', 'http://127.0.0.1:8374').rstrip('/')
 u = urlsplit(BASE)
 if (u.scheme != 'http' or u.hostname != '127.0.0.1' or not u.port
         or u.username or u.password or u.path or u.query or u.fragment):
     raise SystemExit('Use only the disposable 127.0.0.1 account preview.')
+from playwright.sync_api import sync_playwright, expect
+
 A, B = 'fixture-a', 'fixture-b'
 nonce = uuid4().hex[:12]
 OUT = Path(os.environ.get('ADP_EVIDENCE', 'screenshots/webkit-accounts')) / nonce
@@ -111,8 +112,8 @@ with sync_playwright() as p:
         expect(checkbox(first, A, True)).to_have_count(0)
         assert all(t['id'] != task_id for t in fitness(context, B)['academicTasks'])
         stale = context.request.post(BASE + '/api/fitness', max_redirects=0,
-                                     headers={'Origin': BASE, 'X-ADP-Expected-Account': A},
-                                     data={'action': 'delete', 'collection': 'academicTasks', 'id': task_id})
+                                     headers={'Origin': BASE, 'X-ADP-Expected-Account': A, 'Content-Type': 'application/json'},
+                                     data=json.dumps({'action': 'delete', 'collection': 'academicTasks', 'id': task_id}))
         assert stale.status == 409, f'Stale-owner delete status {stale.status}'
         pass_check('Cross-tab switch hides A records; stale-owner delete rejected')
         tasks(second)
