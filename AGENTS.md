@@ -19,6 +19,9 @@ Load additional documents only as needed:
 After the initial read, inspect changed commits and the relevant files rather than repeatedly loading the full project. Update the preference summary when the owner approves a new decision, and update the roadmap and handover when progress changes. Avoid asking the owner to repeat documented preferences.
 
 ## Design and product
+For any visual implementation, first read [consolidated design fundamentals](docs/recovery/DESIGN-FUNDAMENTALS.md). It contains measured Figma color values, typography, card geometry, glass gradients, approved navigation and branding, and mobile interaction references. The exact approved frame overrides generalized measurements. Do not use the archived comparison boards as active implementation targets.
+
+
 Canonical Figma: https://www.figma.com/design/9GV08r2CopoN9JTdmjFVVJ?node-id=23-2412. Use the approved frame for each screen and compare actual screenshots at 390 × 844. Do not invent a replacement design. Keep Home centered and the navigation order Academics, Financials, Home, Training, Calendar. Training alone uses the violet artwork. Nutrition and Tasks/Habits remain accessible from Home. Preserve all existing functional modules. Latest explicit owner instructions override historical documentation.
 
 ### Figma reference cleanup (27 November 2026)
