@@ -197,3 +197,14 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Full private clone blocked by DNS; pnpm absent and Node version differs from pinned Node 24. Full build/test/Worker/browser runs NOT RUN here. Historical latest full run 93 pass / 1 fail / 2 skipped is not superseded by isolated result.
 - No Figma changes, auth/storage/migration edits, live records, hosting or deployment. Existing private hosting access and physical Safari remain unverified. Draft PR #11 is the consolidated review target, not an accepted release; leave existing PRs and branches intact pending acceptance.
 - Next: fetch candidate in authorized Windows or Work checkout; run Verify-And-Start-Mobile.cmd with pinned tooling, capture actual gallery, resolve remaining differences and run the full synthetic account journeys before merge. Recover existing private hosting separately; do not release or touch main until approved.
+
+### 2026-11-28 Europe/Rome — Agent 09 / private mobile deployment
+- Status: PARTIAL; source inspection and deployment artifact guard completed, hosting deployment BLOCKED.
+- Base: 6832be861308e616ee49a8b55ac0ac4c7cfb86d4; branch final/09-deployment; code a7a61b6940504f8ad6d44671ce86e637ed8c1a9b; draft PR to candidate.
+- Files: scripts/prepare-private-staging.mjs, docs/handover/final-09.md, this minutes entry. No Figma changes.
+- Completed: verified original managed Sites manifest, Worker build architecture, auth/PWA source, historical marker mismatch; added fail-closed exact-SHA artifact stamp; documented safe deployment/rollback gate and access blockers.
+- PASS: GitHub read/PR #11 metadata, Supabase project listing metadata (ADP Fitness; actual hosting binding not verified), script syntax/mock build tests on disposable Git repo (invalid/wrong SHA, dirty tree, failed build, stale dist, marker overwrite); tested blob matches committed blob 0fe6105bcd89ad6f8efcb3d5a012f3361b7eef79.
+- NOT RUN: actual app build, hosted auth/headers/private audience/variables/bindings, device Safari, rollback. No direct Sites control plane in this chat; historical lookup 404.
+- Blocking auth finding: historical iPhone staging host uses synthetic profiles, rejects real Supabase login, and cannot be treated as owners' live tracking app. Agent 07/10 coordinate correction and verify actual target; no auth files changed here.
+- No migration, hosting, account, production or data writes. NOT DEPLOYED; hosted revision and URL unverified.
+- Next: Agent 10 integrate reviewed changes and provide approved tested SHA; Agent 07 resolve real-account gate; owner-authorized original Sites access required. See docs/handover/final-09.md.
