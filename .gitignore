@@ -68,3 +68,7 @@ next-env.d.ts
 
 # Account-specific legacy imports and raw migration inputs
 /private-recovery/
+
+# Local verification outputs; publish only reviewed, versioned gallery assets.
+/screenshots/
+/Mobile-Source-Verification.log
