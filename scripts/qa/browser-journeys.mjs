@@ -53,6 +53,144 @@ async function capture(name,scroll='top'){
   assert.equal(size.width,390,name+' horizontal overflow');
   results.push({route:name,...size});console.log('CAPTURE',name,size);
 }
+
+async function verifyFinance(){
+  // This journey only runs against localWorker's disposable fixture accounts.
+  // All mutations below go through the mounted UI; the Worker is the oracle.
+  const screen=page.locator('.fm-finance:visible');
+  const button=(root,name)=>root.getByRole('button',{name,exact:true});
+  const dialog=page.getByRole('dialog');
+  const finance=()=>call('finance');
+  const euros=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n/100);
+  const checkBalance=async(name,cents)=>{
+    const row=page.getByRole('button',{name:'Edit '+name,exact:true});
+    await row.waitFor();
+    assert.equal((await row.locator('strong').innerText()).replace(/\s/g,''),euros(cents).replace(/\s/g,''),name+' balance');
+  };
+  const waitRevision=async previous=>{
+    const value=await finance();
+    assert.equal(value.revision,previous+1,'exactly one committed financial mutation');
+    return value;
+  };
+  const initial=await finance();
+  assert.equal(initial.accounts.length,0);
+  assert.equal(initial.transactions.length,0);
+  await screen.waitFor();
+  assert.equal(await button(screen,'Add transaction').isDisabled(),true);
+  assert.equal(await button(screen,'Transfer').isDisabled(),true);
+  await capture('finance-empty');
+  await button(screen,'Add first account ›').click();
+  const addAccount=async(name,kind,opening,previous)=>{
+    await button(page,'+ Add account').click();
+    const form=page.locator('.finance-account-form');
+    await form.locator('[name=name]').fill(name);
+    await form.locator('[name=kind]').selectOption(kind);
+    await form.locator('[name=amount]').fill(opening);
+    await button(form,'Save account').click();
+    await form.waitFor({state:'hidden'});
+    return waitRevision(previous);
+  };
+  let state=await addAccount('QA Cash','Cash','100',initial.revision);
+  assert.equal(state.accounts.length,1);
+  await checkBalance('QA Cash',10000);
+  assert.equal(await button(page,'Transfer between accounts').isDisabled(),true);
+  state=await addAccount('QA Bank','Card','200',state.revision);
+  assert.equal(state.accounts.length,2);
+  const cash=state.accounts.find(a=>a.name==='QA Cash').id;
+  const bank=state.accounts.find(a=>a.name==='QA Bank').id;
+  await checkBalance('QA Bank',20000);
+  await capture('finance-two-accounts');
+  await button(page,'‹ Financials').click();
+  await screen.waitFor();
+  const fillTx=async(kind,account,amount,category,note,destination)=>{
+    await dialog.locator('[name=kind]').selectOption(kind);
+    await dialog.locator('[name=account]').selectOption(account);
+    if(kind==='Transfer'){
+      const dest=dialog.locator('[name=to]');
+      assert.equal(await dest.locator('option').evaluateAll((options,id)=>options.some(o=>o.value===id),account),false,'same-account transfer unavailable');
+      await dest.selectOption(destination);
+    }
+    await dialog.locator('[name=amount]').fill(amount);
+    await dialog.locator('[name=date]').fill(day());
+    await dialog.locator('[name=category]').fill(category);
+    await dialog.locator('[name=note]').fill(note);
+  };
+  const saveTx=async previous=>{
+    await button(dialog,'Save').click();
+    await dialog.waitFor({state:'hidden'});
+    return waitRevision(previous);
+  };
+  await button(screen,'Add transaction').click();
+  await fillTx('Expense',cash,'0','QA Groceries','QA invalid');
+  assert.equal(await dialog.locator('[name=amount]').evaluate(el=>el.validity.valid),false);
+  await button(dialog,'Save').click();
+  assert.equal((await finance()).revision,state.revision,'invalid input must not persist');
+  await fillTx('Expense',cash,'12.50','QA Groceries','QA expense');
+  state=await saveTx(state.revision);
+  const expenseId=state.transactions.find(t=>t.note==='QA expense').id;
+  assert.equal(state.transactions.find(t=>t.id===expenseId).amount,1250);
+  await button(screen,'Add transaction').click();
+  await fillTx('Income',bank,'50','QA Income','QA income');
+  state=await saveTx(state.revision);
+  await button(screen,'Transfer').click();
+  await fillTx('Transfer',bank,'25','QA Transfer','QA transfer',cash);
+  await capture('finance-transfer-editor');
+  state=await saveTx(state.revision);
+  const transfer=state.transactions.find(t=>t.note==='QA transfer');
+  assert.deepEqual([transfer.accountId,transfer.toAccountId,transfer.amount],[bank,cash,2500]);
+  assert.equal(state.transactions.length,3);
+  await button(screen,'Accounts ›').click();
+  await checkBalance('QA Cash',11250);
+  await checkBalance('QA Bank',22500);
+  await button(page,'‹ Financials').click();
+  await button(screen,'Ledger ›').click();
+  const ledger=page.locator('.finance-detail-screen:visible');
+  await button(ledger,'QA expense').click();
+  await dialog.locator('[name=amount]').fill('15');
+  state=await saveTx(state.revision);
+  assert.equal(state.transactions.length,3);
+  assert.equal(state.transactions.find(t=>t.id===expenseId).amount,1500,'edit preserves ID');
+  await page.reload();
+  await ledger.waitFor();
+  await button(ledger,'QA expense').waitFor();
+  assert.deepEqual(await finance(),state,'reload retains committed ledger');
+  await capture('finance-ledger');
+  await button(ledger,'QA expense').click();
+  await button(dialog,'Delete transaction…').click();
+  await button(dialog,'Cancel').click();
+  assert.equal((await finance()).revision,state.revision,'cancel must not delete');
+  await button(dialog,'Delete transaction…').click();
+  await button(dialog,'Delete transaction').click();
+  await dialog.waitFor({state:'hidden'});
+  state=await waitRevision(state.revision);
+  assert.equal(state.transactions.length,2);
+  assert.equal(state.transactions.some(t=>t.id===expenseId),false);
+  await button(ledger,'‹ Financials').click();
+  await button(screen,'Accounts ›').click();
+  await checkBalance('QA Cash',12500);
+  await checkBalance('QA Bank',22500);
+  await capture('finance-after-delete');
+  await page.reload();
+  await screen.waitFor();
+  assert.deepEqual(await finance(),state,'delete persists after reload');
+  assert.equal((await call('finance',undefined,ownerA)).accounts.length,0);
+  assert.equal((await call('finance',undefined,ownerA)).transactions.length,0);
+  owner=ownerA;
+  await page.reload();
+  await screen.waitFor();
+  await button(screen,'Add first account ›').waitFor();
+  assert.equal(await button(screen,'Add transaction').isDisabled(),true);
+  assert.equal((await finance()).transactions.length,0);
+  owner=ownerB;
+  await page.reload();
+  await screen.waitFor();
+  assert.deepEqual(await finance(),state,'switching back preserves only original owner records');
+  await button(screen,'Accounts ›').click();
+  await checkBalance('QA Cash',12500);
+  await checkBalance('QA Bank',22500);
+  console.log('PASS finance UI: account onboarding, validation, income, expense, transfer, balances, edit, cancel/delete, reload and fixture account separation');
+}
+
 async function verifyNutrition(){
   const food={id:'qa-m02a-food',name:'Fixture oats',brand:'QA',unit:'g',servingSize:100,calories:200,protein:10,carbs:30,fat:4,fiber:3,sugar:null,sodium:null,source:'Synthetic fixture',confidence:'User defined'};
   await call('fitness',{action:'save',collection:'foods',value:food});
@@ -207,7 +345,13 @@ async function runJourneys(){
   }
 }
 try {
-  if(process.argv.includes('--nutrition-only')){
+  if(process.argv.includes('--finance-only')){
+    owner=ownerB;
+    await call('fitness',undefined,ownerA);
+    await call('fitness');
+    await route('financials');
+    await verifyFinance();
+  } else if(process.argv.includes('--nutrition-only')){
     owner=ownerB;
     await call('fitness',undefined,ownerA);
     await call('fitness');
