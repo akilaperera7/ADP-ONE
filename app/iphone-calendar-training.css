@@ -53,13 +53,13 @@
  }
  .one-root[data-screen="training"] .fm-training,
  .one-root[data-screen="workout"] :is(.training-workout,.workout-complete){
-   font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+   font-family:var(--adp-mobile-font,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);
  }
  html.dark .one-root[data-screen="training"] .fm-training :is(.fm-card,.fm-training-analytics button),
  html.dark .one-root[data-screen="workout"] :is(.training-exercise-card,.workout-complete>.panel,section[aria-label="Rest between sets"]){
-   background:var(--training-glass-fill) padding-box,var(--training-glass-edge) border-box!important;
-   border:1px solid transparent!important;
-   box-shadow:0 4px 12px #00000038,inset 0 1px 5px #e1c2ff1f!important;
+   background:var(--training-glass-fill)!important;
+   border:1px solid #a98bc5a6!important;
+   box-shadow:0 4px 12px #00000038!important;backdrop-filter:none!important;
  }
  .one-root[data-screen="training"] .fm-training{gap:6px}
  .one-root[data-screen="training"] .fm-training .fm-title h1{font-size:28px!important;line-height:1.15;font-weight:700}
@@ -134,7 +134,7 @@
    Retain sample/real data labels, account controls, and full-height scrolling. */
 @media(max-width:767px){
  .one-root:is([data-screen="home"],[data-screen="academics"],[data-screen="financials"],[data-screen="training"],[data-screen="calendar"]) :is(.fm-home,.v2-brandbar,.career-planner){
-   font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+   font-family:var(--adp-mobile-font,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);
  }
  .one-root:is([data-screen="home"],[data-screen="academics"],[data-screen="financials"],[data-screen="training"],[data-screen="calendar"]) .v2-brandbar .brand-one{color:inherit!important}
  .one-root:is([data-screen="financials"],[data-screen="training"],[data-screen="calendar"]) .v2-brandbar>div button[aria-label="Notifications"]{display:none}
