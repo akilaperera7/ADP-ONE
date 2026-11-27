@@ -1,0 +1,60 @@
+name: Mobile release checks
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - 'release/mobile-*'
+  push:
+    branches:
+      - 'qa/mobile-release-ci-*'
+      - 'release/mobile-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Pinned build and synthetic regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned pnpm
+        run: |
+          npm install --global pnpm@11.25.0
+          node --version
+          test "$(pnpm --version)" = "11.25.0"
+          git rev-parse HEAD
+      - name: Frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit --incremental false
+      - name: Regression tests
+        run: node --test tests/*.test.mjs
+      - name: Build
+        run: pnpm run build
+      - name: Local Worker account and persistence checks
+        run: node scripts/qa/test-worker.mjs
+      - name: Local private-file and project checks
+        run: node scripts/qa/test-project-files.mjs
+      - name: Render built local shell
+        run: node scripts/qa/package-shell.mjs
+      - name: Record scope
+        if: always()
+        run: |
+          echo "Revision: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Synthetic local verification only. Live auth, private hosting, Figma review and physical iPhone Safari remain separate release gates." >> "$GITHUB_STEP_SUMMARY"
