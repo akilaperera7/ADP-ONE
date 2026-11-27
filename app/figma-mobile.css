@@ -61,16 +61,25 @@
  .fm-weight b { font-size:23px; line-height:1.1; font-weight:600; }
  .fm-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
  .one-root .fm-actions button { background:var(--fm-action); border:1px solid #80c7dd22; color:var(--fm-text); border-radius:14px; min-height:44px; padding:8px 5px; font-size:14px; font-weight:600; box-shadow:inset 0 1px 2px #b0fff430; }
- /* Shared dock: use a 64px glass surface and independent 50px raised Home. */
- .one-root .one-tabbar { width:calc(100% - 32px)!important; max-width:527px!important; bottom:max(20px,env(safe-area-inset-bottom))!important; height:64px!important; padding:0 3px!important; gap:3px!important; border-radius:32px!important; align-items:end!important; grid-template-rows:minmax(0,1fr)!important; overflow:visible!important; }
- .one-root .one-tabbar>button:not(.v2-home-tab) { margin:0 0 7px!important; height:44px!important; min-height:44px!important; padding:0!important; gap:3px!important; align-self:end!important; transform:none!important; }
- .one-root .one-tabbar>button>span { height:24px!important; width:24px!important; min-height:0!important; background:transparent!important; box-shadow:none!important; border:0!important; }
- .one-root .one-tabbar>button small { font-size:10px!important; font-weight:400!important; letter-spacing:0!important; line-height:12px!important; }
- .one-root .one-tabbar>.v2-home-tab { align-self:end!important; position:relative!important; top:0!important; height:65px!important; min-height:65px!important; padding:0!important; margin:0 0 17px!important; gap:3px!important; justify-content:flex-start!important; }
- .one-root .one-tabbar>.v2-home-tab>span { width:50px!important; height:50px!important; margin:0!important; min-height:50px!important; flex:none!important; border:1.3px solid #e6d9ffb0!important; background:linear-gradient(106deg,#b2a4f6,#514479)!important; box-shadow:inset 0 1px 3px #ffffff40,0 0 10px #a88cff50!important; }
- .one-root .one-tabbar>.v2-home-tab.is-current small { font-weight:600!important; }
- .dark .one-root .one-tabbar>button:not(.v2-home-tab).is-current { box-shadow:inset 0 0 0 1px #8ee4da55!important; }
- @media(max-width:360px) { .one-root[data-screen="home"] .one-content{padding-inline:14px!important}.fm-macros>strong{font-size:16px}.fm-macro-body>svg{width:80px;height:80px}.fm-metric-ring b{font-size:12px}.fm-actions{gap:8px}.one-root .one-tabbar{width:calc(100% - 24px)!important}.one-root .one-tabbar>button small{font-size:9px!important} }
+ /* Approved phone dock, Figma 76:3340. Wider layouts retain their existing navigation. */
+ .one-root .one-tabbar {
+   width:calc(100% - 32px)!important; max-width:527px;
+   bottom:max(20px,env(safe-area-inset-bottom)); height:64px!important;
+   padding:0 2px!important; gap:3px; align-items:center;
+   border-radius:25px!important; background:var(--dock-surface)!important;
+   border:1px solid var(--dock-border)!important; box-shadow:0 5px 12px #0000002e;
+ }
+ .one-root .one-tabbar::before, .one-root .one-tabbar>button::before,
+ .one-root .one-tabbar>button small { display:none; }
+ .one-root .one-tabbar>button {
+   height:46px; min-height:44px; padding:0!important;
+   background:transparent!important; border:0!important; box-shadow:none; transform:none;
+ }
+ .one-root .one-tabbar>button>span {
+   width:24px!important; height:24px!important; margin:0!important;
+   border:0; background:transparent!important; box-shadow:none; filter:none;
+ }
+ @media(max-width:360px) { .one-root[data-screen="home"] .one-content{padding-inline:14px!important}.fm-macros>strong{font-size:16px}.fm-macro-body>svg{width:80px;height:80px}.fm-metric-ring b{font-size:12px}.fm-actions{gap:8px}.one-root .one-tabbar{width:calc(100% - 24px)!important} }
 }
 /* Canonical mobile Academics 7:345. Existing wider-screen components are unchanged. */
 .fm-desktop-academics { display:contents; }
@@ -259,8 +268,8 @@ html.light .daily-analytics{--daily-mint:#176c67;--daily-violet:#6552a0;--daily-
 html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.inactive{background:transparent}
 html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.partial{background:color-mix(in srgb,var(--habit-card-accent) 60%,transparent)}
 
-.one-root {--dock-ink:#b4bdc5;--dock-selected:#56e5e9}
-.light .one-root {--dock-ink:#626970;--dock-selected:#007d85}
+.one-root {--dock-surface:#18191b;--dock-border:#343638;--dock-ink:#b4bdc5;--dock-selected:#56e5e9}
+.light .one-root {--dock-surface:white;--dock-border:#e4e5e7;--dock-ink:#626970;--dock-selected:#007d85}
 .light .one-root img[src="/assets/brand/l-prism-dark.svg"] {content:url('/assets/brand/l-prism-light.svg')}
 .one-root .brand-one {color:var(--dock-selected);font-style:normal}
 .one-root .dock-glyph {display:inline-block;width:24px;height:24px;flex:none;background-color:var(--dock-ink);mask-size:contain;mask-position:center;mask-repeat:no-repeat}
