@@ -1,7 +1,7 @@
 name: WebKit account isolation
 on:
   pull_request:
-    branches: [release/mobile-candidate-20261127]
+    branches: [release/mobile-candidate-20261127, qa/webkit-account-cookie-20261128]
     paths:
       - 'scripts/qa/webkit-account-cookie.py'
       - '.github/workflows/webkit-account-isolation.yml'
@@ -12,6 +12,12 @@ jobs:
   webkit:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [320, 390, 402]
+    env:
+      ADP_VIEWPORT_WIDTH: ${{ matrix.width }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -37,7 +43,7 @@ jobs:
             exit 1
           fi
           grep -F 'Use only the disposable' "$RUNNER_TEMP/guard.log"
-      - name: Run real-cookie journey
+      - name: Run real-cookie and mobile navigation journeys
         run: |
           set -euo pipefail
           node local-preview/serve.mjs --accounts > "$RUNNER_TEMP/adp-preview.log" 2>&1 &
@@ -48,14 +54,15 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:8374/staging-accounts | grep -Fq 'Closing the server clears both accounts.'
-          "$RUNNER_TEMP/adp-webkit/bin/python" scripts/qa/webkit-account-cookie.py
+          "$RUNNER_TEMP/adp-webkit/bin/python" scripts/qa/webkit-account-cookie.py 2>&1 | tee "$RUNNER_TEMP/adp-webkit.log"
       - name: Preserve synthetic evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: webkit-account-evidence
+          name: webkit-account-evidence-${{ matrix.width }}
           path: |
             screenshots/webkit-accounts/
             ${{ runner.temp }}/adp-preview.log
+            ${{ runner.temp }}/adp-webkit.log
           if-no-files-found: warn
           retention-days: 7
