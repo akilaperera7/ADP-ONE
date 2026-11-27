@@ -3,14 +3,17 @@
 ## Start here
 This is an existing private application, not a greenfield project. The canonical source is the `develop` branch of https://github.com/akilaperera7/ADP-ONE. `main` is reserved for accepted releases; do not mistake its initial policy-only tree for the application. Start from the latest verified remote `develop` commit, fetch all refs, and create a feature branch. Preserve `recovery-2026-11-26` as a rollback reference.
 
-Read, in order:
-1. [README](README.md)
-2. [Continuation instructions](docs/recovery/CONTINUE.md)
-3. [Project requirements](docs/recovery/PROJECT-INSTRUCTIONS.md)
-4. [Recovery audit](docs/recovery/RECOVERY-AUDIT.md)
-5. [Roadmap and acceptance register](docs/recovery/ROADMAP.md)
-6. [Architecture, setup and staging](docs/recovery/ARCHITECTURE-AND-STAGING.md)
-7. [Figma frame register](docs/recovery/FRAME-REGISTER.csv)
+## Context-efficient onboarding
+
+Read [PROJECT-PREFERENCES.md](PROJECT-PREFERENCES.md) and the [current roadmap](docs/recovery/ROADMAP.md) first. These are the compact owner context and task register. Do not re-read every historical archive at the start of each session.
+
+Load additional documents only as needed:
+- [README](README.md) and [architecture, setup and staging](docs/recovery/ARCHITECTURE-AND-STAGING.md) for setup, implementation and testing.
+- [Full project requirements](docs/recovery/PROJECT-INSTRUCTIONS.md) for product scope and acceptance.
+- [Figma frame register](docs/recovery/FRAME-REGISTER.csv) and relevant approved Figma nodes for visual work.
+- [Continuation instructions](docs/recovery/CONTINUE.md) and [recovery audit](docs/recovery/RECOVERY-AUDIT.md) for missing history, old patches or staging recovery.
+
+After the initial read, inspect changed commits and the relevant files rather than repeatedly loading the full project. Update the preference summary when the owner approves a new decision, and update the roadmap and handover when progress changes. Avoid asking the owner to repeat documented preferences.
 
 ## Design and product
 Canonical Figma: https://www.figma.com/design/9GV08r2CopoN9JTdmjFVVJ?node-id=23-2412. Use the approved frame for each screen and compare actual screenshots at 390 × 844. Do not invent a replacement design. Keep Home centered and the navigation order Academics, Financials, Home, Training, Calendar. Training alone uses the violet artwork. Nutrition and Tasks/Habits remain accessible from Home. Preserve all existing functional modules. Latest explicit owner instructions override historical documentation.
