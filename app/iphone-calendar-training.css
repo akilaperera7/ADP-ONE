@@ -360,3 +360,43 @@
  body:has(.one-root) .fitness-modal[data-mobile-detail] .day-toggles button{min-height:44px;min-width:0;padding:0;font-size:11px}
 }
 @media(max-width:365px){body:has(.one-root) .fitness-modal[data-mobile-detail]{padding-inline:14px!important}.one-root:has(.academic-directory,.finance-detail-screen) .one-content{padding-inline:14px!important}}
+
+/* Training and daily module secondary pages. The history reference 7:1018
+   is dockless; routine and cardio pages retain one clear way back. */
+.training-detail-brand{display:none}
+@media(max-width:767px){
+ .one-root:has(.training-subpage,.fm-routine-plan,.cardio-detail-screen) :is(.v2-brandbar,.one-back,.one-tabbar,.one-ambient){display:none!important}
+ .one-root:has(.training-subpage,.fm-routine-plan,.cardio-detail-screen) .one-content{padding:max(32px,env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important}
+ html.dark .one-root:has(.fm-routine-plan,.cardio-detail-screen,.training-subpage:not([data-training-subview="history"])){background:#150f24!important}
+ html.dark .one-root:has(.training-subpage[data-training-subview="history"]){background:#10121b!important}
+ .one-root .training-detail-brand{display:flex;--detail-accent:#c5b4ff}
+ html.light .one-root .training-detail-brand{--detail-accent:#6552a0}
+ .one-root .training-detail-brand .training-detail-back{font-size:12px;font-weight:400;color:var(--detail-accent)}
+ .training-subpage{display:flex;flex-direction:column;gap:12px;min-width:0}
+ .one-root .training-subpage .page-title{display:flex;align-items:flex-start;margin:0;gap:8px}
+ .one-root .training-subpage .page-title h1{font-size:28px!important;line-height:1.2;font-weight:600;letter-spacing:0}
+ .one-root .training-subpage .page-title .eyebrow{display:none}
+ .one-root .training-subpage .workspace-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:22px;padding:0;gap:0;margin:0}
+ .one-root .training-subpage .workspace-tabs button{min-height:40px;font-size:12px;min-width:0}
+ .one-root .training-subpage .training-day-picker{margin:0;gap:4px;grid-template-columns:repeat(7,minmax(0,1fr));min-width:0}
+ .one-root .training-subpage .training-day-picker button{min-width:0;padding:4px;min-height:48px}
+ .one-root .training-subpage :is(.ready-routine,.other-routines,.history-list,.panel){min-width:0}
+ html.dark .one-root .training-subpage .panel{
+   background:linear-gradient(149deg,#5c3b875e 0%,#241935 52%,#59337b65),#241935!important;
+   border:1px solid #a98bc584!important;border-radius:20px!important;
+   padding:12px 16px!important;box-shadow:0 4px 12px #00000030!important;
+ }
+ .one-root .training-subpage .routine-ready-head{gap:8px;flex-wrap:wrap}
+ .one-root .training-subpage .routine-shortcuts>div{min-width:0;gap:8px}
+ .one-root .training-subpage .routine-shortcuts>div>span{min-width:0;overflow-wrap:anywhere}
+ .one-root .training-subpage .ready-exercises li{min-width:0;gap:8px}
+ .one-root .training-subpage .ready-exercises b{overflow-wrap:anywhere}
+ .one-root .training-subpage .field :is(input,select){min-width:0;width:100%;min-height:44px;font-size:16px}
+ .one-root .training-subpage .btn{min-height:44px;border-radius:22px}
+ html.dark .one-root .training-subpage .btn.primary{background:linear-gradient(180deg,#ffffff2b,#ffffff0a 28%,#ffffff00 72%,#ffffff0f),#50356e!important;border:1px solid #a98bc5a6!important;color:#f4f5fd!important}
+ html.dark body [data-slot="sheet-content"].history-sheet{background:#21172f!important;color:#f5edff!important;border-color:#a98bc5a6!important;backdrop-filter:none!important;max-width:100vw!important}
+ html.dark body .history-sheet :is([data-slot="sheet-title"],b,strong){color:#f5edff!important}
+ html.dark body .history-sheet :is([data-slot="sheet-description"],small){color:#c6b7db!important}
+ html.dark body .history-sheet [data-slot="sheet-close"]{color:#f5edff!important;background:#3a2b50!important;border-radius:12px!important;opacity:1}
+}
+@media(max-width:365px){.one-root:has(.training-subpage,.fm-routine-plan,.cardio-detail-screen) .one-content{padding-inline:14px!important}}
