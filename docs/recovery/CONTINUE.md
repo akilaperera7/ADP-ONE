@@ -1,4 +1,6 @@
-# Master continuation prompt
+# Master continuation prompt (historical recovery)
+
+For current execution read [START-HERE.md](../../START-HERE.md) and [AGENTS.md](../../AGENTS.md) first. The older full-history recovery sequence below is optional and must not block mobile release unless a concrete dependency is missing.
 
 Take over as ADP One Development Supervisor. Start by reading PROJECT-INSTRUCTIONS.md, RECOVERY-AUDIT.md, ARCHITECTURE-AND-STAGING.md, ROADMAP.md and FRAME-REGISTER.csv in this directory. Use the master archive’s README and revision manifest to locate historical patches, handovers, comparison sheets, fresh logs and original bundles. You can continue without earlier conversations.
 
