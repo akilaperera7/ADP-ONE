@@ -40,3 +40,8 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Figma dock node 76:3340 required reauthentication. Reconnection requested. Existing Sites project from .openai/hosting.json returned 404 in this workspace. Hosted revision, audience and service isolation remain unverified.
 - Files changed: AGENT-MINUTES.md only. No deployment, account access, migrations or data writes.
 - Next action: resume M00 in a checkout with private Git read access and a working browser. Run the documented baseline against the recorded revision before changing the dock in M01.
+
+### 2026-11-27 — Integration / M00 Figma access retry
+- PASS: read canonical Figma node 76:3340 after reconnection. Its title identifies the approved solid-glyph navigation and its annotation specifies icon-only tabs with no selection background.
+- M00 remains blocked on authenticated local checkout and a working browser. App screenshots and runtime comparison remain pending. Existing hosting access is still unverified.
+- Documentation only, appended on the branch for PR #1. No application or deployment changes.
