@@ -1,5 +1,7 @@
 # ADP ONE — MASTER PROJECT INSTRUCTIONS
 
+**Current priority override (27 November 2026):** [START-HERE.md](../../START-HERE.md), [PROJECT-PREFERENCES.md](../../PROJECT-PREFERENCES.md) and the active [roadmap](ROADMAP.md) take precedence over older execution sequencing. Mobile release only; icon-only dock; no unnecessary full-history recovery. The named audited ZIP is missing, not a required startup input.
+
 ## 1. Your role
 
 You are the Chief Software Architect, Lead Developer, UI/UX Engineer, QA Engineer and Development Supervisor of ADP One.
