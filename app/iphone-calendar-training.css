@@ -280,3 +280,83 @@
  .one-root[data-screen="calendar"] .career-planner.view-day .planner-event.timed-event small{flex-basis:100%;font-size:10px;line-height:1.2;opacity:.85;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  html.light .one-root[data-screen="calendar"] .career-planner.view-day .planner-hour-labels>span{color:#465a73}
 }
+
+/* Detail navigation and editor layer. Scope portal rules to opted-in forms,
+   not the separate Nutrition chooser, authentication or confirmation dialogs. */
+.mobile-editor-brand{display:none}
+@media(max-width:767px){
+ .one-root[data-screen="financials"]:has(.finance-detail-screen) .one-content,
+ .one-root[data-screen="nutrition"]:has(.one-food-page:is([data-library-view="true"],[data-micros-view="true"])) .one-content{padding:max(32px,env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important}
+ .one-root[data-screen="nutrition"]:has(.one-food-page:is([data-library-view="true"],[data-micros-view="true"])) :is(.v2-brandbar,.one-tabbar,.one-back,.one-ambient){display:none!important}
+ html.dark .one-root[data-screen="nutrition"]:has(.one-food-page:is([data-library-view="true"],[data-micros-view="true"])){background:#10121b!important}
+ .one-food-page:is([data-library-view="true"],[data-micros-view="true"])>:not(#fm-food-library):not(.nutrition-micros-screen):not([data-slot]){display:none!important}
+ .one-food-page[data-micros-view="true"]>#fm-food-library{display:none!important}
+ .one-food-page[data-library-view="true"] #fm-food-library{display:flex!important;flex-direction:column;gap:12px;margin:0;min-width:0}
+ .nutrition-detail-header{display:grid;gap:8px;--detail-accent:#c5b4ff;--detail-muted:#a4adbf}
+ html.light .nutrition-detail-header{--detail-accent:#6552a0;--detail-muted:#465a73}
+ .nutrition-detail-header h1{font-size:28px!important;font-weight:600!important;line-height:1.2!important;margin:0!important}
+ .one-food-page[data-library-view="true"] .one-food-navigation{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;min-width:0;padding:0;border-radius:22px;background:#262c3d}
+ .one-food-page[data-library-view="true"] .one-food-navigation button:first-child{display:none!important}
+ .one-food-page[data-library-view="true"] .one-food-navigation button{min-height:40px;padding:4px;font-size:12px;white-space:nowrap;border-radius:22px}
+ .one-food-page[data-library-view="true"] .one-food-library{min-width:0;margin:0;display:grid;gap:10px}
+ .one-food-page[data-library-view="true"] .one-food-library-info strong,.one-food-page[data-library-view="true"] .one-food-library-info small{white-space:normal;overflow-wrap:anywhere}
+ .one-food-page[data-library-view="true"] .one-food-library-row{min-height:54px;gap:8px;min-width:0}
+ .one-food-page[data-library-view="true"] .one-food-search{width:100%;min-width:0;border-radius:22px}
+ .one-food-page[data-library-view="true"] .one-food-search input{background:transparent!important;border:0!important;box-shadow:none!important;min-width:0;width:100%;padding:0!important;font-size:16px}
+ .nutrition-micros-screen .detail-list-row{min-height:32px;padding:4px 0}
+ .nutrition-micros-screen .detail-list-row b{max-width:56%;text-align:right;white-space:normal;font-size:12px;overflow-wrap:anywhere;color:var(--detail-cyan)}
+ .nutrition-micros-screen .detail-list-row strong{font-size:12px}
+ body:has(.one-root) [data-slot="dialog-content"].fitness-modal[data-mobile-detail]{
+   --editor-bg:#10121b;--editor-card:#1c2130;--editor-input:#262c3d;--editor-text:#f4f5fd;--editor-muted:#a4adbf;--editor-edge:#536579;--editor-accent:#c5b4ff;--editor-action:#205d64;
+   position:fixed!important;inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;
+   transform:none!important;translate:none!important;animation:none!important;
+   width:100%!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;
+   margin:0!important;padding:max(20px,env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important;
+   display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px!important;
+   overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+   border:0!important;border-radius:0!important;background:var(--editor-bg)!important;color:var(--editor-text)!important;
+   box-shadow:none!important;backdrop-filter:none!important;
+   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif!important;
+ }
+ html.dark body:has(.one-root) .fitness-modal[data-mobile-detail="training"]{
+   --editor-bg:#150f24;--editor-card:#241935;--editor-input:#332447;--editor-edge:#75558f;--editor-action:#50356e
+ }
+ html.light body:has(.one-root) .fitness-modal[data-mobile-detail]{
+   --editor-bg:#edf2f7;--editor-card:#fff;--editor-input:#e6ebf2;--editor-text:#132238;--editor-muted:#465a73;--editor-edge:#cbd7e2;--editor-accent:#6552a0;--editor-action:#c5ede9
+ }
+ html.light body:has(.one-root) .fitness-modal[data-mobile-detail="training"]{--editor-bg:#f0eafa;--editor-card:#fff;--editor-input:#ede5f6;--editor-action:#e1cff5;--editor-edge:#c5b4dd}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .mobile-editor-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;flex-shrink:0}
+ .mobile-editor-brand>span{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600}
+ .mobile-editor-brand img{width:36px;height:36px;flex:none}
+ .mobile-editor-brand button{min-height:44px;background:none;border:0;color:var(--editor-accent);font-size:12px;text-align:right}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] [data-slot="dialog-close"]{display:none}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] [data-slot="dialog-header"]{text-align:left;padding:0;gap:6px;flex-shrink:0}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] [data-slot="dialog-title"]{font-family:inherit!important;font-size:28px!important;line-height:1.2!important;font-weight:600!important;color:var(--editor-text)!important}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] [data-slot="dialog-description"]{font-size:12px!important;line-height:1.4;color:var(--editor-muted)!important}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] form{display:flex;flex-direction:column;gap:10px;min-width:0;flex-shrink:0}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] :is(.form-grid,.plan-inputs){display:grid;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;min-width:0}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .field{margin:0;min-width:0;gap:5px}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .field>span{font-size:14px;font-weight:600;line-height:1.3;color:var(--editor-text)!important}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .field small{color:var(--editor-muted)!important;font-size:11px}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .field :is(input:not([type=checkbox]):not([type=radio]),textarea,select,.pick){
+   width:100%;min-width:0;max-width:100%;min-height:44px;padding:8px 12px;
+   border:1px solid var(--editor-edge)!important;border-radius:12px!important;
+   background:var(--editor-input)!important;color:var(--editor-text)!important;font-size:16px!important;box-sizing:border-box;
+ }
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .field :is(input,textarea)::placeholder{color:var(--editor-muted)!important;opacity:1}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] :is(.form-grid,.recipe-ingredients,.plan-exercise,.planner-colours){background:var(--editor-card);border:1px solid var(--editor-edge);border-radius:20px;padding:12px 14px;min-width:0}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .finance-transaction-form>.field:has(input[name="amount"]){background:var(--editor-card);border:1px solid var(--editor-edge);border-radius:20px;padding:12px 14px}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] input[name="amount"]{font-size:28px!important;font-variant-numeric:tabular-nums;font-weight:600}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] :is(.form-actions,.modal-actions){display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] :is(.form-actions,.modal-actions)>.btn{flex:1 1 130px;min-width:0}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .btn{min-height:44px;border-radius:22px!important;white-space:normal}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .btn.primary{background:linear-gradient(180deg,#ffffff2b,#ffffff0a 28%,#ffffff00 72%,#ffffff0f),var(--editor-action)!important;border:1px solid var(--editor-edge)!important;color:var(--editor-text)!important;font-weight:600}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .btn.secondary{background:var(--editor-card)!important;border:1px solid var(--editor-edge)!important;color:var(--editor-accent)!important}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] :is(button,input,select,textarea):focus-visible{outline:2px solid var(--editor-accent);outline-offset:2px}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] :is(.muted,.method-note){color:var(--editor-muted)!important;line-height:1.45}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .plan-exercise .plan-inputs{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:0;border:0;background:none}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .plan-exercise-title{flex-wrap:wrap;min-width:0}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .day-toggles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .day-toggles button{min-height:44px;min-width:0;padding:0;font-size:11px}
+}
+@media(max-width:365px){body:has(.one-root) .fitness-modal[data-mobile-detail]{padding-inline:14px!important}.one-root:has(.academic-directory,.finance-detail-screen) .one-content{padding-inline:14px!important}}
