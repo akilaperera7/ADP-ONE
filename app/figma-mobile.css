@@ -570,3 +570,68 @@ html[data-solid=true] .settings-theme-card,html[data-solid=true] .settings-relat
  .settings-notifications .notification-row{min-width:0;overflow-wrap:anywhere}
 }
 @media(max-width:365px){.settings-notifications .notification-group .form-grid>.field{grid-template-columns:minmax(0,1fr)}}
+
+/* Mobile detail pages: reuse the measured 20px gutters, 20px glass radius,
+   48px rows and 44px actions from the current detail-frame family. */
+.adp-detail-surface,.finance-detail-screen {
+ --detail-bg:#10121b;--detail-card:#1c2130;--detail-edge:#7897aa9c;
+ --detail-text:#f4f5fd;--detail-muted:#a4adbf;--detail-accent:#c5b4ff;--detail-cyan:#7fe2e5;
+ --detail-fill:linear-gradient(157deg,rgba(61,201,231,.39) 10%,rgba(16,59,82,.09) 32%,rgba(16,24,37,.03) 61%,rgba(153,112,240,.33) 89%),#1c2130;
+ display:flex;flex-direction:column;gap:12px;min-width:0;color:var(--detail-text);
+ font-family:var(--adp-mobile-font,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);
+}
+html.light :is(.adp-detail-surface,.finance-detail-screen) {
+ --detail-bg:#edf2f7;--detail-card:#fff;--detail-edge:#cbd7e2;--detail-text:#132238;
+ --detail-muted:#465a73;--detail-accent:#6552a0;--detail-cyan:#17636a;--detail-fill:linear-gradient(150deg,#e3f4f6,#fff 52%,#eee8fc);
+}
+.finance-detail-screen {--account-text:var(--detail-text);--account-muted:var(--detail-muted);--account-accent:var(--detail-accent);--account-edge:var(--detail-edge);--account-card:var(--detail-card)}
+.detail-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.detail-brand a{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:600;color:inherit;text-decoration:none}
+.detail-brand img{width:36px;height:36px}
+.detail-brand button{background:transparent;border:0;color:var(--detail-accent);font-size:12px;min-height:44px}
+.one-root :is(.detail-title,.finance-detail-screen) h1{font-size:28px!important;line-height:1.2!important;letter-spacing:0!important;font-weight:600!important;margin:0!important}
+.detail-title{display:grid;gap:6px}
+.detail-title p,.detail-glass p,.finance-detail-screen p{margin:0;font-size:12px;line-height:1.4;color:var(--detail-muted)}
+.detail-context{font-size:10px;color:var(--detail-cyan)}
+.detail-glass,.one-root .finance-detail-screen .one-panel,.one-root .finance-detail-screen .finance-account-card {
+ display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:12px 16px;
+ border:1px solid var(--detail-edge)!important;border-radius:20px!important;background:var(--detail-fill)!important;
+ box-shadow:0 4px 12px #00000030!important;backdrop-filter:none!important;
+}
+.one-root :is(.detail-glass,.finance-detail-screen) h2{font-size:16px!important;font-weight:600!important;line-height:1.25!important;color:var(--detail-text);margin:0}
+.detail-number,.finance-detail-hero>strong{font-size:clamp(22px,7.7vw,34px);line-height:1.2;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.finance-detail-hero>small{color:var(--detail-cyan);font-size:10px;font-weight:600}
+.detail-list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:4px 0;background:none;border:0;text-align:left;color:inherit;min-width:0}
+.detail-list-row>span,.detail-row-main{display:grid;gap:4px;min-width:0;text-align:left;overflow-wrap:anywhere;color:inherit}
+.detail-row-main{border:0;background:none;padding:0;flex:1;min-height:44px;align-content:center}
+.detail-list-row strong{font-size:14px;line-height:1.25;font-weight:600}
+.detail-list-row small{font-size:11px;line-height:1.3;color:var(--detail-muted)}
+.detail-list-row>b{font-size:14px;color:var(--detail-accent);flex-shrink:0}
+.detail-check{min-width:44px;min-height:44px;background:none;border:0;color:var(--detail-accent);display:grid;place-items:center}
+.detail-check::before{content:"";width:16px;height:16px;border:1px solid currentColor;border-radius:50%;grid-area:1/1}
+.detail-check svg{grid-area:1/1}
+.detail-check[aria-checked=true]::before{background:#65d7cc;color:#65d7cc}
+.detail-check[aria-checked=true] svg{color:#10121b}
+.detail-action,.one-root .finance-detail-screen>.btn{min-height:44px;width:100%;border-radius:22px;padding:8px 14px;background:linear-gradient(180deg,#ffffff2b,#ffffff0a 28%,#ffffff00 72%,#ffffff0f),#205d64;color:#f4f5fd;border:1px solid #ffffff61;font-size:14px;font-weight:600}
+.detail-action.secondary{background:transparent;color:var(--detail-accent);border-color:var(--detail-edge)}
+.detail-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#262c3d;border-radius:22px;overflow:hidden}
+.detail-segments button{min-height:40px;background:transparent;border:1px solid transparent;border-radius:22px;color:#a4adbf;font-size:12px}
+.detail-segments button[aria-pressed=true]{background:#4b535f;border-color:#ffffff26;color:#f4f5fd}
+.adp-detail-surface :is(button,input,a):focus-visible,.finance-detail-screen :is(button,input,a):focus-visible{outline:2px solid var(--detail-cyan);outline-offset:2px}
+.adp-detail-surface button:disabled,.finance-detail-screen button:disabled{opacity:.5;cursor:not-allowed}
+.one-root .finance-detail-screen .v2-task{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;padding:6px 0}
+.finance-detail-screen .v2-task>span{min-width:0;flex:1 1 120px;display:grid;gap:4px}
+.finance-detail-screen .v2-task b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.finance-detail-screen .v2-task small{font-size:11px;color:var(--detail-muted)}
+.one-root .finance-detail-screen .v2-task button{min-height:44px;max-width:100%;white-space:normal}
+.finance-detail-screen .v2-track{width:100%;height:6px;background:#394153;border-radius:6px;overflow:hidden}
+.finance-detail-screen .v2-track i{background:#65d9d5;border-radius:6px;height:100%;display:block}
+.finance-detail-screen .v2-task>span>button{background:none;border:0;padding:0;text-align:left;color:inherit;min-width:0}
+@media(max-width:767px){
+ .one-root:has(.academic-directory,.finance-detail-screen) :is(.v2-brandbar,.one-tabbar,.one-back,.one-ambient){display:none!important}
+ .one-root:has(.academic-directory,.finance-detail-screen) .one-content{padding:max(32px,env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important}
+ html.dark .one-root:has(.academic-directory,.finance-detail-screen){background:#10121b!important}
+ .one-root .finance-detail-screen .finance-account-heading img{width:36px;height:36px}
+ .one-root .finance-detail-screen .finance-account-heading strong{font-size:18px}
+ .one-root .finance-detail-screen .finance-account-heading button{min-height:44px}
+}
