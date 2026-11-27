@@ -72,3 +72,12 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - PASS: added 250/500/750 ml, simulated lost acknowledgement and retried the identical operation. Reload showed 1,500 ml across three entries. Removed 500 ml, reloaded, switched accounts and verified 0 ml / 1,000 ml independently.
 - NOT DEPLOYED. Nutrition Data API and authentication used fixtures; hydration used local migrated D1. No live accounts, records or migrations touched. Physical Safari and existing private hosting verification remain open.
 - Next: M02b Training. Verify starting, logging and finishing a workout, history/progress and cardio on the integrated mobile candidate.
+
+### 2026-11-27 — Supervisor / M02b Training Progress fidelity
+- Status: PARTIAL, scoped source correction committed. Base 3df8e6f13e2448a86f8899b470b512b6dcad6cb7; branch fix/mobile-training-progress-fidelity; code SHA db5eb6b68f1b41ae9cad8f522bb678dd613348bf; [draft PR #5](https://github.com/akilaperera7/ADP-ONE/pull/5). Sibling of Nutrition fidelity PR #4, not dependent on it.
+- Read live Figma 10:1211 and children 25:2668,25:2679,10:1238,10:1313,10:1326. Inspected ProgressView, training-relay styles, legacy global overrides, and existing VegetaMuscles component.
+- Changed components/fitness/progress.tsx and components/fitness/training-relay.module.css: correct streak singular/plural, title order, compact metric cards, violet selector, reference gradients/borders/shadows, heatmap palette, trend colors and explicit mobile muscle-panel ordering.
+- Retained actual calculations, six existing period choices (including All), seven-day heatmap rows, 44px interactive targets, existing artwork and detailed controls. These functional differences from illustrative Figma are intentional; asset/render geometry not yet verified.
+- PASS: GitHub compare confirmed only two scoped source files before this minutes entry. Build/typecheck/tests/browser captures/Safari NOT RUN; user requested Work-chat verification of corrections. No visual acceptance claimed.
+- No shared shell, workout logging, storage, authentication, schema or live records changed. NOT DEPLOYED. No merges.
+- Next: Work-mode agent verify PR #4 and #5 with exact candidate SHA and populated matched Figma screenshots; check all date ranges, chart and muscle details, light theme, workout start/log/finish, history and cardio. Inspect remaining Training dashboard and workout fidelity before closing M02b. Integration lead to coordinate sibling PRs and append minutes to develop without overwriting other work.

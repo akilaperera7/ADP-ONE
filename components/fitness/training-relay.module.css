@@ -63,3 +63,81 @@
     display: none !important;
   }
 }
+
+
+/* Mobile Progress, Figma 10:1211 / 25:2668 / 25:2679 / 10:1238 /
+   10:1313 / 10:1326. Scope the measured violet treatment to this view.
+   Preserve real date ranges, 7-day heatmap semantics and live muscle art. */
+@media(max-width:767px){
+ .progress[data-figma-node="10:1211"]{
+   font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+   --progress-violet-glass:linear-gradient(149deg,rgba(182,123,255,.435) 10.236%,rgba(77,36,127,.12) 37.795%,rgba(35,19,53,.03) 66.929%,rgba(151,82,232,.375) 88.976%),linear-gradient(#20152f,#20152f);
+   --progress-violet-edge:linear-gradient(149deg,rgba(196,154,255,.82),rgba(107,77,154,.52) 50%,rgba(166,109,243,.82));
+ }
+ .progress[data-figma-node="10:1211"] :global(.page-title){gap:7px;margin:0 0 7px!important}
+ .progress[data-figma-node="10:1211"] :global(.page-title)>div:first-child{display:flex;flex-direction:column;gap:5px}
+ .progress[data-figma-node="10:1211"] :global(.progress-section-title){order:-1;font-size:28px!important;line-height:1.15;font-weight:600;letter-spacing:0}
+ .progress[data-figma-node="10:1211"] :global(.page-title .eyebrow){font-size:12px;text-transform:none;letter-spacing:0;line-height:1.25;margin:0}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.period-tabs){
+   display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px!important;
+   background:transparent!important;border:0!important;border-radius:0!important;
+   padding:0!important;box-shadow:none!important;width:100%;
+ }
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.period-tabs button){
+   background:#261d36!important;border:0!important;border-radius:12px!important;
+   color:#f4f5fd!important;font-size:11px!important;font-weight:600;
+   min-height:44px;padding:0 2px!important;box-shadow:none!important;min-width:0;
+ }
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.period-tabs button[data-state="active"]),
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.period-tabs button[aria-selected="true"]){
+   background:#7442a8!important;
+ }
+ .progress[data-figma-node="10:1211"] :global(.progress-metrics){
+   grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;
+   margin:0 0 7px!important;
+ }
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.progress-metrics)>div{
+   width:100%!important;max-width:none!important;min-height:59px!important;
+   border:1px solid rgba(157,100,213,.36)!important;
+   background:linear-gradient(108.943deg,#3d2654,#21182e)!important;
+   border-radius:12px!important;box-shadow:none!important;
+   padding:8px 9px!important;gap:6px;
+ }
+ .progress[data-figma-node="10:1211"] :global(.progress-metrics strong){
+   font-family:ui-rounded,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+   font-weight:600!important;letter-spacing:0!important;font-size:16px!important;
+ }
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.progress-metrics p){color:#a4adbf!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.progress-metrics strong),
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.progress-metrics strong span){color:#f4f5fd!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heatmap-panel),
+ :global(html.dark .one-root[data-screen="progress"]) .progress .muscle,
+ :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button{
+   background:var(--progress-violet-glass) padding-box,var(--progress-violet-edge) border-box!important;
+   border:1px solid transparent!important;box-shadow:0 4px 12px #00000038,inset 0 1px 5px #e1c2ff1f!important;
+ }
+ .progress[data-figma-node="10:1211"] :global(.heatmap-panel),
+ .progress[data-figma-node="10:1211"] .muscle{border-radius:24px!important;padding:12px 14px!important}
+ .progress[data-figma-node="10:1211"] :global(.heatmap-panel .panel-head h2),
+ .progress[data-figma-node="10:1211"] .muscle :global(.panel-head h2){font-size:16px!important;font-weight:600;line-height:1.2}
+ .progress[data-figma-node="10:1211"] :global(.heatmap){grid-template-rows:repeat(7,6px)!important;gap:2px!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l0){background:#30233d!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l1){background:#493069!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l2){background:#6a3b97!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l3){background:#a15de2!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l4){background:#cc97ff!important}
+ .overviewTrends{gap:12px;margin-bottom:7px}
+ .overviewTrends button{border-radius:16px;min-height:109px;padding:10px;gap:7px}
+ .overviewTrends span{font-size:11px;line-height:1.25}
+ .overviewTrends strong{font-size:20px;line-height:1.2;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-weight:600}
+ :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button:first-child{color:#c48dff}
+ :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button:first-child strong{color:#c5b4ff}
+ :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button:last-child{color:#69d4cc}
+ :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends span{color:#a4adbf}
+ .progress[data-figma-node="10:1211"] :global(.progress-grid)>.muscle{order:-3}
+ .progress[data-figma-node="10:1211"] :global(.progress-grid)>:global(.strength-panel){order:-2}
+ .progress[data-figma-node="10:1211"] :global(.progress-grid)>:global(.body-progress){order:-1}
+ .progress[data-figma-node="10:1211"] .muscle :global(.muscle-content){align-items:center;grid-template-columns:minmax(0,156px) minmax(0,1fr)!important;gap:10px}
+ .progress[data-figma-node="10:1211"] .muscle :global(.v2-muscle-figure)>div{border-radius:12px;overflow:hidden}
+ :global(html.dark .one-root[data-screen="progress"]) .progress .muscle :global(.v2-muscle-figure)>div{background:#231338}
+}
