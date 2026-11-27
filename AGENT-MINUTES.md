@@ -72,3 +72,10 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - PASS: added 250/500/750 ml, simulated lost acknowledgement and retried the identical operation. Reload showed 1,500 ml across three entries. Removed 500 ml, reloaded, switched accounts and verified 0 ml / 1,000 ml independently.
 - NOT DEPLOYED. Nutrition Data API and authentication used fixtures; hydration used local migrated D1. No live accounts, records or migrations touched. Physical Safari and existing private hosting verification remain open.
 - Next: M02b Training. Verify starting, logging and finishing a workout, history/progress and cardio on the integrated mobile candidate.
+
+### 2026-11-27 — Supervisor / M02c Academics dashboard and Course Notes
+- Status: PARTIAL, source changes committed. Base 3df8e6f13e2448a86f8899b470b512b6dcad6cb7; code SHA b1b6e1c867e40ac2bb9835c0e413781c53085eb5; branch fix/mobile-academics-fidelity; [draft PR #7](https://github.com/akilaperera7/ADP-ONE/pull/7), sibling of #4 and #5.
+- Inspected live Figma 7:345 and 27:2597 and mounted Academics/CourseNotes components. Updated app/figma-mobile.css, components/fitness/figma-mobile-academics.tsx, components/fitness/course-detail.module.css. Dashboard glass study tiles, cards, timer action, ring geometry, wrapping and note-card typography/styling corrected at source.
+- Preserved live metrics, focus timer logic, legacy notes, collapsed editor and unsaved navigation guard. Retained accessible controls and extra operational actions; exact artwork and visual fidelity not verified.
+- PASS: scoped GitHub compare (three source files before minutes). Build/typecheck/tests/new captures/Safari NOT RUN. Work-mode verification needed for dark/light, populated and empty dashboards, focus timer, note create/edit/save/cancel, legacy notes, guarded navigation and account isolation.
+- No schema, backend, storage or live data changes; not merged or deployed. Next: course Overview, Topics, Resources, focus timer detail and study analytics; verify combined candidate with all prior draft PRs. Integration lead must reconcile minutes across sibling branches.
