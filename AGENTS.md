@@ -8,7 +8,7 @@ The owner needs daily tracking restored urgently. Focus execution on the existin
 
 ## Context-efficient onboarding
 
-Read [START-HERE.md](START-HERE.md) for the current execution contract, source map and release gates. This overrides outdated sequencing in historical documents.
+Read [START-HERE.md](START-HERE.md), the latest [AGENT-MINUTES.md](AGENT-MINUTES.md) entries and the [mobile execution queue](docs/recovery/MOBILE-EXECUTION-QUEUE.md). Start with the first open assigned task, not a new plan. M00 baseline precedes M01 shared shell; subsequent tasks follow verified progress. This overrides outdated sequencing in historical documents.
 
 Read [PROJECT-PREFERENCES.md](PROJECT-PREFERENCES.md) and the [current roadmap](docs/recovery/ROADMAP.md) first. These are the compact owner context and task register. Do not re-read every historical archive at the start of each session.
 
@@ -42,7 +42,7 @@ Use Node 24 and pnpm 11.25.0 for the documented QA setup. The source uses React,
 - Use feature branches and reviewed pull requests into develop. Do not force-push, delete rollback refs, or merge into main without release acceptance.
 
 ## Handover and status
-Every change must include the base and final commit, scope, changed files, Figma node IDs where relevant, decisions, actual test results, comparison evidence, remaining limitations and integration instructions. Keep large evidence in durable access-controlled storage and link it in the handover. Record the exact deployed SHA and access policy for any staging deployment. Do not claim tests or visual acceptance without evidence.
+Every completed or blocked task, merge and deployment requires an append-only entry in AGENT-MINUTES.md using its template. Read the latest version before appending; integration lead must preserve concurrent entries and land minutes on develop. Every change must include the base and final commit, scope, changed files, Figma node IDs where relevant, decisions, actual test results, comparison evidence, remaining limitations and integration instructions. Keep large evidence in durable access-controlled storage and link it in the handover. Record the exact deployed SHA and access policy for any staging deployment. Do not claim tests or visual acceptance without evidence.
 The recovery audit documents historical evidence and missing packages. Private HTTPS staging, physical iPhone Safari acceptance and full Figma fidelity remain open unless independently verified and recorded in a newer handover. Prioritize the roadmap; do not treat a successful build as acceptance.
 
 GitHub is the source of truth for code, Figma for approved visual design, and access-controlled shared storage for historical evidence. Access to this private repository must be granted by its owner; repository access does not automatically grant access to Figma, staging, or database providers.
