@@ -429,14 +429,16 @@ html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.part
 /* Shared mobile dashboard material, after the individual module styles. */
 @media (max-width:767px) {
  html.dark .one-root:is([data-screen="home"],[data-screen="financials"],[data-screen="academics"]) .fm-home{
-   --dashboard-edge:linear-gradient(149deg,rgba(120,221,234,.76),rgba(100,122,148,.44) 46%,rgba(178,153,248,.73));
+  
    --dashboard-gloss:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%);
  }
  html.dark .one-root:is([data-screen="home"],[data-screen="financials"],[data-screen="academics"]) .fm-home :is(.fm-card,.fm-greeting,.fm-study-tile,.fm-finance-balances>button){
    --dashboard-glass:linear-gradient(var(--dashboard-angle,157deg),rgba(61,201,231,.39) 10.236%,rgba(16,59,82,.09) 32.283%,rgba(16,24,37,.03) 61.417%,rgba(153,112,240,.33) 88.976%);
-   background:var(--dashboard-glass) padding-box,linear-gradient(#1c2130,#1c2130) padding-box,var(--dashboard-edge) border-box!important;
-   border:1px solid transparent!important;
-   box-shadow:0 4px 12px #00000038,inset 0 1px 5px #b4f4ff1a!important;
+   background:var(--dashboard-glass),#1c2130!important;
+   background-clip:border-box!important;
+   border:1px solid #7897aa9c!important;
+   box-shadow:0 4px 12px #00000038!important;
+   backdrop-filter:none!important;
  }
  html.dark .one-root[data-screen="home"] .fm-home .fm-actions>button,
  html.dark .one-root[data-screen="financials"] .fm-finance :is(.fm-finance-quick-actions>button,.fm-primary),
@@ -457,7 +459,7 @@ html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.part
 .settings-option-row>span:first-child{font-weight:600}
 .settings-option-row>span:last-child{color:var(--settings-muted,#a4adbf);text-align:right}
 .settings-option-row[aria-pressed=true]>span:last-child{color:var(--settings-accent,#7fe2e5)}
-.settings-theme-card,.settings-related{padding:10px 12px;border:1px solid var(--settings-edge,#536579);border-radius:20px;background:var(--settings-glass,#1c2130);box-shadow:inset 0 1px 5px #b4f4ff1a,0 4px 12px #00000038;overflow:hidden}
+.settings-theme-card,.settings-related{padding:10px 12px;border:1px solid var(--settings-edge,#536579);border-radius:20px;background:var(--settings-glass,#1c2130);box-shadow:0 4px 12px #00000038;overflow:hidden}
 .settings-detail-done{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #ffffff61;border-radius:22px;background:linear-gradient(180deg,#ffffff2b,#ffffff0a 28%,#ffffff00 72%,#ffffff0f),#205d64;color:#f4f5fd;font-size:14px;font-weight:600;text-decoration:none;box-shadow:inset 0 1px 2px #ffffff26}
 html.dark .one-root:is([data-screen="settings"],[data-screen="settings-detail"],[data-screen="notifications"]){
  --settings-text:#f4f5fd;--settings-muted:#a4adbf;--settings-accent:#7fe2e5;--settings-violet:#c5b4ff;--settings-edge:#536579;
@@ -508,3 +510,32 @@ html.light .one-root:is([data-screen="settings"],[data-screen="settings-detail"]
 }
 @media(max-width:360px){.one-root:is([data-screen="settings"],[data-screen="settings-detail"],[data-screen="notifications"]) .one-content{padding-inline:14px!important}}
 html[data-solid=true] .settings-theme-card,html[data-solid=true] .settings-related{background:var(--card)}
+
+/* Shared preference rows: Figma 19:1799 / 1836 / 1873 / 1915. */
+.settings-data-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:48px;padding:5px 2px;color:inherit;text-decoration:none}
+.settings-data-row>span{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.settings-data-row strong{font-size:14px;line-height:1.25;font-weight:600}
+.settings-data-row small,.settings-caption{font-size:11px;line-height:1.4;color:var(--settings-muted)}
+.settings-data-row>b{color:var(--settings-violet);font-size:13px;font-weight:600;text-align:right;max-width:45%;overflow-wrap:anywhere}
+.settings-data-row select{max-width:45%;min-width:0;min-height:44px;font-size:14px;color:var(--settings-violet);background:transparent;border:0}
+.settings-theme-card:has(.settings-data-row){padding:12px 14px;display:grid;gap:7px}
+.settings-theme-card:has(.settings-option-row){display:grid;gap:0}
+.settings-theme-card .settings-option-row{min-height:32px}
+.settings-caption{margin:0}
+.one-root .fm-settings>a.fm-primary{display:flex;align-items:center;justify-content:center;text-decoration:none}
+@media(max-width:767px){
+ .one-root{--adp-mobile-font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;--adp-title-leading:1.2;--adp-copy-leading:1.4;--adp-space:8px}
+ .one-root :is(.fm-home,.fm-nutrition-title,.fm-nutrition-dashboard,.one-food-page,.career-planner,.settings-detail-page,.v2-brandbar){font-family:var(--adp-mobile-font)}
+ .one-root :is(.fm-card,.fm-greeting,.fm-study-tile,.fm-finance-balances>button){box-sizing:border-box;min-width:0}
+ .one-root .fm-card-heading{min-width:0;gap:8px}
+ .one-root .fm-card-heading b{line-height:1.25;min-width:0}
+ .one-root .fm-card-heading small{line-height:1.35}
+ .one-root .fm-title :is(h1,p),.one-root .settings-detail-title :is(h1,p){margin:0}
+ .one-root .fm-title h1{line-height:var(--adp-title-leading)!important}
+ .one-root .fm-title p{line-height:var(--adp-copy-leading)}
+ .one-root :is(.fm-home,.fm-nutrition-dashboard) .fm-card>p{margin:0;line-height:1.4}
+ .one-root .fm-agenda-row{gap:6px;line-height:1.35}
+ .one-root .fm-agenda-row strong{min-width:0}
+ .one-root .fm-card :is(.fm-academic-row,.fm-course-row){line-height:1.35}
+ .one-root :is(.fm-card,.settings-theme-card,.settings-related) :is(button,a):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+}
