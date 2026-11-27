@@ -4,7 +4,7 @@ Private, iPhone-first personal management application integrating Home, Academic
 
 ## Start here
 
-**Incoming agents:** read [START-HERE.md](START-HERE.md) and [AGENTS.md](AGENTS.md) before other documents. Current release is mobile only; older starter documentation below is historical, not current requirements.
+**Incoming agents:** read [START-HERE.md](START-HERE.md) and [AGENTS.md](AGENTS.md) and the latest [agent minutes](AGENT-MINUTES.md) before other documents. Follow the [mobile execution queue](docs/recovery/MOBILE-EXECUTION-QUEUE.md). Current release is mobile only; older starter documentation below is historical, not current requirements.
 
 - [Continuation instructions](docs/recovery/CONTINUE.md)
 - [Project requirements](docs/recovery/PROJECT-INSTRUCTIONS.md)
