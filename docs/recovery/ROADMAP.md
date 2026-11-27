@@ -1,5 +1,16 @@
 # Outstanding work and acceptance register
 
+## Active release gate — mobile only, 27 November 2026
+Owner instruction: execute mobile now; daily tracking has been unavailable for about two weeks. This overrides the prior sequence where full visual polish preceded any usable staging release. Desktop/iPad work is frozen, not removed from future scope.
+
+1. Recover access to existing private hosting and verify the current develop candidate; only pursue missing historical patches that materially affect the safe mobile release. Preserve existing records and avoid production resets.
+2. Fix blocking iPhone navigation and logging defects. Validate sign-in/account switching, nutrition/food diary, training/workout logging, financial transactions, tasks/habits, calendar and academic tracking with synthetic accounts. Check persistence, legacy data compatibility, ownership, duplicate retries, and mobile keyboard/safe areas.
+3. Compare core mobile screens to approved Figma at 390 × 844 and fix blocking visual/usability issues. Document remaining nonblocking visual differences separately for owner decision; never label them accepted without approval.
+4. Deploy the reviewed candidate privately, record exact commit and URL, verify access controls and Safari behavior, and provide the owner the usable link plus a short acceptance checklist. If live account/storage access is unavailable, report that specific blocker; do not substitute a mock preview as a functioning release. Confirm rollback path and preserve production data.
+5. Once the owner can safely resume daily tracking, continue remaining mobile fidelity and functional polish in increments. Desktop/iPad and optional features remain deferred until explicitly resumed.
+
+The detailed register below remains valid as a backlog; its numeric order does not override this active release gate.
+
 Use FRAME-REGISTER.csv for individual frame IDs and open evidence tasks. It inventories the Figma page and nested phone-sized variants, including draft, desktop and comparison boards. Confirm the selected variant against the current index and user decisions before changing a screen. A screenshot of a route establishes only the state actually shown.
 
 | Priority | Owner | Work and current evidence | Close when |
