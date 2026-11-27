@@ -174,7 +174,7 @@
  html.dark .one-root[data-screen="calendar"] .career-planner .fm-calendar-actions svg{color:#7fe2e5;flex:none}
  .one-root[data-screen="calendar"] .career-planner .planner-nav{min-height:28px!important}
  .one-root[data-screen="calendar"] .career-planner .planner-nav h2{font-size:16px!important;font-weight:600}
- .one-root[data-screen="calendar"] .career-planner .planner-time-scroll{height:min(50dvh,423px)!important;max-height:none!important;border-radius:14px;overflow:auto!important}
+ .one-root[data-screen="calendar"] .career-planner .planner-time-scroll{height:clamp(220px,52dvh,460px)!important;max-height:none!important;border-radius:14px;overflow:auto!important;scroll-padding-top:25px}
  html.dark .one-root[data-screen="calendar"] .career-planner .planner-time-head{background:#10121b!important}
  html.dark .one-root[data-screen="calendar"] .career-planner .planner-time-column{background-color:#1c2030!important;border-color:#363b50!important}
  html.dark .one-root[data-screen="calendar"] .career-planner .planner-hour-labels{background:#1c2030!important}
@@ -224,3 +224,36 @@
  .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-entry-info{min-width:0}
  .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-entry-info strong{overflow-wrap:anywhere;white-space:normal}
 }
+
+/* Narrow calendar preferences: do not squeeze native date/select controls into
+   the search row. Keep the existing visibility toggle and DOM/tab order. */
+@media(max-width:767px){
+ .one-root[data-screen="calendar"] .mobile-planner.show-planner-tools .planner-tools{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px!important;padding:8px 0 12px;min-width:0}
+ .one-root[data-screen="calendar"] .planner-tools>:is(.fm-calendar-options,.planner-search){grid-column:1/-1;min-width:0;width:100%;max-width:100%}
+ .one-root[data-screen="calendar"] .planner-tools>:is(select,input,.btn){width:100%;min-width:0!important;max-width:100%!important;min-height:44px;box-sizing:border-box;font-size:16px!important}
+ .one-root[data-screen="calendar"] .planner-tools>.btn{grid-column:1/-1}
+ .one-root[data-screen="calendar"] .planner-search input{min-width:0;width:100%;padding:8px 4px;font-size:16px!important}
+ .one-root[data-screen="calendar"] .planner-nav h2{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .one-root[data-screen="calendar"] .one-content{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:365px){
+ .one-root[data-screen="calendar"] .mobile-planner.show-planner-tools .planner-tools{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Detail views retaining the shared dock: preserve the final actionable row
+   above its 64px height and safe-area offset. Dockless diary is excluded. */
+@media(max-width:767px){
+ .one-root:is([data-screen="settings-detail"],[data-screen="settings"],[data-screen="notifications"],[data-screen="financials"],[data-screen="training-history"],[data-screen="progress"]) .one-content,
+ .one-root[data-screen="nutrition"]:not(:has(.one-food-page[data-diary-view="true"])) .one-content{
+   padding-bottom:calc(116px + env(safe-area-inset-bottom))!important;
+ }
+ .one-root[data-screen="financials"]:has(.finance-account-screen) .one-content{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+ .one-root[data-screen="financials"] .fm-finance-first-account{gap:8px}
+ .one-root[data-screen="financials"] .fm-finance-first-account>.btn,.one-root[data-screen="financials"] .fm-finance-first-account>.fm-primary{width:100%;min-height:44px}
+ .one-root[data-screen="financials"] .fm-finance .fm-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .one-root[data-screen="financials"] .fm-finance .fm-metric{max-width:100%;width:100%}
+ .one-root[data-screen="settings-detail"] .one-legacy :is(.settings-grid,.settings-secondary,.panel,.form-grid,.field){min-width:0;max-width:100%}
+ .one-root[data-screen="settings-detail"] .one-legacy .form-actions{flex-wrap:wrap;gap:8px}
+ .one-root[data-screen="settings-detail"] .one-legacy .form-actions>.btn{min-width:0;white-space:normal}
+}
+@media(max-width:365px){.one-root[data-screen="settings-detail"] .one-legacy .form-grid{grid-template-columns:minmax(0,1fr)!important}}

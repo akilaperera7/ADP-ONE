@@ -146,7 +146,7 @@
 /* Actual owner preview, 2026-11-27: legacy minimum cell heights made
    heatmap rows overlap; nested two-column muscle list clipped text. */
 @media(max-width:767px){
- .progress[data-figma-node="10:1211"] :global(.heatmap){grid-template-rows:repeat(7,8px)!important;grid-auto-rows:8px;gap:3px!important;overflow-x:auto!important;overflow-y:hidden!important;min-width:0;padding:2px!important;scrollbar-width:thin}
+ .progress[data-figma-node="10:1211"] :global(.heatmap){grid-template-rows:repeat(7,8px)!important;grid-auto-rows:8px;gap:3px!important;overflow-x:auto!important;overflow-y:hidden!important;min-width:0;max-width:100%;padding:2px!important;scrollbar-width:thin}
  .progress[data-figma-node="10:1211"] :global(.heatmap .heat-cell){min-height:0!important;height:8px!important;max-height:8px!important;aspect-ratio:auto!important;border-width:0!important;border-radius:2px;box-sizing:border-box}
  .progress[data-figma-node="10:1211"] :global(.heatmap-day-labels){height:74px;min-width:23px}
  .progress[data-figma-node="10:1211"] .muscle :global(.muscle-content){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start;gap:10px}
@@ -157,4 +157,10 @@
  .progress[data-figma-node="10:1211"] .muscle :global(.muscle-track){min-width:0;width:100%}
  .progress[data-figma-node="10:1211"] :global(.period-tabs){max-width:none!important;justify-content:stretch}
  .progress[data-figma-node="10:1211"] :global(.period-tabs)>button{width:100%;max-width:none!important}
+}
+
+@media(max-width:767px){
+ .progress[data-figma-node="10:1211"] :global(.heatmap[data-heatmap-density="fit"]){overflow-x:hidden!important;gap:2px!important}
+ .progress[data-figma-node="10:1211"] :global(.heatmap[data-heatmap-density="scroll"]){overflow-x:auto!important}
+ .progress[data-figma-node="10:1211"] :global(.heatmap .heat-cell.today){outline-offset:-1px}
 }
