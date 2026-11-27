@@ -197,3 +197,11 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Full private clone blocked by DNS; pnpm absent and Node version differs from pinned Node 24. Full build/test/Worker/browser runs NOT RUN here. Historical latest full run 93 pass / 1 fail / 2 skipped is not superseded by isolated result.
 - No Figma changes, auth/storage/migration edits, live records, hosting or deployment. Existing private hosting access and physical Safari remain unverified. Draft PR #11 is the consolidated review target, not an accepted release; leave existing PRs and branches intact pending acceptance.
 - Next: fetch candidate in authorized Windows or Work checkout; run Verify-And-Start-Mobile.cmd with pinned tooling, capture actual gallery, resolve remaining differences and run the full synthetic account journeys before merge. Recover existing private hosting separately; do not release or touch main until approved.
+
+### 2026-11-28 — Agent 07 / authentication and data integrity
+- Status: PARTIAL; two scoped backend fixes and reproducible tests committed. Base 6832be861308e616ee49a8b55ac0ac4c7cfb86d4; branch final/07-data-integrity; code/test tip d24db6934213c115a6593c2238cd074d917c9762; full handover docs/handover/final-07.md.
+- Fixes: transient auth provider errors no longer clear sessions; thrown private-file errors propagate refreshed cookies. No auth bypass, migrations, schema or production config changes.
+- PASS: local exact-blob-matched focused suite 19/19 on Node 22.16.0/TS 5.8.3; negative control on exact base 7 pass/12 fail. Full pinned release suite, Worker/browser and live authentication NOT RUN here; private clone DNS failure and pnpm missing.
+- PASS: read-only Supabase metadata RLS and owner policies for both public tables; security advisor warns leaked-password protection disabled; broad nutrition grants need separate least-privilege review. No personal records read or written.
+- Recovery is D1-only, not a full multi-store backup; actual staging binding, scanner, ingress trust, migration state, live two-account login and rollback remain blockers. No deployment or merge.
+- Next: Agent 08/10 run consolidated pinned CI including new regression; Agent 05/06 verify finance and WebKit journeys; Agent 09 establish isolated HTTPS and backups; owner verify existing accounts by personal sign-in only after staging passes.
