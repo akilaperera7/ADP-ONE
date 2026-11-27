@@ -31,3 +31,12 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Data/security impact: no database changes. No private records added.
 - Deployment: NOT DEPLOYED / existing hosted SHA unverified.
 - Next action: claim M01, verify local baseline and correct the shared mobile dock; verify hosting access separately.
+
+### 2026-11-27 12:17 Europe/Rome — Integration / M00 baseline and access
+- Status: BLOCKED. Verified develop and fresh feature branch `qa/mobile-baseline-20261127` at `2c01d993c1d05da91df1a8ed91762d8bfc07fb02`. No application code changed.
+- PASS: GitHub source access, Node v24.22.3 and pnpm 11.25.0. Source review confirmed the live OneApp dock still renders the label and assigns the Home-specific class in components/fitness/one.tsx.
+- FAIL: fresh private Git clone exited 128 because HTTPS Git lacked a credential. GitHub CLI authentication check exited 1. Local Chromium launcher exited 127 because its executable was missing.
+- NOT RUN: frozen install, typecheck, Node tests, build, Worker/file/shell checks, synthetic preview and 390×844 captures. No physical Safari result.
+- Figma dock node 76:3340 required reauthentication. Reconnection requested. Existing Sites project from .openai/hosting.json returned 404 in this workspace. Hosted revision, audience and service isolation remain unverified.
+- Files changed: AGENT-MINUTES.md only. No deployment, account access, migrations or data writes.
+- Next action: resume M00 in a checkout with private Git read access and a working browser. Run the documented baseline against the recorded revision before changing the dock in M01.
