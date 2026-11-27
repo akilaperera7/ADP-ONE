@@ -23,7 +23,7 @@ export default function BodyWeightView() {
     const y = max === min ? 50 : 94 - 88 * (record.weight! - min) / (max - min);
     return {x, y, id:record.id};
   });
-  return <main className="fm-home fm-weight-detail">
+  return <main className="fm-home fm-weight-detail" data-figma-node="19:1657">
     <div className="weight-brand"><a href="#home"><img src="/assets/brand/l-prism-dark.svg" alt=""/>ADP One</a><a href="#home">‹ Home</a></div>
     <header className="fm-title"><h1>Body weight</h1><p>Monitor your trend</p></header>
     <section className="fm-card weight-trend">

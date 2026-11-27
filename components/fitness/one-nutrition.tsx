@@ -27,14 +27,15 @@ export default function OneNutrition({openLog=false}:{openLog?:boolean}){
  const [date,setDate]=useState(today);
  const [tab,setTab]=useState<'diary'|'foods'|'recipes'>('diary');
  const [showLibrary,setShowLibrary]=useState(false);
+ const [showMicros,setShowMicros]=useState(false);
  const [showDate,setShowDate]=useState(false);
  const [landing,setLanding]=useState<{tab:'diary'|'foods'|'recipes'|'dashboard'}|null>(null);
  const [selectedMeal,setSelectedMeal]=useState<MealType|undefined>();
  const diaryHeading=useRef<HTMLHeadingElement>(null);
  const origin=useRef<HTMLElement|null>(null);
  const openDetail=(t:'diary'|'foods'|'recipes',meal:MealType|undefined,trigger:HTMLElement)=>{origin.current=trigger;setSelectedMeal(t==='diary'?meal:undefined);setTab(t);setShowLibrary(true);setLanding({tab:t});};
- const closeDiary=()=>{setSelectedMeal(undefined);setShowLibrary(false);setLanding({tab:'dashboard'});};
- const selectTab=(t:'diary'|'foods'|'recipes')=>{setSelectedMeal(undefined);setTab(t);if(t==='diary')setLanding({tab:t});};
+ const closeDiary=()=>{setSelectedMeal(undefined);setShowLibrary(false);setShowMicros(false);setLanding({tab:'dashboard'});};
+ const selectTab=(t:'diary'|'foods'|'recipes')=>{setSelectedMeal(undefined);setShowMicros(false);setTab(t);if(t==='diary')setLanding({tab:t});};
  useLayoutEffect(()=>{
    if(!landing)return;
    const mobile=window.matchMedia('(max-width:767px)').matches;
@@ -45,7 +46,7 @@ export default function OneNutrition({openLog=false}:{openLog?:boolean}){
      // The diary heading and daily totals are the landing target, not a lower meal card.
      heading.focus({preventScroll:true});
      if(mobile)window.scrollTo({top:0,behavior:'instant'});else heading.scrollIntoView({block:'start',behavior:'instant'});
-   }else document.getElementById('fm-food-library')?.scrollIntoView({block:'start',behavior:'instant'});
+   }else if(mobile)window.scrollTo({top:0,behavior:'instant'});else document.getElementById('fm-food-library')?.scrollIntoView({block:'start',behavior:'instant'});
    setLanding(null);
  },[landing]);
  const [log,setLog]=useState<{meal:MealType;entry?:MealEntry}|null>(openLog?{meal:'Lunch'}:null);
@@ -74,7 +75,7 @@ export default function OneNutrition({openLog=false}:{openLog?:boolean}){
   {label:'Fat',value:total.fat,target:data.targets.fat,color:'#bb9aff',tone:'purple'},
   {label:'Fiber',value:total.fiber,target:data.targets.fiber,color:'#ffb572',tone:'orange'},
  ];
- return <section className={`one-food-page ${showLibrary&&tab==='diary'?relay.diaryMode:''}`} aria-label="Nutrition diary" data-diary-view={showLibrary&&tab==='diary'?'true':undefined}>
+ return <section className={`one-food-page ${showLibrary&&tab==='diary'?relay.diaryMode:''}`} aria-label="Nutrition diary" data-diary-view={showLibrary&&tab==='diary'?'true':undefined} data-library-view={showLibrary&&tab!=='diary'?'true':undefined} data-micros-view={showMicros?'true':undefined}>
   <header className="fm-home fm-title fm-nutrition-title"><h1>Nutrition</h1><p>Energy, macros and micronutrients</p></header><header className="one-page-head one-food-head fm-nutrition-desktop">
    <div><p className="one-kicker">DAILY INTAKE</p><h1>Nutrition</h1></div>
    <button className="one-food-log-button" onClick={()=>setLog({meal:'Lunch'})}><Plus size={18}/> Log food</button>
@@ -110,13 +111,13 @@ export default function OneNutrition({openLog=false}:{openLog?:boolean}){
   <div className={`${styles.summaryPair} ${relay.dashboardPair}`}>
    <Hydration date={date}/>
    <div className="fm-home fm-nutrition-dashboard">
-   <section className="fm-card"><span className="fm-card-heading"><b>Micronutrients</b><button className="fm-text-link" onClick={()=>{const d=document.querySelector<HTMLDetailsElement>('.one-food-details');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'});}}}>Expand ›</button></span><div className={styles.micros}>{(['fiber','sodium','potassium','iron'] as const).map((key,i)=>{const n=key==='fiber'?{value:periodEntries.some(e=>!e.fiberUnknown)?periodTotal.fiber:null,partial:hasUnknownFiber}:recordedNutrient(periodEntries,key);return <span key={key}><small>{['Fiber','Sodium','Potassium','Iron'][i]}</small><b>{n.value===null?'Not recorded':`${formatNumber(n.value,1)} ${key==='fiber'?'g':'mg'}${n.partial?'*':''}`}</b></span>;})}</div></section>
+   <section className="fm-card"><span className="fm-card-heading"><b>Micronutrients</b><button className="fm-text-link" onClick={e=>{if(!window.matchMedia('(max-width:767px)').matches){const details=document.querySelector<HTMLDetailsElement>('.one-food-details');if(details){details.open=true;details.scrollIntoView({block:'start'});}return;}origin.current=e.currentTarget;setShowLibrary(false);setShowMicros(true);window.scrollTo({top:0,behavior:'instant'});}}>Expand ›</button></span><div className={styles.micros}>{(['fiber','sodium','potassium','iron'] as const).map((key,i)=>{const n=key==='fiber'?{value:periodEntries.some(e=>!e.fiberUnknown)?periodTotal.fiber:null,partial:hasUnknownFiber}:recordedNutrient(periodEntries,key);return <span key={key}><small>{['Fiber','Sodium','Potassium','Iron'][i]}</small><b>{n.value===null?'Not recorded':`${formatNumber(n.value,1)} ${key==='fiber'?'g':'mg'}${n.partial?'*':''}`}</b></span>;})}</div></section>
    </div>
   </div>
   <div className="fm-home fm-nutrition-dashboard">
    <div className="fm-actions"><button onClick={()=>setLog({meal:'Lunch'})}>+ Log food</button><button onClick={e=>openDetail('foods',undefined,e.currentTarget)}>Saved foods &amp; recipes</button></div>
   </div>
-  <div id="fm-food-library" className={showLibrary?'fm-library-open':'fm-library-closed'}>  <div className="one-food-navigation" role="tablist" aria-label="Nutrition sections">
+  <div id="fm-food-library" className={showLibrary?'fm-library-open':'fm-library-closed'}>{showLibrary&&tab!=='diary'&&<header className="nutrition-detail-header" data-figma-node="7:1195"><div className="detail-brand"><a href="#home"><img src="/assets/brand/l-prism-dark.svg" alt=""/>ADP One</a><button onClick={closeDiary}>‹ Nutrition</button></div><div className="detail-title"><h1>Food library</h1><p>Your reusable meals and ingredients</p></div></header>}  <div className="one-food-navigation" role="tablist" aria-label="Nutrition sections">
    <button role="tab" aria-selected={tab==='diary'} className={tab==='diary'?'is-current':''} onClick={()=>selectTab('diary')}><UtensilsCrossed size={15}/>Diary</button>
    <button role="tab" aria-selected={tab==='foods'} className={tab==='foods'?'is-current':''} onClick={()=>selectTab('foods')}><Apple size={15}/>Foods <small>{data.foods.length}</small></button>
    <button role="tab" aria-selected={tab==='recipes'} className={tab==='recipes'?'is-current':''} onClick={()=>selectTab('recipes')}><BookOpen size={15}/>Recipes</button>
@@ -161,7 +162,7 @@ export default function OneNutrition({openLog=false}:{openLog?:boolean}){
    {!data.recipes.length&&<div className="one-food-empty-panel"><BookOpen size={27}/><h3>Cook once. Log easily.</h3><p>Build recipes from saved foods and track your portions precisely.</p><button onClick={newRecipe}><Plus size={15}/>Create a recipe</button></div>}
   </div>}
 
-  </div><details className="one-food-details"><summary><span><Activity size={18}/> Vitamins & nutrients</span><span>View breakdown <ChevronDown size={15}/></span></summary>
+  </div>{showMicros&&<section className="adp-detail-surface nutrition-micros-screen" data-figma-node="16:1656"><header className="detail-brand"><a href="#home"><img src="/assets/brand/l-prism-dark.svg" alt=""/>ADP One</a><button onClick={closeDiary}>‹ Nutrition</button></header><header className="detail-title"><h1>Micronutrients</h1><p>{days===1?formatDate(date):`${days}-day nutrient overview`}</p></header>{demo&&<small className="detail-context">DEMO · sample workspace</small>}<section className="detail-glass"><h2>Recorded intake</h2><div className="detail-list-row"><strong>Fiber</strong><b>{periodEntries.some(e=>!e.fiberUnknown)?`${formatNumber(periodTotal.fiber,1)} g${hasUnknownFiber?"*":""}`:"Not recorded"} / {formatNumber(data.targets.fiber*days,1)} g</b></div>{[{key:"sodium",label:"Sodium",unit:"mg"},{key:"sugar",label:"Sugar",unit:"g"},...MICRONUTRIENTS].map(n=>{const {value,partial}=recordedNutrient(periodEntries,n.key);return <div className="detail-list-row" key={n.key}><strong>{n.label}</strong><b>{value===null?"Not recorded":`${formatNumber(value,1)} ${n.unit}${partial?"*":""}`}</b></div>;})}</section><section className="detail-glass"><h2>Track your daily targets</h2><p>Values are derived from recorded foods and meal logs. An asterisk means partial data. Unknown nutrients are never treated as zero.</p></section><button className="detail-action" onClick={()=>setLog({meal:"Lunch"})}>+ Log food</button></section>}<details className="one-food-details"><summary><span><Activity size={18}/> Vitamins & nutrients</span><span>View breakdown <ChevronDown size={15}/></span></summary>
    <p>Totals for the selected {days===1?'day':`${days}-day period`}. Only recorded values are included. Missing nutrients are not assumed to be zero.</p>
    <div className="one-food-nutrient-list">{[{key:'sugar',label:'Sugar',unit:'g'},{key:'sodium',label:'Sodium',unit:'mg'},...MICRONUTRIENTS].map(n=>{const {value,partial}=recordedNutrient(periodEntries,n.key);return <div key={n.key}><span>{n.label}</span><strong>{value!==null?`${formatNumber(value,1)} ${n.unit}`:'Not recorded'}{partial&&<small>partial</small>}</strong></div>;})}</div>
   </details>

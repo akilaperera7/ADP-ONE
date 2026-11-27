@@ -17,7 +17,7 @@ export default function CardioView() {
   const history=[...data.cardioSessions].sort((a,b)=>b.date.localeCompare(a.date));
   function reset(){setDraft(fresh());setEditing(false);setError('');}
   function change(key:keyof CardioDraft,value:string){setDraft(old=>({...old,[key]:value}));setError('');setStatus('');}
-  return <main className={styles.screen} data-figma-node="19:1606">
+  return <main className={`${styles.screen} cardio-detail-screen`} data-figma-node="19:1606"><header className="detail-brand training-detail-brand"><a href="#home"><img src="/assets/brand/l-prism-dark.svg" alt=""/>ADP One</a><a className="training-detail-back" href="#training">‹ Training</a></header>
     <header className={styles.title}><h1>{editing?'Edit cardio session':'Treadmill cardio'}</h1><p>{editing?'Update your recorded session':'Log your session'}</p></header>
     <form className={styles.form} noValidate onSubmit={async event=>{
       event.preventDefault();if(submitting.current||busy)return;
