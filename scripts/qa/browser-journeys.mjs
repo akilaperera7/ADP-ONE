@@ -53,7 +53,82 @@ async function capture(name,scroll='top'){
   assert.equal(size.width,390,name+' horizontal overflow');
   results.push({route:name,...size});console.log('CAPTURE',name,size);
 }
-try{
+async function verifyNutrition(){
+  const food={id:'qa-m02a-food',name:'Fixture oats',brand:'QA',unit:'g',servingSize:100,calories:200,protein:10,carbs:30,fat:4,fiber:3,sugar:null,sodium:null,source:'Synthetic fixture',confidence:'User defined'};
+  await call('fitness',{action:'save',collection:'foods',value:food});
+  await page.reload();
+  const openDiary=async()=>{
+    await page.getByRole('button',{name:/^Open food diary for /}).click();
+    await page.getByRole('heading',{name:'Food diary',exact:true}).waitFor();
+  };
+  const diaryTotal=async n=>page.waitForFunction(n=>document.querySelector('[aria-label="Daily diary totals"] strong')?.textContent===n+' kcal',n);
+  await page.getByRole('button',{name:/^Open food diary for /}).waitFor();
+  await capture('m02a-dashboard');
+  assert.equal(await page.getByRole('region',{name:'Energy and macros'}).count(),1);
+  assert.equal(await page.getByRole('heading',{name:'Macros & Energy Summary'}).count(),0);
+  await openDiary();
+  await diaryTotal(0);
+  const heading=await page.getByRole('heading',{name:'Food diary',exact:true}).boundingBox();
+  assert(heading.y>=0&&heading.y+heading.height<844);
+  await page.getByRole('button',{name:'Add food to Lunch'}).click();
+  const dialog=page.getByRole('dialog');
+  await dialog.getByRole('button',{name:'Select ›',exact:true}).click();
+  await dialog.getByRole('option',{name:/Fixture oats/}).click();
+  const amount=dialog.locator('fieldset input');
+  await amount.fill('150');
+  await dialog.getByRole('button',{name:'Save entry'}).click();
+  await diaryTotal(300);
+  const edit=page.getByRole('button',{name:'Edit Fixture oats'});
+  await edit.click();
+  await amount.fill('50');
+  await dialog.getByRole('combobox',{name:'Meal'}).click();
+  await page.getByRole('option',{name:'Dinner'}).click();
+  await dialog.getByRole('button',{name:'Save entry'}).click();
+  await diaryTotal(100);
+  await page.reload();
+  await openDiary();
+  await diaryTotal(100);
+  await page.locator('#fm-meal-Dinner').getByRole('button',{name:'Edit Fixture oats'}).waitFor();
+  const {data}=await call('fitness');
+  assert.equal(data.entries.length,1);
+  const entry=data.entries[0];
+  assert.deepEqual([entry.meal,entry.quantity,entry.calories,entry.protein,entry.carbs,entry.fat],['Dinner',50,100,5,15,2]);
+  assert.equal((await call('fitness',undefined,ownerA)).data.entries.length,0);
+  await capture('m02a-diary');
+  await page.getByRole('button',{name:'Delete Fixture oats'}).click();
+  await page.getByRole('alertdialog').getByRole('button',{name:'Remove',exact:true}).click();
+  await diaryTotal(0);
+  await page.reload();
+  await openDiary();
+  await diaryTotal(0);
+  assert.equal((await call('fitness')).data.entries.length,0);
+  await page.getByRole('tabpanel').getByRole('button',{name:'Nutrition',exact:true}).click();
+  console.log('PASS food add, edit portion and meal, totals, reload, deletion and owner isolation');
+  const openWater=()=>page.getByRole('button',{name:'Add water',exact:true}).click();
+  const total=async n=>page.waitForFunction(expected=>document.querySelector('[data-testid=hydration-total]')?.textContent===expected,n.toLocaleString('en-US')+' ml');
+  const add=n=>page.getByRole('button',{name:'+ '+n+' ml',exact:true}).click();
+  await total(0);await openWater();await capture('hydration-sheet','bottom');
+  await add(250);await total(250);await add(500);await total(750);
+  dropWater=true;await add(750);
+  const retry=page.getByRole('dialog').getByRole('button',{name:'Retry water update'});
+  await retry.waitFor();await page.reload();await total(1500);
+  const committed=waterWrites.at(-1);
+  await openWater();await retry.click();
+  await page.waitForFunction(()=>!document.querySelector('[role="dialog"] button:disabled'));
+  assert.deepEqual(waterWrites.at(-1),committed);
+  await total(1500);
+  const confirmed=await call('hydration?date='+day()+'&expectedOwner='+owner);
+  assert.equal(confirmed.entries.length,3);assert.equal(confirmed.totalMl,1500);
+  await capture('hydration-1500','bottom');
+  await page.getByText('Water entries · 3',{exact:true}).click();
+  await page.getByRole('button',{name:/Remove water entry .*500 ml/}).click();
+  await page.getByRole('button',{name:'Confirm removal'}).click();await total(1000);
+  await page.reload();await total(1000);await capture('nutrition-lower','bottom');
+  owner=ownerA;await page.reload();await total(0);
+  owner=ownerB;await page.reload();await total(1000);
+  console.log('PASS real Worker + migrated local D1 browser: 250 + 500 + 750; committed response lost; reload 1500; identical retry 1500 (3 rows); delete 500/reload 1000; fresh hydration account 0; switch back 1000');
+}
+async function runJourneys(){
   await call('fitness');await call('fitness',undefined,ownerB);
   const event={id:'night',subject:'Control lab',title:'Overnight control lab',date:day(-8),endDate:day(-7),startTime:'23:30',endTime:'01:15',repeat:'weekly',repeatUntil:day(7),kind:'Lab',notes:''};
   await call('fitness',{action:'save',collection:'studyEvents',value:event});
@@ -128,30 +203,16 @@ try{
       await call('fitness',{action:'save',collection:'routines',value:{...plan,name:'Lower Body'}});
       await page.reload();await page.locator('[data-figma-node="123:3994"]').waitFor();await capture('training-lower');
     }
-    if(hash==='nutrition'){
-      const openWater=()=>page.getByRole('button',{name:'Add water',exact:true}).click();
-      const total=async n=>page.waitForFunction(expected=>document.querySelector('[data-testid=hydration-total]')?.textContent===expected,n.toLocaleString('en-US')+' ml');
-      const add=n=>page.getByRole('button',{name:'+ '+n+' ml',exact:true}).click();
-      await total(0);await openWater();await capture('hydration-sheet','bottom');
-      await add(250);await total(250);await add(500);await total(750);
-      dropWater=true;await add(750);
-      const retry=page.getByRole('dialog').getByRole('button',{name:'Retry water update'});
-      await retry.waitFor();await page.reload();await total(1500);
-      const committed=waterWrites.at(-1);
-      await openWater();await retry.click();
-      await page.waitForFunction(()=>!document.querySelector('[role="dialog"] button:disabled'));
-      assert.deepEqual(waterWrites.at(-1),committed);
-      await total(1500);
-      const confirmed=await call('hydration?date='+day()+'&expectedOwner='+owner);
-      assert.equal(confirmed.entries.length,3);assert.equal(confirmed.totalMl,1500);
-      await capture('hydration-1500','bottom');
-      await page.getByRole('button',{name:/Remove water entry .*500 ml/}).click();
-      await page.getByRole('button',{name:'Confirm removal'}).click();await total(1000);
-      await page.reload();await total(1000);await capture('nutrition-lower','bottom');
-      owner=ownerA;await page.reload();await total(0);
-      owner=ownerB;await page.reload();await total(1000);
-      console.log('PASS real Worker + migrated local D1 browser: 250 + 500 + 750; committed response lost; reload 1500; identical retry 1500 (3 rows); delete 500/reload 1000; fresh hydration account 0; switch back 1000');
-    }
+    if(hash==='nutrition') await verifyNutrition();
   }
+}
+try {
+  if(process.argv.includes('--nutrition-only')){
+    owner=ownerB;
+    await call('fitness',undefined,ownerA);
+    await call('fitness');
+    await route('nutrition');
+    await verifyNutrition();
+  } else await runJourneys();
 } catch(e) {console.error((await page.locator('body').innerText()).slice(-4500));throw e;}
 finally {await writeFile(output+'/capture-index.json',JSON.stringify(results,null,2));await browser.close();await worker.dispose();}

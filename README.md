@@ -2,6 +2,10 @@
 
 Private, iPhone-first personal management application integrating Home, Academics, Financials, Training, Nutrition, Calendar, Tasks/Habits and Settings.
 
+## Actual mobile screenshots
+
+[View the mobile screenshot gallery and tested version](docs/recovery/MOBILE-SCREENSHOTS.md). Captures use the running disconnected sample app, not Figma mockups. The gallery records its source revision and verification limitations.
+
 ## Start here
 
 **Incoming agents:** read [START-HERE.md](START-HERE.md) and [AGENTS.md](AGENTS.md) and the latest [agent minutes](AGENT-MINUTES.md) before other documents. Follow the [mobile execution queue](docs/recovery/MOBILE-EXECUTION-QUEUE.md). Current release is mobile only; older starter documentation below is historical, not current requirements.

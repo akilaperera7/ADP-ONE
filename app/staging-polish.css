@@ -28,6 +28,8 @@
   .dark .one-root .v2-brandbar > div button:last-child { background: #253644; }
   [data-screen="home"] .one-page-head h1 { font-size: 28px !important; }
   [data-screen="home"] .one-ring-item { min-height: 76px; }
+}
+@media (min-width:768px) and (max-width:1023px) {
   .one-root .one-tabbar { height: 64px !important; gap: 3px; padding: 3px !important; }
   .dark .one-root .one-tabbar { background: linear-gradient(148deg,#343d50,#262c3d) !important; border-color: #b7daff63 !important; box-shadow: inset 0 1px 3px #c8d9ff24,0 6px 14px #06091566 !important; }
   .one-root .one-tabbar::before { inset: 1px 22px auto; height: 1px; background: linear-gradient(90deg,transparent,#e0ebff55,transparent); }
@@ -163,8 +165,6 @@ html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.fill
 .one-root[data-screen="my-tasks"] .v2-habit-grid h3 { font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 767px) {
   /* Fit more live content above the dock, while allowing extra real records to scroll. */
-  .one-root[data-screen="home"] .one-content { padding-top: 10px !important; padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
-  .one-root[data-screen="home"] .one-preview-banner { padding-block: 4px; margin-bottom: 5px; }
   .one-root[data-screen="home"] .one-home-head { min-height: 0; margin-block: 3px !important; }
   .one-root[data-screen="home"] .one-home-hero { height: auto !important; min-height: 66px !important; padding: 10px 14px !important; }
   .one-root[data-screen="home"] .one-rings { margin-block: 5px !important; }

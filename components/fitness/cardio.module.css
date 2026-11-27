@@ -2,7 +2,7 @@
 .title h1{margin:0;font-size:28px;font-weight:650;line-height:1.15;letter-spacing:-.03em}
 .title p,.hint{margin:5px 0 0;color:#a7a7bc;font-size:12px;line-height:1.45}
 .form{display:flex;flex-direction:column;gap:10px}
-.card,.dateCard,.history{background:#231a34;border:1px solid #654687;border-radius:20px;padding:10px 14px;min-width:0}
+.card,.dateCard,.history{background:linear-gradient(149deg,#5c3b875e 0%,#241935 52%,#59337b65),#241935;border:1px solid #a98bc584;border-radius:20px;padding:10px 14px;min-width:0}
 .dateCard,.history{background:#1b202f;border-color:#373e50}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
 .row>span,.historyRow>span:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -14,3 +14,6 @@
 .actions{display:flex;gap:8px;min-width:0}.primary,.secondary{min-height:44px;border-radius:14px;padding:9px 13px;font-size:14px;font-weight:600;border:1px solid #9062be}.primary{flex:1;background:linear-gradient(125deg,#9954d8,#6236ad);color:#fff}.secondary{background:#241a35;color:#d9c2fa}.actions button:disabled{opacity:.5}
 .error,.status{margin:0;font-size:13px;line-height:1.45}.error{color:#ffb4bc}.status{color:#d9c2fa}
 .history h2{margin:2px 0 8px;font-size:16px;font-weight:600}.historyRow{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;min-height:54px;background:none;border:0;border-top:1px solid #373e50;color:#d9c2fa;font-size:13px;padding:7px 0}.historyRow b{color:#f3effa}
+
+@media(max-width:767px){.screen{font-family:var(--adp-mobile-font,-apple-system,BlinkMacSystemFont,system-ui,sans-serif)}.title h1{font-weight:600;letter-spacing:0;line-height:1.2}.primary,.secondary{border-radius:22px}.primary{background:linear-gradient(180deg,#ffffff2b,#ffffff0a 28%,#ffffff00 72%,#ffffff0f),#50356e}.row>span{flex:1}.historyRow{gap:8px}}
+:global(html.light) .screen{color:#132238}:global(html.light) :is(.card,.dateCard,.history){background:#fff;border-color:#c5b4dd}:global(html.light) :is(.hint,.title p,.row small,.historyRow small){color:#465a73}:global(html.light) .row input{color:#6552a0;color-scheme:light}:global(html.light) .row input::placeholder{color:#6552a0}:global(html.light) .row input:focus{background:#ede5f6}:global(html.light) .historyRow b{color:#132238}:global(html.light) .historyRow{color:#6552a0}:global(html.light) .secondary{background:#fff;color:#6552a0}

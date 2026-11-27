@@ -73,3 +73,92 @@ body:has(.one-root) [data-slot="dialog-overlay"],body:has(.one-root) [data-slot=
  .one-food-page .v2-segments button{min-width:0;min-height:44px;padding-inline:4px}
  .one-food-page .one-food-list-title h2{min-width:0;overflow-wrap:anywhere}
 }
+
+
+/* Figma 133:4234 / 133:4267 and 72:2998. Nutrition-only mobile fidelity.
+   The current merged energy summary and paired hydration/micros override the
+   older mockup layout. Real-data controls and state/error messages stay visible. */
+.nutrition-fidelity-meal-total{display:none}
+@media(max-width:767px){
+ .one-root[data-screen="nutrition"] .one-food-page {
+   font-family:var(--adp-mobile-font,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);
+ }
+ html.dark .one-root[data-screen="nutrition"] .one-food-page{
+   --nutrition-glass-fill:linear-gradient(149.782deg,rgba(61,201,231,.39) 10.236%,rgba(16,59,82,.09) 32.283%,rgba(16,24,37,.03) 61.417%,rgba(153,112,240,.33) 88.976%),linear-gradient(#1c2130,#1c2130);
+   --nutrition-glass-edge:linear-gradient(149.782deg,rgba(120,221,234,.76),rgba(94,119,138,.42) 46%,rgba(178,153,248,.73));
+ }
+ html.dark .one-root[data-screen="nutrition"] .one-food-page .fm-card,
+ html.dark .one-root[data-screen="nutrition"] .one-food-page section[aria-label="Hydration"],
+ html.dark .one-root[data-screen="nutrition"] .one-food-page section[aria-label="Daily diary totals"],
+ html.dark .one-root[data-screen="nutrition"] .one-food-page .one-food-meal-card{
+   background:var(--nutrition-glass-fill)!important;
+   border:1px solid #7897aa9c!important;border-radius:20px;
+   box-shadow:0 4px 12px #00000038;backdrop-filter:none!important;
+   color:#f4f5fd;
+ }
+ html.dark .one-root[data-screen="nutrition"] .one-food-page>.v2-segments{
+   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
+   border-radius:17px;background:#262c3d!important;padding:0;margin:0!important;
+ }
+ html.dark .one-root[data-screen="nutrition"] .one-food-page>.v2-segments button{
+   background:transparent!important;border:1px solid transparent;box-shadow:none!important;border-radius:17px;
+   min-height:44px;color:#a4adbf;font-size:11px;font-weight:600;
+ }
+ html.dark .one-root[data-screen="nutrition"] .one-food-page>.v2-segments button[aria-pressed="true"]{
+   background:#4b535f!important;border-color:#ffffff1f;color:#f4f5fd!important;
+ }
+ .one-root[data-screen="nutrition"] .one-food-page .nutrition-fidelity-summary{padding:10px 12px;gap:8px}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-energy{display:grid;gap:3px}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-energy>b{font-size:22px;line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-energy>small{font-size:11px;color:var(--fm-cyan,#7fe2e5)}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-macros{display:grid;grid-template-columns:minmax(76px,105px) minmax(0,1fr);align-items:center;gap:12px}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-ring{width:100%;aspect-ratio:1;display:grid;place-items:center;position:relative;min-width:0}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-ring svg{position:absolute;inset:0;width:100%;height:100%}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-ring b{position:relative;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-bars{display:grid;gap:7px;min-width:0}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-bars>div{display:grid;gap:3px;min-width:0}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-bars>div>div{display:flex;justify-content:space-between;gap:4px;align-items:baseline;font-size:11px}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-bars small{font-size:11px;color:var(--fm-muted,#a4adbf)}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-bars b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-summary .fm-track{height:5px;border-radius:3px;display:block;overflow:hidden;background:#39434f}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-summary .fm-track i{display:block;height:100%;border-radius:inherit}
+ html.dark .one-root[data-screen="nutrition"] .one-food-page .fm-actions button,
+ html.dark .one-root[data-screen="nutrition"] .one-food-page .one-food-wide-add{
+   background:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%),rgba(32,93,100,.7)!important;
+   border:1px solid #ffffff61!important;border-radius:24px;
+   color:#f4f5fd!important;font-weight:600;box-shadow:inset 0 1px 2px #ffffff26,0 3px 7px #00000029;
+ }
+ html.dark .one-root[data-screen="nutrition"] .one-food-page .fm-actions button+button{
+   background:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%),#262c3d!important;
+ }
+ /* Native Safari 15.4+ supports :has. Keep the dashboard dock available when
+    exiting the distinct diary view; do not hide other pages or desktop navigation. */
+ .one-root[data-screen="nutrition"]:has(.one-food-page[data-diary-view="true"]) .one-tabbar{display:none!important}
+ .one-root[data-screen="nutrition"]:has(.one-food-page[data-diary-view="true"]) .one-content{
+   padding-inline:16px!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important;
+ }
+ .one-root[data-screen="nutrition"]:has(.one-food-page[data-diary-view="true"]) .v2-brandbar>div{display:none}
+ .one-root[data-screen="nutrition"]:has(.one-food-page[data-diary-view="true"]) .v2-brandbar>button strong{font-size:20px!important}
+ html.dark .one-root[data-screen="nutrition"]:has(.one-food-page[data-diary-view="true"]) .one-content{background:#10121b}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-list{gap:20px}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-card{padding:16px;display:grid;gap:10px}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-top{gap:8px}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-icon,
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-name>small,
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-calories{display:none}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-name h3{font-size:18px!important;font-weight:600;letter-spacing:0}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .nutrition-fidelity-meal-total{display:inline}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-add{min-width:44px;min-height:44px;border-radius:22px}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-empty{margin:0;padding:0!important;border:0!important;font-size:14px!important;min-height:32px}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-meal-entries{margin:0;border:0;display:grid;gap:6px}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-entry{padding:0;gap:6px;border:0}
+ html.dark .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-entry-info{
+   min-height:48px;border:1px solid #ffffff61;border-radius:24px;
+   align-items:center;justify-content:center;padding:6px 10px;
+   background:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%),#262c3d!important;
+   box-shadow:inset 0 1px 2px #ffffff26;
+ }
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-entry-info strong{font-size:14px;font-weight:600;max-width:100%}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-entry-delete{min-width:44px;min-height:44px}
+ .one-root[data-screen="nutrition"] .one-food-page[data-diary-view="true"] .one-food-wide-add{margin-top:20px;min-height:48px;border-radius:24px}
+}

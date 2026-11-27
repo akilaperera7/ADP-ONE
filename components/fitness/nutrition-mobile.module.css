@@ -16,8 +16,8 @@
 .micros b{font-size:11px;font-weight:500}
 @media(min-width:350px) and (max-width:767px){
   .meals{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .meals>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:67px;padding:4px 1px;text-align:center}
-  .meals>button small{display:none}
+  .meals>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:4px 1px;text-align:center}
+  .meals>button small,.meals>button svg{display:none}
 }
 
 @media (min-width: 350px) and (max-width: 767px) {
@@ -33,3 +33,14 @@
   .summaryPair .micros { grid-template-columns: minmax(0, 1fr); }
   .summaryPair .micros > span { padding: 2px 0; background: transparent; }
 }
+
+@media(max-width:767px){
+ .summaryPair{display:grid;gap:8px;align-items:stretch;min-width:0}
+ .summaryPair>section,.summaryPair>div{min-width:0;margin:0}
+ .summaryPair>section{padding:10px 12px;align-content:start}
+ .summaryPair>section h2{font-size:15px!important;line-height:1.25;font-weight:600;margin:0}
+ .summaryPair>section>p:not([data-testid]){font-size:11px!important;line-height:1.4;overflow-wrap:anywhere}
+ .summaryPair>div :global(.fm-card){height:100%;min-width:0;padding:10px 12px}
+ .summaryPair :global(.fm-card-heading) b{font-size:15px;line-height:1.25}
+}
+@media(max-width:349px){.summaryPair{grid-template-columns:minmax(0,1fr)}}
