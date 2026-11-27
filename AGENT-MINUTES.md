@@ -53,3 +53,12 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Approved Figma reference 76:3340 accessible. These captures establish the pre-M01 appearance. Physical iPhone Safari and live authentication/persistence remain unverified.
 - PR #1 / qa/mobile-baseline-20261127. Files: minutes, roadmap baseline note and screenshot evidence. No application or production data changes. NOT DEPLOYED.
 - Existing private hosting lookup remains blocked (project returned 404). Next code task: M01, verify and fix the mounted mobile tabs against the approved dock; hosting recovery can proceed independently.
+
+### 2026-11-27 — Integration / M01 shared mobile navigation
+- COMPLETED locally. Develop base 2c01d993, stacked on M00 evidence 4e45c37. Code and evidence 89c4036d90d2e47bfcc29ddd1a51589a7265b99c, branch fix/mobile-dock-m01, [PR #2](https://github.com/akilaperera7/ADP-ONE/pull/2) targets develop.
+- Changed the OneApp dock in components/fitness/one.tsx and phone styles in app/{figma-mobile,staging-polish,redesign-v2}.css. Added accessible button names and retained the shared route handler, tablet presentation and sidebar. Updated local-preview/screenshots.mjs to check rendered masks and centered glyphs.
+- Figma 76:3340. Reused all five approved silhouette masks. Local 390×844 Chromium: 358×64 capsule, radius 25, 68×46 targets, centered 24×24 glyphs in all five selected states in dark and light themes. [Rendered dock comparisons](docs/recovery/evidence/m01-dock.webp).
+- PASS: typecheck, 95 Node tests, production build, shell packaging, Home and Academics screenshot checks, Home → Nutrition and Tasks, dockless habit detail. A synthetic course draft survived cancelled browser Back and dock navigation; confirming discard navigated away.
+- The wider browser-journeys script stopped when it tried to click the hidden dock on a saved course. The dirty-note guard was exercised independently using the current note form. No full journey-suite pass claimed.
+- No storage, account or live data changes. NOT DEPLOYED. Physical iPhone and private staging remain unverified.
+- Next: M02a Nutrition. Use the reviewed dock candidate as the integration base and verify diary entry, food edits, hydration, totals and reload with synthetic accounts.

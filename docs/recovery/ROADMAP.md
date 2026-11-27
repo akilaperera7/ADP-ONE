@@ -9,7 +9,7 @@ Owner instruction: execute mobile now; daily tracking has been unavailable for a
 4. Deploy the reviewed candidate privately, record exact commit and URL, verify access controls and Safari behavior, and provide the owner the usable link plus a short acceptance checklist. If live account/storage access is unavailable, report that specific blocker; do not substitute a mock preview as a functioning release. Confirm rollback path and preserve production data.
 5. Once the owner can safely resume daily tracking, continue remaining mobile fidelity and functional polish in increments. Desktop/iPad and optional features remain deferred until explicitly resumed.
 
-M00 local baseline passed on `2c01d993` (95 tests, typecheck, build, Worker and private-file checks). [Five synthetic mobile captures](evidence/m00-mobile-baseline.webp). Private hosting and physical iPhone verification remain open. M01 is the next local task.
+M00 local baseline passed on `2c01d993` (95 tests, typecheck, build, Worker and private-file checks). [Five synthetic mobile captures](evidence/m00-mobile-baseline.webp). Private hosting and physical iPhone verification remain open. M01 passed local dark/light dock checks on 89c4036 ([screenshots](evidence/m01-dock.webp), [PR #2](https://github.com/akilaperera7/ADP-ONE/pull/2)). M02a Nutrition is next.
 
 The detailed register below remains valid as a backlog; its numeric order does not override this active release gate.
 
