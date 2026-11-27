@@ -41,3 +41,88 @@
  .fm-month-heading span {flex:1;color:var(--muted);font-size:12px}
  .fm-month-heading button {min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:transparent;border:0}
 }
+
+
+/* Training 7:908 / 123:3994; active session 7:967; completion 20:1839.
+   Mobile only; existing workout handlers, errors and controls remain visible. */
+@media(max-width:767px){
+ html.dark .one-root:is([data-screen="training"],[data-screen="workout"]){
+   --training-glass-fill:linear-gradient(149deg,rgba(182,123,255,.435) 10.236%,rgba(77,36,127,.12) 37.795%,rgba(35,19,53,.03) 66.929%,rgba(151,82,232,.375) 88.976%),linear-gradient(#20152f,#20152f);
+   --training-glass-edge:linear-gradient(149deg,rgba(196,154,255,.82),rgba(107,77,154,.52) 50%,rgba(166,109,243,.82));
+   --training-pill-gloss:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%);
+ }
+ .one-root[data-screen="training"] .fm-training,
+ .one-root[data-screen="workout"] :is(.training-workout,.workout-complete){
+   font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+ }
+ html.dark .one-root[data-screen="training"] .fm-training :is(.fm-card,.fm-training-analytics button),
+ html.dark .one-root[data-screen="workout"] :is(.training-exercise-card,.workout-complete>.panel,section[aria-label="Rest between sets"]){
+   background:var(--training-glass-fill) padding-box,var(--training-glass-edge) border-box!important;
+   border:1px solid transparent!important;
+   box-shadow:0 4px 12px #00000038,inset 0 1px 5px #e1c2ff1f!important;
+ }
+ .one-root[data-screen="training"] .fm-training{gap:6px}
+ .one-root[data-screen="training"] .fm-training .fm-title h1{font-size:28px!important;line-height:1.15;font-weight:700}
+ .one-root[data-screen="training"] .fm-training-week button{min-height:44px;justify-content:center}
+ .one-root[data-screen="training"] .fm-training-analytics{gap:10px}
+ .one-root[data-screen="training"] .fm-training-analytics button{min-height:79px;padding:9px;border-radius:13px}
+ .one-root[data-screen="training"] .fm-training :is(.fm-training-analytics b,.fm-training-calories){
+   font-family:ui-rounded,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-size:17px;font-weight:600;
+ }
+ .one-root[data-screen="training"] .fm-training .fm-training-hero{min-height:133px;border-radius:24px;padding:8px 12px}
+ .one-root[data-screen="training"] .fm-training-hero>div{width:55%;z-index:1;gap:5px}
+ .one-root[data-screen="training"] .fm-training-hero img{
+   position:absolute;right:0;bottom:0;width:49%;height:100%;object-fit:cover;
+   object-position:center bottom;mix-blend-mode:screen;border-radius:0;pointer-events:none;
+ }
+ html.dark .one-root[data-screen="training"] .fm-training .fm-training-actions button,
+ html.dark .one-root[data-screen="workout"] .workout-complete>.btn{
+   background:var(--training-pill-gloss),#21192e!important;
+   color:#f4f5fd!important;border:1px solid #ffffff61!important;border-radius:22px;
+   min-height:44px;font-weight:600;box-shadow:inset 0 1px 2px #ffffff26,0 3px 7px #00000029!important;
+ }
+ html.dark .one-root[data-screen="training"] .fm-training-hero .fm-primary,
+ html.dark .one-root[data-screen="workout"] .training-workout :is(.training-add-set,.btn.primary){
+   background:var(--training-pill-gloss),rgba(103,70,139,.7)!important;
+   border:1px solid #ffffff61!important;border-radius:22px;
+   color:#f4f5fd!important;font-weight:600;
+   box-shadow:inset 0 1px 2px #ffffff26,0 3px 7px #00000029!important;
+ }
+ .one-root[data-screen="training"] .fm-training .fm-card-heading b{font-size:15px;font-weight:600}
+ .one-root[data-screen="training"] .fm-training .fm-card-heading small{font-size:11px}
+ .one-root[data-screen="training"] .fm-training .fm-training-macros small{color:#a4adbf}
+ /* Both approved workout detail states are dockless. Retain shared Back
+    and in-session controls; other Training destinations keep their dock. */
+ .one-root[data-screen="workout"] .one-tabbar{display:none!important}
+ .one-root[data-screen="workout"] .one-content{padding:max(32px,env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important}
+ .one-root[data-screen="workout"] .v2-brandbar{min-height:36px;height:36px;padding:0!important;margin:0 0 8px!important}
+ .one-root[data-screen="workout"] .v2-brandbar>button img{width:36px!important;height:36px!important}
+ .one-root[data-screen="workout"] .v2-brandbar>button strong{font-size:18px!important;font-weight:600}
+ .one-root[data-screen="workout"] .training-workout .workout-title h1,
+ .one-root[data-screen="workout"] .workout-complete h1{font-size:28px!important;font-weight:600;line-height:1.2}
+ .one-root[data-screen="workout"] .training-workout .workout-back{display:none}
+ .one-root[data-screen="workout"] .one-back{min-height:44px;color:#c5b4ff;font-size:12px}
+ .one-root[data-screen="workout"] .training-workout .training-exercise-card{border-radius:20px;padding:16px}
+ .one-root[data-screen="workout"] .training-workout .training-exercise-head h2{font-size:22px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
+ .one-root[data-screen="workout"] .training-workout .training-set-head{font-size:11px;color:#a4adbf}
+ .one-root[data-screen="workout"] .training-workout .training-set-input{font-size:16px!important;min-height:44px;min-width:0}
+ .one-root[data-screen="workout"] .training-workout .training-check{min-width:44px;min-height:44px;border-radius:50%}
+ html.dark .one-root[data-screen="workout"] .training-workout .training-check[aria-checked="false"]{background:transparent;border-color:#7fe2e5;color:#7fe2e5}
+ html.dark .one-root[data-screen="workout"] .training-workout .training-check[aria-checked="false"] svg{opacity:0}
+ .one-root[data-screen="workout"] .training-workout section[aria-label="Rest between sets"]{border-radius:20px;padding:14px 16px}
+ .one-root[data-screen="workout"] .training-workout section[aria-label="Rest between sets"] b{font-size:16px;font-weight:600}
+ .one-root[data-screen="workout"] .workout-complete{display:grid;gap:10px;max-width:none}
+ .one-root[data-screen="workout"] .workout-complete>header{margin:0}
+ .one-root[data-screen="workout"] .workout-complete>.panel{padding:12px 14px;border-radius:20px}
+ .one-root[data-screen="workout"] .workout-complete .completion-mark{display:none}
+ .one-root[data-screen="workout"] .workout-complete .eyebrow{font-size:11px;color:#c5b4ff}
+ .one-root[data-screen="workout"] .workout-complete>.panel>h2{font-size:28px;font-weight:600;line-height:1.2;margin:7px 0}
+ .one-root[data-screen="workout"] .workout-complete .workout-completed-name{font-size:13px;margin:4px 0}
+ .one-root[data-screen="workout"] .workout-complete .training-totals{margin:10px 0}
+ .one-root[data-screen="workout"] .workout-complete .training-totals>div{min-height:48px}
+ .one-root[data-screen="workout"] .workout-complete .training-totals b{font-size:14px;color:#c5b4ff}
+ .one-root[data-screen="workout"] .workout-complete .workout-review-notes h2{font-size:16px}
+ .one-root[data-screen="workout"] .workout-complete .workout-review-notes>div{padding:8px 10px;background:#262c3d;border-radius:12px;margin-top:8px;overflow-wrap:anywhere}
+ .one-root[data-screen="workout"] .workout-complete .workout-review-notes p{white-space:pre-wrap;font-size:12px}
+ .one-root[data-screen="workout"] .workout-complete>.btn{margin:0}
+}
