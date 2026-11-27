@@ -81,8 +81,22 @@ try {
   const gallery=process.argv.includes('--gallery');
   const refinement=gallery||process.argv.includes('--refinement');
   const detailRoutes=['settings-preferences','settings-layout','settings-app-layout','settings-training','settings-nutrition','settings-targets','settings-integrations','settings-units','settings-account','settings-data','settings-privacy','settings-quote','settings-notification-timing'];
+  // Approved Settings register. Verify the mounted frame before accepting its capture.
+  const settingsFrames={
+    "settings": "7:1236",
+    "settings-preferences": "16:1702",
+    "settings-layout": "16:1739",
+    "settings-app-layout": "19:1799",
+    "settings-training": "19:1836",
+    "settings-nutrition": "19:1873",
+    "settings-integrations": "19:1915",
+    "settings-account": "19:1952",
+    "settings-notification-timing": "19:1994",
+    "settings-targets": "10:1747",
+    "notifications": "7:1290"
+};
   const subpageRoutes=['academic-courses','academic-exams','academic-study','academic-tasks','finance-budgets','finance-recurring','finance-savings-section','finance-debt-section','finance-ledger','finance-insights','body-weight','cardio','my-tasks-habit-details','my-tasks-analytics'];
-  const routes=gallery?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','progress','settings-preferences','settings-targets',...subpageRoutes]:refinement?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','training-history','training-tools','progress',...subpageRoutes,...detailRoutes]:homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
+  const routes=gallery?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','progress',...detailRoutes,...subpageRoutes]:refinement?['home','academics','financials','training','calendar','nutrition','my-tasks','settings','notifications','training-history','training-tools','progress',...subpageRoutes,...detailRoutes]:homeOnly?['home']:academicsOnly?['academics']:(process.argv.includes('--finance-only')||process.argv.includes('--nutrition-only'))?[]:['home','academics','financials','training','calendar','nutrition','my-tasks','habits','settings','notifications','training-history','training-tools','progress','workout','settings-preferences','settings-targets','settings-data'];
   for(const [width,height] of (refinement&&!gallery?[[390,844],[320,844]]:[[390,844]])){
     await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     for(const route of routes){
@@ -111,7 +125,25 @@ try {
       }
       if(!ready)throw Error('Could not verify '+route+' at '+width);
       await command('Runtime.evaluate',{expression:'window.scrollTo(0,0); document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))',awaitPromise:true});
-      const metrics=await command('Runtime.evaluate',{expression:'JSON.stringify({figmaNode:document.querySelector("[data-figma-node]")?.getAttribute("data-figma-node"),heading:document.querySelector("h1,h2")?.textContent,viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,screen:document.querySelector("[data-screen]")?.getAttribute("data-screen"),subscreen:document.querySelector("[data-subscreen]")?.getAttribute("data-subscreen"),dockVisible:!!document.querySelector(".one-tabbar")?.getClientRects().length,font:getComputedStyle(document.querySelector("h1")||document.body).fontFamily})'});
+      const metrics=await command('Runtime.evaluate',{expression:`JSON.stringify((()=>{
+        const visible=selectors=>[...document.querySelectorAll(selectors)].find(el=>el.getClientRects().length);
+        const heading=visible('h1')||visible('h2');
+        const card=visible('.settings-theme-card,.settings-related,.fm-card,.panel');
+        const text=getComputedStyle(heading||document.body);
+        const surface=card&&getComputedStyle(card);
+        return {
+          figmaNode:visible('[data-figma-node]')?.getAttribute('data-figma-node'),
+          heading:heading?.textContent, viewport:innerWidth, devicePixelRatio,
+          scrollWidth:document.documentElement.scrollWidth, scrollHeight:document.documentElement.scrollHeight,
+          screen:visible('[data-screen]')?.getAttribute('data-screen'),
+          subscreen:visible('[data-subscreen]')?.getAttribute('data-subscreen'),
+          dockVisible:!!visible('.one-tabbar'), font:text.fontFamily, fontStatus:document.fonts.status,
+          fontSize:text.fontSize, fontWeight:text.fontWeight, lineHeight:text.lineHeight, letterSpacing:text.letterSpacing,
+          surface:surface&&{background:surface.backgroundImage, color:surface.backgroundColor,
+            border:surface.border, radius:surface.borderRadius, shadow:surface.boxShadow,
+            padding:surface.padding, overflow:surface.overflow, boxSizing:surface.boxSizing}
+        };
+      })())`});
       const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
       const filename=width+'x'+height+'-'+route+'.png';
       await writeFile(path.join(out,filename),Buffer.from(shot.data,'base64'));
@@ -119,6 +151,9 @@ try {
       console.log('Captured '+filename);
       if(refinement){
         const data=JSON.parse(metrics.result.value);
+        if(settingsFrames[route] && data.figmaNode!==settingsFrames[route]){
+          results.push({route:route+'-frame',width,height,status:'failed',error:'Expected Figma frame '+settingsFrames[route]+', mounted '+data.figmaNode});
+        }
         if(data.scrollWidth>width+1)results.push({route:route+'-horizontal-fit',width,height,status:'failed',error:'Document width '+data.scrollWidth+' exceeds '+width});
         if((route==='settings'||route==='notifications'||route.startsWith('settings-'))&&data.dockVisible)results.push({route:route+'-dock',width,height,status:'failed',error:'Unexpected visible mobile dock'});
         if(route==='calendar'){

@@ -460,6 +460,12 @@ html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.part
 .settings-option-row>span:last-child{color:var(--settings-muted,#a4adbf);text-align:right}
 .settings-option-row[aria-pressed=true]>span:last-child{color:var(--settings-accent,#7fe2e5)}
 .settings-theme-card,.settings-related{padding:10px 12px;border:1px solid var(--settings-edge,#536579);border-radius:20px;background:var(--settings-glass,#1c2130);box-shadow:0 4px 12px #00000038;overflow:hidden}
+/* Keep a single native border on curved surfaces at fractional pixel positions. */
+@media(max-width:767px) {
+ html.dark .settings-theme-card { border-color:#647c8e; }
+ .one-root:is([data-screen="settings"],[data-screen="settings-detail"],[data-screen="notifications"]) .one-preview-banner:last-child { margin-top:12px; }
+}
+
 .settings-detail-done{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #ffffff61;border-radius:22px;background:linear-gradient(180deg,#ffffff2b,#ffffff0a 28%,#ffffff00 72%,#ffffff0f),#205d64;color:#f4f5fd;font-size:14px;font-weight:600;text-decoration:none;box-shadow:inset 0 1px 2px #ffffff26}
 html.dark .one-root:is([data-screen="settings"],[data-screen="settings-detail"],[data-screen="notifications"]){
  --settings-text:#f4f5fd;--settings-muted:#a4adbf;--settings-accent:#7fe2e5;--settings-violet:#c5b4ff;--settings-edge:#536579;
