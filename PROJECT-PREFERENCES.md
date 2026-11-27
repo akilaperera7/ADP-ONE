@@ -2,6 +2,9 @@
 
 Portable project context for a new ChatGPT account or developer. This is a concise working summary, not a transfer of personal account memory. Latest explicit owner instructions and approved Figma frames take precedence. The full requirements remain in docs/recovery/PROJECT-INSTRUCTIONS.md.
 
+## Current release mandate — 27 November 2026
+The owner has been unable to track daily records for about two weeks during construction. Execute the mobile version only for the current release. The immediate goal is a reliable private iPhone app usable for daily tracking, not more planning or platform expansion. Preserve desktop/iPad code but defer all work specific to them. Prioritize restoring functional logging, authentication, existing records, persistence and a verified private HTTPS Safari link; continue approved Figma fidelity for mobile, but do not let nonblocking cosmetic refinements or optional enhancements indefinitely delay a usable owner-approved release. Record any deferred cosmetic issues explicitly. Do not silently relax acceptance, security or data integrity.
+
 ## Product and visual preferences
 - Finish the existing app; never restart from a generic template. One consolidated ADP One application for two separately authenticated users. Keep accounts, records and existing functionality intact.
 - iPhone first, primary comparison viewport 390 × 844. Private HTTPS Safari staging and real-device acceptance before desktop/iPad polish or optional integrations.
