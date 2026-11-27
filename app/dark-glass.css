@@ -3,7 +3,7 @@ html.dark{color-scheme:dark;--background:#090b14;--foreground:#f5f5ff;--ink:#f5f
 html.dark body{background:radial-gradient(ellipse at 0% 0%,#4a377336,transparent 45%),radial-gradient(ellipse at 100% 65%,#237d8c15,transparent 45%),#090b14!important}html.dark body:before{display:none}
 html.dark :is(.panel,.stat-glass,.planner-calendar,.planner-side-card,.training-day-picker,.focus-card,.habit-group,.habit-daily-summary,.academic-tasks-panel,.study-insights-card,.daily-quote,.my-study-stats>div,.command-disclosure){background:linear-gradient(125deg,#2e3250bf,#191f34b0 62%,#242a469c)!important;border:1px solid var(--border)!important;box-shadow:inset 0 1px 0 #ffffff0d,0 8px 28px #0003!important;color:var(--ink)!important}
 html.dark :is(.glass-icon,.desktop-sidebar,.demo-banner,.mobile-dock,.my-tasks-tabs,.academic-filters,.period-tabs,.workspace-tabs,.planner-tools,.planner-toolbar,.planner-time-head,.planner-all-day,.habit-todo,.habit-item,.habit-summary-tile,.habit-category,.notice,.unit-input,.fitness-modal,.focus-overlay,.planner-my-tasks,.planner-today,.planner-deadline,.routine-cardio,.training-rest){background:#1d2236e8!important;border-color:var(--border)!important;color:var(--ink)!important}
-html.dark :is(.main-content,.fitness-modal) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:#111727!important;color:var(--ink)!important;border-color:#444b67!important}
+html.dark :is(.main-content,.fitness-modal,.one-legacy) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea){background:#111727!important;color:var(--ink)!important;border-color:#444b67!important}
 html.dark :is(.main-content,.fitness-modal) :is(.muted,small,.task-copy span,.task-due,.chart-note,.heatmap-foot,.heatmap-day-labels,.progress-metrics p,.progress-metrics small,.progress-metrics strong span,.unit-input>span,.planner-muted,.planner-zone,.planner-footer,.planner-hour-labels){color:var(--quiet)!important}
 html.dark :is(.side-link[data-active=true],.mobile-dock button.active,.mobile-dock button[aria-current=page],.my-tasks-tabs button[aria-current=page],.academic-filters button[aria-pressed=true],.period-tabs button[data-state=active],.view-tabs button[data-state=active]){background:#ad9cff30!important;color:#e4dcff!important;border-color:#ad9cff60!important}
 html.dark :is(.text-action,.daily-quote>span,.daily-quote button,.green,.summary-label svg){color:#c9bdff!important}
@@ -33,3 +33,41 @@ html body .main-content .summary-strip,html body .main-content .progress-metrics
 html.dark body .mobile-dock button,html.dark body .page-progress .period-tabs button,html.dark body .demo-banner b{color:#b4b8d0!important}html.dark body .mobile-dock button.active,html.dark body .page-progress .period-tabs button[data-state=active]{color:#f5f5ff!important}
 html.dark body .main-content .btn.secondary,html.dark body .main-content .btn-secondary{background:#ad9cff22!important;border-color:#ad9cff55!important;color:#e4dcff!important}
 html body .main-content .next-priority{padding:12px 16px!important}html body .main-content .priority-title{font-size:15px!important;line-height:1.35;min-height:36px}.priority-bottom{margin-top:4px}.command-grid .academic-filters{margin:4px 0}.command-grid .panel-head{margin-bottom:8px!important}
+
+
+/* Theme-specific portal and legacy fields. Radix sheets are children of body,
+   not .one-root; never depend on screen ancestors for their colors. */
+html.dark body [data-slot="sheet-content"].training-settings-sheet {
+  --foreground:#f5edff;--ink:#f5edff;--quiet:#c6b7db;--line:#a58ac74a;--primary:#c5b4ff;
+  background:#21172f!important;color:var(--foreground)!important;
+  border-color:var(--line)!important;box-shadow:-12px 0 48px #0008!important;
+  backdrop-filter:none!important;max-height:100dvh!important;
+  width:min(410px,100vw)!important;max-width:100vw!important;
+  border-radius:20px 0 0 20px!important;z-index:110;
+  overflow:hidden!important;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+}
+html.dark body [data-slot="sheet-overlay"]:has(+[data-slot="sheet-content"].training-settings-sheet) {
+  background:#090611b8!important;backdrop-filter:none!important;z-index:109;
+}
+html.dark body .training-settings-sheet [data-slot="sheet-header"]{padding-right:60px;flex-shrink:0}
+html.dark body .training-settings-sheet [data-slot="sheet-title"]{color:#f5edff!important}
+html.dark body .training-settings-sheet [data-slot="sheet-description"]{color:#c6b7db!important}
+html.dark body .training-settings-sheet .sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px}
+html.dark body .training-settings-sheet .settings-routine-list>div{border-color:var(--line);min-width:0}
+html.dark body .training-settings-sheet .settings-routine-list>div>span{min-width:0;overflow-wrap:anywhere}
+html.dark body .training-settings-sheet .settings-routine-list b{color:#f5edff!important}
+html.dark body .training-settings-sheet .settings-routine-list small{color:#c6b7db!important}
+html.dark body .training-settings-sheet :is(.icon-btn,[data-slot="sheet-close"],.btn.secondary){
+  color:#f5edff!important;background:#3a2b50!important;border:1px solid #a58ac76b!important;
+  opacity:1;min-height:44px;min-width:44px;border-radius:12px;flex-shrink:0;
+}
+html.dark body .training-settings-sheet [data-slot="sheet-close"]{display:grid;place-items:center;top:max(8px,env(safe-area-inset-top));right:8px}
+html.dark body .training-settings-sheet .settings-library-link{color:#c5b4ff!important}
+html.dark body .training-settings-sheet :is(button,a):focus-visible{outline:2px solid #c5b4ff;outline-offset:2px}
+html.dark .one-root .one-legacy .field :is(input:not([type=checkbox]):not([type=radio]),textarea,select){
+  background:#171c2b!important;color:#f5f5ff!important;border-color:#536078!important;
+  width:100%;min-width:0;max-width:100%;color-scheme:dark;
+}
+html.dark .one-root .one-legacy .field :is(input,textarea)::placeholder{color:#a4adbf!important;opacity:1}
+html.dark .one-root .one-legacy .field :is(input,textarea,select):focus-visible{outline:2px solid #ad9cff;outline-offset:2px;border-color:#ad9cff!important}
+html.dark .one-root .one-legacy .field :is(input,textarea,select):disabled{opacity:.72;cursor:not-allowed}
