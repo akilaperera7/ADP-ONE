@@ -72,3 +72,12 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - PASS: added 250/500/750 ml, simulated lost acknowledgement and retried the identical operation. Reload showed 1,500 ml across three entries. Removed 500 ml, reloaded, switched accounts and verified 0 ml / 1,000 ml independently.
 - NOT DEPLOYED. Nutrition Data API and authentication used fixtures; hydration used local migrated D1. No live accounts, records or migrations touched. Physical Safari and existing private hosting verification remain open.
 - Next: M02b Training. Verify starting, logging and finishing a workout, history/progress and cardio on the integrated mobile candidate.
+
+### 2026-11-27 — Supervisor / M02a visual-fidelity follow-up
+- Status: PARTIAL, source correction committed; not accepted or deployed. Base 3df8e6f13e2448a86f8899b470b512b6dcad6cb7, branch fix/mobile-nutrition-figma-fidelity, code SHA 9d801f9aa016eed1b63bf4b2338c4fd9fdbc07c6, [draft PR #4](https://github.com/akilaperera7/ADP-ONE/pull/4) stacked on PR #3.
+- Independently inspected live Figma 76:3340, 133:4234, 139:4420, 72:2998 and the previous committed captures. M01 visually close; Nutrition gradient, single ring, controls and diary dock/layout discrepancies identified. Retain M01.
+- Changed components/fitness/one-nutrition.tsx and app/adp-one-nutrition.css: three data-driven macro rings, merged goal/summary, reference glass gradient and border, pill controls, compact diary cards and mobile-only dock suppression via :has. Retain all existing nutrition handlers and paired hydration/micros. Retain 44px targets and explicit meal actions rather than copying static mockup controls literally.
+- PASS: GitHub compare confirmed only the two scoped source files changed. Build/typecheck/tests/new renders/physical Safari NOT RUN. Prior screenshots do not verify this patch.
+- Remaining: compare actual populated 390x844 captures against Figma, verify effective stylesheet precedence, exact existing artwork assets and typography, light theme, diary back/scroll, add/edit/delete, hydration retry and reload. Existing artwork and four meal-card structure retained; do not assume full fidelity.
+- Data/security: no auth, schema, storage, backend or live data changes. NOT DEPLOYED. No merge performed.
+- Next action: integration agent run full baseline and nutrition-only browser journey on PR #4, capture matched evidence, fix discrepancies and review stacked PRs in order. Preserve concurrent Training work; append minutes to develop on integration.
