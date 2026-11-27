@@ -126,3 +126,87 @@
  .one-root[data-screen="workout"] .workout-complete .workout-review-notes p{white-space:pre-wrap;font-size:12px}
  .one-root[data-screen="workout"] .workout-complete>.btn{margin:0}
 }
+
+
+/* Owner screenshot review — five mobile dashboards.
+   Canonical Figma 10:664, 3:263, 7:345, 7:908, 7:578.
+   Last imported stylesheet so legacy glass/dashboard rules cannot flatten these surfaces.
+   Retain sample/real data labels, account controls, and full-height scrolling. */
+@media(max-width:767px){
+ .one-root:is([data-screen="home"],[data-screen="academics"],[data-screen="financials"],[data-screen="training"],[data-screen="calendar"]) :is(.fm-home,.v2-brandbar,.career-planner){
+   font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+ }
+ .one-root:is([data-screen="home"],[data-screen="academics"],[data-screen="financials"],[data-screen="training"],[data-screen="calendar"]) .v2-brandbar .brand-one{color:inherit!important}
+ .one-root:is([data-screen="financials"],[data-screen="training"],[data-screen="calendar"]) .v2-brandbar>div button[aria-label="Notifications"]{display:none}
+ html.dark .one-root[data-screen="home"] .v2-brandbar>div button[aria-label="Settings"]{
+   border-radius:14px!important;background:rgba(33,75,77,.75)!important;border:1px solid #ffffff57!important;color:#7fe2e5!important;box-shadow:none!important;
+ }
+ html.dark .one-root:is([data-screen="home"],[data-screen="financials"],[data-screen="academics"]) .fm-home{
+   --dashboard-glass:linear-gradient(157deg,rgba(61,201,231,.39) 10.236%,rgba(16,59,82,.09) 32.283%,rgba(16,24,37,.03) 61.417%,rgba(153,112,240,.33) 88.976%);
+   --dashboard-edge:linear-gradient(149deg,rgba(120,221,234,.76),rgba(100,122,148,.44) 46%,rgba(178,153,248,.73));
+   --dashboard-gloss:linear-gradient(180deg,#ffffff2b 0%,#ffffff0a 28%,#ffffff00 72%,#ffffff0f 100%);
+ }
+ html.dark .one-root:is([data-screen="home"],[data-screen="financials"],[data-screen="academics"]) .fm-home :is(.fm-card,.fm-greeting,.fm-study-tile,.fm-finance-balances>button){
+   background:var(--dashboard-glass) padding-box,linear-gradient(#1c2130,#1c2130) padding-box,var(--dashboard-edge) border-box!important;
+   border:1px solid transparent!important;
+   box-shadow:0 4px 12px #00000038,inset 0 1px 5px #b4f4ff1a!important;
+ }
+ html.dark .one-root[data-screen="home"] .fm-home .fm-actions>button,
+ html.dark .one-root[data-screen="financials"] .fm-finance :is(.fm-finance-quick-actions>button,.fm-primary),
+ html.dark .one-root[data-screen="academics"] .fm-academics .fm-primary{
+   background:var(--dashboard-gloss),rgba(32,93,100,.7)!important;
+   border:1px solid #ffffff61!important;border-radius:22px!important;
+   box-shadow:inset 0 1px 2px #ffffff26,0 3px 7px #00000029!important;color:#f4f5fd!important;
+ }
+ html.dark .one-root[data-screen="financials"] .fm-finance .fm-finance-quick-actions>button:last-child{
+   background:var(--dashboard-gloss),#262c3d!important;
+ }
+ .one-root[data-screen="financials"] .fm-finance .fm-finance-balances>button{border-radius:14px!important;min-height:54px;padding:9px 10px;gap:3px}
+ .one-root[data-screen="financials"] .fm-finance .fm-finance-quick-actions{gap:12px}
+ .one-root[data-screen="financials"] .fm-finance .fm-finance-quick-actions>button{min-height:44px}
+ .one-root[data-screen="financials"] .fm-finance .fm-safe-body strong{font-size:clamp(24px,7.9vw,31px);font-weight:600}
+ .one-root[data-screen="financials"] .fm-finance .fm-donut-row{gap:16px;align-items:center}
+ .one-root[data-screen="home"] .fm-home .fm-greeting{border-radius:24px}
+ .one-root[data-screen="home"] .fm-home .fm-card{border-radius:20px}
+ .one-root[data-screen="home"] .fm-home .fm-macro-body{gap:8px}
+ .one-root[data-screen="home"] .fm-home .fm-macros>strong{font-size:clamp(16px,4.9vw,19px);white-space:normal}
+ .one-root[data-screen="academics"] .fm-academics .fm-week button{
+   min-height:28px!important;height:28px!important;line-height:1;min-width:0;padding:0!important;border-radius:8px;
+ }
+ .one-root[data-screen="academics"] .fm-academics .fm-courses{gap:3px!important}
+ .one-root[data-screen="academics"] .fm-academics .fm-course-row{min-height:24px!important;padding:2px 0!important;grid-template-columns:minmax(0,1fr) minmax(40px,76px) 38px;gap:8px}
+ .one-root[data-screen="academics"] .fm-academics .fm-course-row strong{font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+ .one-root[data-screen="academics"] .fm-academics .fm-study-pair{gap:12px}
+ .one-root[data-screen="academics"] .fm-academics .fm-study-tile{min-height:116px}
+ .one-root[data-screen="academics"] .fm-academics .fm-academic-tasks{gap:5px!important}
+ .one-root[data-screen="academics"] .fm-academics .fm-academic-row{min-height:24px!important;padding:2px 0!important}
+ .one-root[data-screen="academics"] .fm-academics>.fm-goal-status{font-size:11px;line-height:1.3;color:var(--fm-muted);margin:0}
+ html.dark .one-root[data-screen="training"] .fm-training :is(.fm-card,.fm-training-analytics button){
+   background:linear-gradient(149deg,rgba(182,123,255,.435) 10.236%,rgba(77,36,127,.12) 37.795%,rgba(35,19,53,.03) 66.929%,rgba(151,82,232,.375) 88.976%) padding-box,linear-gradient(#20152f,#20152f) padding-box,linear-gradient(149deg,rgba(196,154,255,.82),rgba(107,77,154,.52) 50%,rgba(166,109,243,.82)) border-box!important;
+ }
+ .one-root[data-screen="training"] .fm-training .fm-training-analytics button{min-height:79px;gap:4px;padding:9px}
+ .one-root[data-screen="training"] .fm-training .fm-training-analytics svg{width:80px;max-width:100%;height:18px}
+ .one-root[data-screen="calendar"] .career-planner .planner-page-head h1{font-size:28px!important;font-weight:600!important;letter-spacing:0}
+ .one-root[data-screen="calendar"] .career-planner .planner-toolbar{flex-direction:column!important;gap:8px!important}
+ .one-root[data-screen="calendar"] .career-planner .planner-views{display:flex;gap:0!important;padding:0!important;border-radius:18px!important;overflow:hidden}
+ html.dark .one-root[data-screen="calendar"] .career-planner .planner-views{background:#262c3d!important;border:0!important;box-shadow:none!important}
+ .one-root[data-screen="calendar"] .career-planner .planner-views>button{border-radius:18px!important;height:36px!important;min-height:36px!important;font-size:12px}
+ html.dark .one-root[data-screen="calendar"] .career-planner .planner-views>button{background:transparent!important;color:#a4adbf!important;border:1px solid transparent!important}
+ html.dark .one-root[data-screen="calendar"] .career-planner .planner-views>button[aria-pressed=true]{background:#4b535f!important;color:#f4f5fd!important;border-color:#ffffff1f!important}
+ .one-root[data-screen="calendar"] .career-planner .fm-calendar-actions{margin:0!important;gap:7px}
+ .one-root[data-screen="calendar"] .career-planner:not(.view-month) .fm-calendar-actions>*{display:flex;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:0 3px;border-radius:11px;font-size:11px}
+ html.dark .one-root[data-screen="calendar"] .career-planner .fm-calendar-actions svg{color:#7fe2e5;flex:none}
+ .one-root[data-screen="calendar"] .career-planner .planner-nav{min-height:28px!important}
+ .one-root[data-screen="calendar"] .career-planner .planner-nav h2{font-size:16px!important;font-weight:600}
+ .one-root[data-screen="calendar"] .career-planner .planner-time-scroll{height:min(50dvh,423px)!important;max-height:none!important;border-radius:14px;overflow:auto!important}
+ html.dark .one-root[data-screen="calendar"] .career-planner .planner-time-head{background:#10121b!important}
+ html.dark .one-root[data-screen="calendar"] .career-planner .planner-time-column{background-color:#1c2030!important;border-color:#363b50!important}
+ html.dark .one-root[data-screen="calendar"] .career-planner .planner-hour-labels{background:#1c2030!important}
+ html.dark .one-root[data-screen="calendar"] .career-planner.view-week .planner-event.timed-event{
+   background:color-mix(in srgb,var(--event-colour,#65d9d1) 36%,#182334)!important;
+   color:#f4f5fd!important;border:0!important;border-radius:6px!important;box-shadow:none!important;padding:4px!important;
+ }
+ .one-root[data-screen="calendar"] .career-planner.view-week .planner-event.timed-event .event-time,
+ .one-root[data-screen="calendar"] .career-planner.view-week .planner-event.timed-event small{display:none}
+ .one-root[data-screen="calendar"] .career-planner.view-week .planner-event.timed-event b{font-size:9px!important;line-height:1.15;overflow-wrap:anywhere}
+}
