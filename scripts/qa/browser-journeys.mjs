@@ -244,7 +244,7 @@ async function verifyFinance(){
   state=await waitRevision(state.revision);
   assert.equal(state.recurring.find(x=>x.id===recurring.id).active,false);
   assert.equal(await paid.isDisabled(),true,'paused bill cannot be posted');
-  await pause.click(); // current component retains the Pause aria-label in both states
+  await button(recurringRow,'Resume QA subscription').click();
   await recurringRow.getByText('Pause',{exact:true}).waitFor();
   state=await waitRevision(state.revision);
   assert.equal(state.recurring.find(x=>x.id===recurring.id).active,true);
@@ -327,7 +327,23 @@ async function verifyFinance(){
   await button(screen,'Accounts ›').click();
   await checkBalance('QA Cash',12500);
   await checkBalance('QA Bank',20500);
-  console.log('PASS finance extended UI: budgets, duplicate category rejection, commitment/posting, pause/resume, monthly rollover, savings/debt progress and isolation');
+  // Simulate a second client updating the same disposable document.
+  // A stale screen must not silently overwrite its newer revision.
+  await button(page,'‹ Financials').click();
+  await button(screen,'Set monthly budget').click();
+  await dialog.locator('[name=amount]').fill('400');
+  const newer=await call('finance',{...state,budget:31000});
+  assert.equal(newer.revision,state.revision+1);
+  await button(dialog,'Save').click();
+  await button(dialog,'Discard draft and reload').waitFor();
+  assert.equal(await button(dialog,'Save').isDisabled(),true);
+  assert.deepEqual(await finance(),newer,'stale draft cannot replace newer committed document');
+  await button(dialog,'Discard draft and reload').click();
+  await dialog.waitFor({state:'hidden'});
+  await expectSafe(29000);
+  assert.deepEqual(await finance(),newer,'reload must preserve the winning revision');
+  await capture('finance-conflict-reloaded');
+  console.log('PASS finance extended UI: budgets, duplicate category rejection, commitment/posting, pause/resume, monthly rollover, savings/debt progress, isolation and stale-write recovery');
 
 }
 
