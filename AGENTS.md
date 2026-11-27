@@ -8,6 +8,8 @@ The owner needs daily tracking restored urgently. Focus execution on the existin
 
 ## Context-efficient onboarding
 
+Read [START-HERE.md](START-HERE.md) for the current execution contract, source map and release gates. This overrides outdated sequencing in historical documents.
+
 Read [PROJECT-PREFERENCES.md](PROJECT-PREFERENCES.md) and the [current roadmap](docs/recovery/ROADMAP.md) first. These are the compact owner context and task register. Do not re-read every historical archive at the start of each session.
 
 Load additional documents only as needed:
@@ -26,7 +28,7 @@ Canonical Figma: https://www.figma.com/design/9GV08r2CopoN9JTdmjFVVJ?node-id=23-
 
 ### Figma reference cleanup (27 November 2026)
 The original page now has three separate non-active sections: archived drafts 190:4490, historical comparison boards 190:4491, and deferred desktop/tablet 190:4492. Do not implement or count these as mobile release requirements. The frame register now marks their status, including nested comparison variants. Node IDs are preserved.
-Start from index 23:2412, current Home 10:664, Academics 7:345, Financials 3:263, Training 7:908, Calendar 7:578, Tasks/Habits 10:783 and 10:913, Settings 7:1236. Nutrition 7:1056, compact layout D 133:4234 and lower scroll 139:4420 are all retained because they contain complementary or potentially overlapping approved references; resolve exact screen details against the latest decision before changing it. Do not substitute archived alternatives. Settings comparison A remains recoverable within the historical board, and the integrated Settings frame is retained. Retained does not mean every state is approved or implemented. Approved navigation 76:3340, branding 79:3727 and typography 86:3409 remain untouched. No new logo approval has been established.
+Start from index 23:2412, current Home 10:664, Academics 7:345, Financials 3:263, Training 7:908, Calendar 7:578, Tasks/Habits 10:783 and 10:913, Settings 7:1236. Nutrition 7:1056, compact layout D 133:4234 and lower scroll 139:4420 are all retained because they contain complementary or potentially overlapping approved references; resolve exact screen details against the latest decision before changing it. Do not substitute archived alternatives. Settings comparison A remains recoverable within the historical board, and the integrated Settings frame is retained. Retained does not mean every state is approved or implemented. Approved navigation 76:3340 now explicitly specifies icon-only; branding 79:3727 and typography 86:3409 remain intact. No new logo approval has been established.
 
 ## Development
 Use Node 24 and pnpm 11.25.0 for the documented QA setup. The source uses React, Vinext, Cloudflare Worker/D1/R2 and Supabase; consult the architecture document before changes.
