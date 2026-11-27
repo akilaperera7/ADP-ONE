@@ -23,7 +23,7 @@ export function AddHabit() {
     if (await save('customHabits',habit)) setOpen(false);else setError('Could not save habit. Your input is kept; retry.');
   }
   return <><button className="fm-primary" onClick={()=>{setId(uid());setError('');setOpen(true);}}>+ Add habit</button>
-    <Modal open={open} onClose={()=>{if(!busy)setOpen(false);}} title="Add habit">
+    <Modal detail="standard" figmaNode="10:1362" parentLabel="Habits" open={open} onClose={()=>{if(!busy)setOpen(false);}} title="Add habit" description="Set a repeatable goal.">
       {open&&<form onSubmit={submit}><Field label="Habit name"><input required name="name" maxLength={100}/></Field>
         <Field label="Time of day"><select name="period">{['Morning','Daytime','Evening'].map(value=><option key={value}>{value}</option>)}</select></Field>
         <Field label="Completion target"><input name="target" type="number" min="1" max="100000" defaultValue="1" required/></Field>
