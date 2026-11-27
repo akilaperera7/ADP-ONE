@@ -18,7 +18,7 @@ async function call(path,body,id=owner) {
   const r=await worker.dispatchFetch(origin+'/api/'+path,{headers:{cookie:'adp_access='+id,origin,'X-ADP-Document-Version':'2','Content-Type':'application/json','X-ADP-Expected-Account':id},...(body?{method:'POST',body:JSON.stringify(body)}:{})});
   assert.equal(r.status,200,await r.clone().text());return r.json();
 }
-let hold,started,dropWater=false;
+let hold,started,dropWater=false,dropFinance=false;
 const waterWrites=[];
 const pending=new Promise(resolve=>started=resolve);
 const page=await context.newPage();
@@ -39,6 +39,7 @@ await context.route('**/*',async route=>{
       const write=JSON.parse(req.postData());waterWrites.push(write);
       if(dropWater&&write.value.amountMl===750&&r.ok){dropWater=false;return await route.abort('failed');}
     }
+    if(dropFinance&&url.pathname==='/api/finance'&&req.method()==='POST'&&r.ok){dropFinance=false;return await route.abort('failed');}
     const responseHeaders=Object.fromEntries(r.headers);delete responseHeaders['content-encoding'];delete responseHeaders['content-length'];
     await route.fulfill({status:r.status,headers:responseHeaders,body});
   }catch(e){if(!String(e).match(/closed|disposed|intercept|canceled/i))console.error(e.message);}
@@ -343,6 +344,44 @@ async function verifyFinance(){
   await expectSafe(29000);
   assert.deepEqual(await finance(),newer,'reload must preserve the winning revision');
   await capture('finance-conflict-reloaded');
+  // Analytics must agree with the ledger; neither transfers nor forecasts are expenses.
+  await screen.getByRole('button').filter({hasText:'Spending by category'}).click();
+  const insights=page.locator('.finance-insights-screen');
+  await insights.waitFor();
+  const metric=async (name,cents)=>assert.equal((await insights.getByTestId('insights-'+name).innerText()).replace(/\s/g,''),euros(cents).replace(/\s/g,''));
+  await metric('income',5000);
+  await metric('spent',2000);
+  await metric('remaining',29000);
+  await insights.getByRole('img',{name:/Daily recorded spending/}).waitFor();
+  await capture('finance-insights');
+  const period=insights.getByLabel('Spending period');
+  await period.selectOption({index:1});
+  await insights.getByText('No recorded expenses in this month.',{exact:true}).waitFor();
+  await metric('income',0);
+  await metric('spent',0);
+  await button(insights,'‹ Financials').click();
+  await screen.waitFor();
+  // Simulate a committed write whose response is lost. Do not let a retry
+  // silently create another entry. Reload the authoritative document first.
+  await button(screen,'Add transaction').click();
+  await fillTx('Expense',bank,'0.01','QA Recovery','QA lost response');
+  dropFinance=true;
+  await button(dialog,'Save').click();
+  await button(dialog,'Discard draft and reload').waitFor();
+  assert.equal(await button(dialog,'Save').isDisabled(),true);
+  const committed=await finance();
+  assert.equal(committed.revision,newer.revision+1);
+  assert.equal(committed.transactions.filter(t=>t.note==='QA lost response').length,1);
+  assert.equal(committed.transactions.find(t=>t.note==='QA lost response').amount,1);
+  await button(dialog,'Discard draft and reload').click();
+  await dialog.waitFor({state:'hidden'});
+  await expectSafe(28999);
+  assert.deepEqual(await finance(),committed);
+  await button(screen,'Accounts ›').click();
+  await checkBalance('QA Cash',12500);
+  await checkBalance('QA Bank',20499);
+  await capture('finance-lost-response-recovered');
+  console.log('PASS finance analytics and uncertain-write recovery');
   console.log('PASS finance extended UI: budgets, duplicate category rejection, commitment/posting, pause/resume, monthly rollover, savings/debt progress, isolation and stale-write recovery');
 
 }
