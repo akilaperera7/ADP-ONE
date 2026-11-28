@@ -9,7 +9,9 @@ await mkdir(output,{recursive:true});
 const worker=await localWorker({accounts:true});
 const browser=await chromium.launch({executablePath:process.env.ADP_BROWSER,headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Europe/Rome',serviceWorkers:'block'});
-const origin='https://adp.test';
+// Local QA authentication requires the incoming request hostname to be loopback.
+// Playwright intercepts this origin; it never contacts a hosted service.
+const origin='https://localhost';
 const ownerA='fixture-a',ownerB='fixture-b';
 let owner=ownerA;
 const results=[];
