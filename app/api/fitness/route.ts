@@ -1,4 +1,3 @@
-import {stagingUser} from '@/lib/fitness/iphone-staging';
 import {env} from 'cloudflare:workers';
 import {authConfig,authenticate,changedAccount,checkOrigin,readBody,jsonResponse} from '@/lib/fitness/server-auth';
 import {AppError,initialize,loadState,saveRecord,deleteRecord} from '@/lib/fitness/repository';
@@ -14,11 +13,11 @@ export async function GET(request:Request){
  let cookies:string[]=[];
  try{
   const auth=await authenticate(request);cookies=auth.cookies;
-  if(!auth.user)return jsonResponse({configured:!!authConfig(),user:null},authConfig()?401:200,cookies);
+  if(!auth.user)return jsonResponse({configured:!!authConfig(request),user:null},authConfig(request)?401:200,cookies);
   const db=database();await initialize(db,auth.user.id,auth.user.email);
   await syncProfileImport(db,auth.user);
-  if(!stagingUser(request))await syncTrainingImports(db,auth);
-  const [data,logs]=await Promise.all([loadState(db,auth.user.id),stagingUser(request)?[]:loadNutritionLogs(auth)]);
+  await syncTrainingImports(db,auth);
+  const [data,logs]=await Promise.all([loadState(db,auth.user.id),loadNutritionLogs(auth)]);
   const logIds=new Set(logs.map(e=>e.id));
   data.entries=[...data.entries.filter(e=>!logIds.has(e.id)),...logs];
   return jsonResponse({configured:true,user:accountProfile(auth.user),data},200,cookies);
@@ -28,11 +27,11 @@ export async function POST(request:Request){
  let cookies:string[]=[];
  try{
   checkOrigin(request);const auth=await authenticate(request);cookies=auth.cookies;
-  const mismatch=changedAccount(request,auth);if(mismatch)return mismatch;if(!auth.user)return jsonResponse({error:authConfig()?'Sign in again to save your records.':'Email accounts are not connected yet.'},authConfig()?401:503,cookies);
+  const mismatch=changedAccount(request,auth);if(mismatch)return mismatch;if(!auth.user)return jsonResponse({error:authConfig(request)?'Sign in again to save your records.':'Email accounts are not connected yet.'},authConfig(request)?401:503,cookies);
   const body=await readBody(request);
   if(typeof body?.collection!=='string'||!['save','delete'].includes(body?.action))throw new AppError('Invalid action.');
   const db=database();await initialize(db,auth.user.id,auth.user.email);
-  if(body.collection==='entries'&&!stagingUser(request)){
+  if(body.collection==='entries'){
    const data=await loadState(db,auth.user.id);
    const id=body.action==='delete'?body.id:body.value?.id;
    // Align writes with the merged read precedence. Never resurrect a hidden
