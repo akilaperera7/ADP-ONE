@@ -25,6 +25,7 @@ titles = {A: f'QA WebKit A {nonce}', B: f'QA WebKit B {nonce}'}
 checks = []
 console_errors = []
 page_errors = []
+network_errors = []
 metrics = []
 
 
@@ -90,6 +91,8 @@ def capture_layout(page, name):
     page.evaluate('document.fonts.ready')
     page.evaluate('window.scrollTo(0, 0)')
     page.screenshot(path=str(OUT / (name + '.png')), animations='disabled')
+    if WIDTH == 390:
+        page.screenshot(path=str(OUT / (name + '-full.png')), full_page=True, animations='disabled')
     dimensions = page.evaluate("""() => ({
         viewport: innerWidth, width: document.documentElement.scrollWidth,
         height: document.documentElement.scrollHeight
@@ -114,7 +117,7 @@ def capture_layout(page, name):
     pass_check(f'{name}: {WIDTH}px layout, dock bounds and touch target dimensions')
 
 
-def mobile_journeys(page):
+def mobile_journeys(page, context):
     dock = page.get_by_role('navigation', name='Main navigation')
     def navigate(label, route, selector):
         dock.get_by_role('button', name=label, exact=True).tap()
@@ -140,7 +143,17 @@ def mobile_journeys(page):
     navigate('Home', 'home', '.fm-actions')
     page.get_by_role('button', name='Log nutrition', exact=True).filter(visible=True).first.tap()
     expect(page.locator('[data-screen="nutrition"]')).to_be_visible()
+    # Quick log intentionally opens a modal; background navigation is inert.
+    dialog = page.get_by_role('dialog')
+    expect(dialog.get_by_role('heading', name='Log food', exact=True)).to_be_visible()
+    expect(dock).to_have_count(0)
+    page.screenshot(path=str(OUT / 'nutrition-quick-log.png'), animations='disabled')
+    before = fitness(context, A)['entries']
+    dialog.get_by_role('button', name='Close', exact=True).tap()
+    expect(dialog).to_be_hidden()
+    assert fitness(context, A)['entries'] == before, 'Dismissal unexpectedly saved a food entry'
     capture_layout(page, 'nutrition-entry')
+    pass_check('Quick nutrition modal dismissal restores dock without writing')
     page.goto(BASE + '/#settings')
     expect(page.locator('[data-screen="settings"] .fm-settings').first).to_be_visible()
     capture_layout(page, 'settings')
@@ -150,6 +163,24 @@ def mobile_journeys(page):
     page.go_back()
     expect(page.locator('[data-screen="settings"]')).to_be_visible()
     pass_check('Browser back restores Settings after Home navigation')
+    page.locator('.fm-settings').get_by_role('link', name='Appearance', exact=False).tap()
+    theme = page.get_by_role('region', name='Theme')
+    expect(theme).to_be_visible()
+    for color in ('Dark', 'Light'):
+        choice = theme.get_by_role('button', name=color, exact=False)
+        choice.tap()
+        expect(choice).to_have_attribute('aria-pressed', 'true')
+        page.reload()
+        expect(choice).to_have_attribute('aria-pressed', 'true')
+        assert fitness(context, A)['targets']['theme'] == color.lower()
+        capture_layout(page, 'appearance-' + color.lower())
+        navigate('Home', 'home', '.fm-actions')
+        capture_layout(page, 'home-' + color.lower())
+        page.goto(BASE + '/#settings-preferences')
+        expect(theme).to_be_visible()
+        pass_check(f'{color} appearance persists through reload and server read')
+    theme.get_by_role('button', name='Dark', exact=False).tap()
+    expect(theme.get_by_role('button', name='Dark', exact=False)).to_have_attribute('aria-pressed', 'true')
     assert not page_errors, f'Uncaught browser exceptions: {page_errors}'
 
 
@@ -167,6 +198,8 @@ with sync_playwright() as p:
         def observe(page):
             page.on('pageerror', lambda error: page_errors.append(str(error)))
             page.on('console', lambda message: console_errors.append(message.text) if message.type == 'error' else None)
+            page.on('requestfailed', lambda request: network_errors.append({'url': request.url, 'failure': request.failure}) if request.url.startswith(BASE + '/') else None)
+            page.on('response', lambda response: network_errors.append({'url': response.url, 'status': response.status}) if response.url.startswith(BASE + '/') and response.status >= 400 else None)
         context.on('page', observe)
         context.route('**/*', lambda route: route.continue_() if
                       route.request.url.startswith(BASE + '/') else route.abort())
@@ -209,7 +242,7 @@ with sync_playwright() as p:
         assert sum(t['id'] == task_id and t['completed'] for t in data) == 1
         assert all(t['title'] != titles[B] for t in data)
         pass_check('Switch back restores A and confirms stale delete did not change A')
-        mobile_journeys(first)
+        mobile_journeys(first, context)
         status = 'PASS'
     except Exception:
         for index, failed_page in enumerate(context.pages if 'context' in locals() else []):
@@ -222,5 +255,5 @@ with sync_playwright() as p:
         (OUT / 'report.json').write_text(json.dumps({'status': status, 'engine': 'webkit',
             'engineVersion': browser.version, 'fixture': 'disposable local account preview',
             'checks': checks, 'viewport': [WIDTH, HEIGHT], 'metrics': metrics,
-            'consoleErrors': console_errors, 'pageErrors': page_errors, 'physicalSafari': 'NOT RUN'}, indent=2), encoding='utf-8')
+            'consoleErrors': console_errors, 'pageErrors': page_errors, 'networkErrors': network_errors, 'physicalSafari': 'NOT RUN'}, indent=2), encoding='utf-8')
         browser.close()
