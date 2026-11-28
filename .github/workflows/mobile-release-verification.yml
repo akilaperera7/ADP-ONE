@@ -101,21 +101,21 @@ jobs:
             exit 1
           fi
           grep -F 'Use only the disposable' "$RUNNER_TEMP/guard.log"
-          node local-preview/serve.mjs --accounts > "$RUNNER_TEMP/adp-evidence/preview.log" 2>&1 &
-          pid=$!
-          trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:8374/staging-accounts | grep -Fq 'Closing the server clears both accounts.'; then break; fi
-            sleep 1
-          done
-          curl -fsS http://127.0.0.1:8374/staging-accounts | grep -Fq 'Closing the server clears both accounts.'
           grep -Fq ADP_VIEWPORT_WIDTH scripts/qa/webkit-account-cookie.py || { echo "::error::Agent 06 width matrix missing"; exit 1; }
           failed=0
           for width in 320 390 402; do
-            if ! ADP_VIEWPORT_WIDTH="$width" ADP_BASE_URL=http://127.0.0.1:8374 ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/webkit-$width" "$py" scripts/qa/webkit-account-cookie.py 2>&1 | tee "$RUNNER_TEMP/adp-evidence/webkit-$width.log"; then
-              echo "::error::WebKit failed at ${width}px"
-              failed=1
-            fi
+            (
+              set -euo pipefail
+              node local-preview/serve.mjs --accounts > "$RUNNER_TEMP/adp-evidence/preview-$width.log" 2>&1 &
+              pid=$!
+              trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+              for i in $(seq 1 60); do
+                if curl -fsS http://127.0.0.1:8374/staging-accounts | grep -Fq 'Closing the server clears both accounts.'; then break; fi
+                sleep 1
+              done
+              curl -fsS http://127.0.0.1:8374/staging-accounts | grep -Fq 'Closing the server clears both accounts.' || exit 1
+              ADP_VIEWPORT_WIDTH="$width" ADP_BASE_URL=http://127.0.0.1:8374 ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/webkit-$width" "$py" scripts/qa/webkit-account-cookie.py 2>&1 | tee "$RUNNER_TEMP/adp-evidence/webkit-$width.log"
+            ) || { echo "::error::WebKit failed at ${width}px"; failed=1; }
           done
           exit "$failed"
       - name: Record scope
