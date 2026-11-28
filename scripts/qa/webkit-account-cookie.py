@@ -160,8 +160,11 @@ def verify_focus(page, context):
     assert len(records) == 1 and records[0]['seconds'] >= 1 and records[0]['source'] == 'timer', records
     overlay.get_by_role('button', name='Exit focus view').tap()
     expect(overlay).to_be_hidden()
-    page.reload()
-    assert [x for x in fitness(context, A)['studySessions'] if x['subject'] == subject] == records
+    with page.expect_response(lambda response: response.url == BASE + '/api/fitness' and response.request.method == 'GET') as restored:
+        page.reload()
+    workspace = restored.value.json()
+    assert workspace['user']['id'] == A
+    assert [x for x in workspace['data']['studySessions'] if x['subject'] == subject] == records
     pass_check('Focus timer start, pause, resume, finish and persisted single session')
 
 
@@ -177,8 +180,8 @@ def verify_food(page, context):
         headers={'Origin': BASE, 'X-ADP-Expected-Account': A, 'Content-Type': 'application/json'},
         data=json.dumps({'action': 'save', 'collection': 'foods', 'value': food}))
     assert response.status == 200, f'Food seed status {response.status}'
-    page.goto(BASE + '/#nutrition')
-    page.reload()
+    # Load the seeded workspace in a single document navigation.
+    page.goto(BASE + '/?fixture=' + nonce + '#nutrition')
     def open_diary():
         page.get_by_role('button', name='Open food diary for ', exact=False).tap()
         expect(page.get_by_role('heading', name='Food diary', exact=True)).to_be_visible()
