@@ -119,3 +119,16 @@ html.dark .one-root[data-screen="calendar"] .career-planner.view-week .planner-e
   padding:0 !important; gap:0; min-height:0 !important; border-width:0 !important;
 }
 .career-planner .planner-event.timed-event.compact-timed-event b {line-height:1;}
+
+/* V11-02: reference Calendar text contrast. Override legacy pearl palette on
+   the actual glyphs, not only their parent; keep shared theme and dock intact. */
+@media (max-width:767px) {
+ html.dark .one-root[data-screen="calendar"] .career-planner .planner-hour-labels > span,
+ html.dark .one-root[data-screen="calendar"] .career-planner .planner-zone,
+ html.dark .one-root[data-screen="calendar"] .career-planner .fm-month-heading > span {color:#a4adbf!important;opacity:1}
+ html.light .one-root[data-screen="calendar"] .career-planner .planner-hour-labels > span,
+ html.light .one-root[data-screen="calendar"] .career-planner .planner-zone,
+ html.light .one-root[data-screen="calendar"] .career-planner .fm-month-heading > span {color:#465a73!important;opacity:1}
+ html.light .one-root[data-screen="calendar"] .career-planner .planner-hour-labels {background:#edf3f7!important}
+ html.light .one-root[data-screen="calendar"] .career-planner .planner-time-head {background:#edf3f7!important}
+}
