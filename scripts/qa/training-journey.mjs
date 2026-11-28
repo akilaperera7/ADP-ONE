@@ -10,18 +10,27 @@ export async function verifyTraining({page,call,route,capture,ownerA,ownerB,swit
   const plan={id:planId,name:'QA Training',description:'Synthetic regression fixture',days:[0,1,2,3,4,5,6],cardioMinutes:0,exercises:[{id:'agent03-slot',exerciseId:exercise.id,sets:2,reps:10,weight:0,rest:120,notes:'QA exercise notes',rpe:null,rir:null}]};
   await call('fitness',{action:'save',collection:'routines',value:plan},ownerA);
   await route('training');
-  await page.getByRole('button',{name:'QA Training',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Training',exact:true}).waitFor();
   await capture('agent03-training');
-  await page.getByRole('button',{name:'Open workout plan',exact:true}).click();
+  // Select our exact fixture plan rather than relying on whichever routine is featured.
+  await route('training-tools?routine='+encodeURIComponent(planId));
+  await page.getByRole('heading',{name:'QA Training',exact:true}).waitFor();
   await capture('agent03-plan');
   await page.getByRole('button',{name:'Start workout',exact:true}).click();
   const weight=page.getByRole('textbox',{name:exercise.name+', set 1, weight kg',exact:true});
   const reps=page.getByRole('textbox',{name:exercise.name+', set 1, reps',exact:true});
   await weight.fill('40');await reps.fill('8');
-  await page.getByRole('checkbox',{name:exercise.name+', set 1, complete',exact:true}).check();
+  const completed=page.getByRole('checkbox',{name:exercise.name+', set 1, complete',exact:true});
+  await completed.click();
+  assert.equal(await completed.getAttribute('aria-checked'),'true');
   await page.getByLabel('Rest timer',{exact:true}).waitFor();
   await capture('agent03-active-workout');
   await page.getByRole('button',{name:'Skip',exact:true}).click();
+  // Establish a confirmed active revision before deliberately entering an invalid field.
+  // This makes the reload test independent of the autosave debounce/initial POST timing.
+  await page.getByText('All changes saved',{exact:true}).waitFor({timeout:20000});
+  const activeBeforeReload=(await state()).workouts.filter(w=>w.templateId===planId&&w.status==='active');
+  assert.equal(activeBeforeReload.length,1);
   await page.getByRole('button',{name:'Workout options',exact:true}).click();
   await page.getByText('Show optional RPE and RIR',{exact:true}).click();
   await page.keyboard.press('Escape');
@@ -41,6 +50,7 @@ export async function verifyTraining({page,call,route,capture,ownerA,ownerB,swit
   const finished=(await state()).workouts.filter(w=>w.templateId===planId);
   assert.equal(finished.length,1,'Completion must not duplicate the session');
   assert.equal(finished[0].status,'completed');
+  assert.equal(finished[0].id,activeBeforeReload[0].id,'Reload/finish must reuse the original workout identity');
   const sets=finished[0].exercises.flatMap(e=>e.sets).filter(s=>s.completed);
   assert.equal(sets.length,1);
   assert.equal(sets[0].weight*sets[0].reps,320);
@@ -62,8 +72,8 @@ export async function verifyTraining({page,call,route,capture,ownerA,ownerB,swit
   assert.equal(await page.getByText('QA Training',{exact:true}).count(),0);
   await switchOwner(ownerA);
   await route('training');
-  await page.getByRole('button',{name:'QA Training',exact:true}).waitFor();
-  await page.getByRole('button',{name:'Open workout plan',exact:true}).click();
+  await route('training-tools?routine='+encodeURIComponent(planId));
+  await page.getByRole('heading',{name:'QA Training',exact:true}).waitFor();
   await page.getByRole('button',{name:'Start workout',exact:true}).click();
   await page.getByText('All changes saved',{exact:true}).waitFor({timeout:20000});
   await page.getByRole('button',{name:'Workout options',exact:true}).click();
