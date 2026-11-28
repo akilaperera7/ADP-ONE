@@ -63,3 +63,25 @@ Agent 05 (#16): finance conflict/retry browser gate remains; no finance code edi
 Agent 06 (#17): extend browser acceptance for expiry and cross-tab logout; new tests supplement not replace WebKit.
 Agent 09: confirm binding isolation, ingress header trust, migration state and multi-store recovery.
 Agent 10 (#11): integrate this branch only after scoped review and authoritative CI; retain remaining live release gates. No merge or deployment by Agent 07.
+
+## Issue #30 — hosted authentication release blocker (2026-11-28 follow-up)
+
+Source-level blocker FIXED; hosted acceptance remains OPEN. Continued PR #22 from 8527a6355ee9bf9cb47d5f49ece3312994467524, latest combined reference at assignment 0c83b006895db513207b719123ddd5bdb3ea1cf6 (draft #21). Do not replay old fixes. Code/test tip 44e745c6332bc2c60bb3ec17d8027a99e9e03daf. This section supersedes earlier description of the historical staging bypass.
+
+Root cause: app/page.tsx redirected the historical hostname to the fixture chooser; server-auth.ts and app/api/auth/route.ts selected fixture identity and blocked real login/logout; app/api/fitness/route.ts bypassed nutrition Supabase and training imports for that identity. The legacy chooser also trusted a hosting identity header or QA key.
+
+Corrections: remove hostname-dependent page redirect, auth/session overrides and data routing; retired /api/staging returns 404 on GET and POST, sets no cookies. Former fixture helper exports are inert, for compatibility with any stale imports. Real authentication now follows the normal Supabase path regardless of hostname, and authenticated nutrition/import routing is unchanged from ordinary real-user behavior. Local mock provider still requires explicit ADP_LOCAL_QA=1, configured loopback provider URL and loopback incoming request URL at auth entry points; a forged Host header alone does not enable it. Local preview /staging-accounts and scripts/qa/local-worker.mjs remain unchanged. Do not set local QA bindings in hosted environment. Historical fixture records are not migrated, deleted or mapped to real owners.
+
+Fresh PASS: 24/24 focused Node tests, zero fail/skip, Node 22.16.0 / globally installed TypeScript 5.8.3; includes original 19 and five new cases. Actual committed source executed with fixture runtime/provider; retired helper/route executed, main page/auth action/nutrition route checked statically. No real provider requests or records. Exact Git blob matches verified:
+- server-auth.ts 7526a86c5d9b869550555eacce67d0110cffb537
+- iphone-staging.ts b0865b554002ef6c4096598052304f4749cdcb67
+- app/page.tsx 2238dc8ae3fda0ce44cc222716bcc996b762fd36
+- app/api/staging/route.ts 24e3aaa0164a151108b1fe7f68aeaaca31b1e44f
+- app/api/auth/route.ts 6cf03eb162767ea1cd097057030847ef92f3a678
+- app/api/fitness/route.ts 52e8f899ed59d3cc5865523793f4bef2f9fc9f07
+- tests/auth-session-recovery.test.mjs 191eccb8f57598aa2421e9a6c86ceea394c39c18
+- existing private-files.ts c844f576ea5990a18dc6310c962b30981ee622f3 (unchanged)
+
+Five additional checks: hosted requests with old fixture cookie/headers cannot authenticate even under loopback QA config; historical hostname with hosted provider config rejects fixture-only cookies and validates provider token through mocked user endpoint; local mock requires opt-in and loopback URL; both retired chooser methods and helper cannot grant identity; source routes contain no old fixture overrides and restore nutrition/import path.
+
+NOT RUN: actual login POST/logout POST, full pinned typecheck/build/Node/Worker/WebKit regression on this SHA, real HTTPS session expiry or cross-tab switching, live owner isolation and staging migration/backup checks. Private git DNS still unavailable and zod/pnpm unavailable in this container. No Actions runs returned for code/test head by connector; do not equate isolated PASS with release CI. Agent 08 must run existing canonical workflow after Agent 10 integrates all #22 source/test changes. Agent 09 must restore existing private Sites access, verify real provider config and isolated bindings without QA flag, then test hosted sign-in with two disposable accounts. Issue #30 remains open until live acceptance. No production settings, data, main or deployment changes.
