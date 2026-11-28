@@ -19,12 +19,12 @@ function compile(name,replacements){
  const out=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
  writeFileSync(join(dir,name+'.mjs'),out);
 }
-compile('server-auth',[["'./iphone-staging'","'./runtime.mjs'"],["'cloudflare:workers'","'./runtime.mjs'"],["'./repository'","'./runtime.mjs'"]]);
+compile('server-auth',[["'cloudflare:workers'","'./runtime.mjs'"],["'./repository'","'./runtime.mjs'"]]);
 compile('private-files',[["'./server-auth'","'./server-auth.mjs'"],["'cloudflare:workers'","'./runtime.mjs'"],["'./repository'","'./runtime.mjs'"]]);
-const {authenticate,changedAccount,jsonResponse}=await import(pathToFileURL(join(dir,'server-auth.mjs')));
+const {authenticate,authConfig,changedAccount,jsonResponse}=await import(pathToFileURL(join(dir,'server-auth.mjs')));
 const {files}=await import(pathToFileURL(join(dir,'private-files.mjs')));
 const {env}=await import(pathToFileURL(join(dir,'runtime.mjs')));
-const request=(cookie='adp_access=old; adp_refresh=refresh',headers={})=>new Request('https://app.example.test/api/course-uploads',{headers:{cookie,...headers}});
+const request=(cookie='adp_access=old; adp_refresh=refresh',headers={})=>new Request('http://127.0.0.1:8374/api/course-uploads',{headers:{cookie,...headers}});
 const fixtureUser={id:'fixture-a',email:'fixture-a@example.test'};
 const refreshed={access_token:'fresh',refresh_token:'rotated',expires_in:3600,user:fixtureUser};
 function provider(t,handler){const seen=[];t.mock.method(globalThis,'fetch',async(url,init)=>{const u=new URL(url);assert.equal(u.origin,'http://127.0.0.1:9009');seen.push(u.pathname);return handler(u,init);});return seen;}
@@ -77,4 +77,58 @@ test('private file failure after refresh still returns both rotated cookies',asy
   assert.match(cookies,/adp_access=fresh/);assert.match(cookies,/adp_refresh=rotated/);
   assert.match(r.headers.get('cache-control'),/no-store/);
  }finally{delete env.DB;}
+});
+
+test('hosted fixture headers and cookies cannot authenticate, even with local QA binding',async t=>{
+ const seen=provider(t,()=>{assert.fail('hosted request must not contact local provider');});
+ const hosted=new Request('https://adp-one-iphone-staging.chatackhiieng.chatgpt.site/api/fitness',{headers:{cookie:'adp_stage_profile=akila-test; adp_access=fixture-a','oai-authenticated-user-id':'forged','X-ADP-Staging-Test':'fixture'}});
+ assert.equal(authConfig(hosted),null);
+ assert.deepEqual(await authenticate(hosted),{user:null,cookies:[]});
+ assert.deepEqual(seen,[]);
+});
+test('historical hosted hostname uses real provider identity and ignores fixture cookies',async t=>{
+ const old=env.SUPABASE_URL;env.SUPABASE_URL='https://fixture-project.supabase.co';
+ try{
+  const host='https://adp-one-iphone-staging.chatackhiieng.chatgpt.site/api/fitness';
+  const headers={cookie:'adp_stage_profile=akila-test','oai-authenticated-user-id':'forged','X-ADP-Staging-Test':'fixture'};
+  const seen=[];
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+   seen.push(url);assert.equal(url,'https://fixture-project.supabase.co/auth/v1/user');
+   assert.equal(init.headers.Authorization,'Bearer provider-token');
+   return Response.json(fixtureUser);
+  });
+  assert.deepEqual(await authenticate(new Request(host,{headers})),{user:null,cookies:[]});
+  assert.equal(seen.length,0);
+  const a=await authenticate(new Request(host,{headers:{...headers,cookie:headers.cookie+'; adp_access=provider-token'}}));
+  assert.equal(a.user.id,fixtureUser.id);assert.equal(a.accessToken,'provider-token');assert.equal(seen.length,1);
+ }finally{env.SUPABASE_URL=old;}
+});
+test('local provider requires explicit QA opt-in and loopback request, never Host header alone',async()=>{
+ const old=env.ADP_LOCAL_QA;
+ try{
+  delete env.ADP_LOCAL_QA;assert.equal(authConfig(request()),null);
+  env.ADP_LOCAL_QA='1';assert.ok(authConfig(request()));
+  assert.ok(authConfig(new Request('http://localhost/api/fitness')));
+  assert.equal(authConfig(new Request('https://hosted.example.test/api/fitness',{headers:{host:'localhost'}})),null);
+ }finally{env.ADP_LOCAL_QA=old;}
+});
+test('retired fixture helper and chooser are inert for hosted and local requests',async()=>{
+ function load(path,name){
+  const out=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+  const target=join(dir,name+'.mjs');writeFileSync(target,out);return import(pathToFileURL(target));
+ }
+ const old=await load('lib/fitness/iphone-staging.ts','retired');
+ const route=await load('app/api/staging/route.ts','retired-route');
+ for(const url of ['https://'+old.stagingHost+'/api/staging','http://127.0.0.1:8374/api/staging']){
+  const r=new Request(url,{headers:{cookie:'adp_stage_profile=akila-test','oai-authenticated-user-id':'forged','X-ADP-Staging-Test':'fixture'}});
+  assert.equal(old.stageAccess(r),false);assert.equal(old.stagingTestClient(r),false);assert.equal(old.stagingUser(r),null);
+  for(const response of [route.GET(r),route.POST(r)]){assert.equal(response.status,404);assert.equal(response.headers.get('set-cookie'),null);}
+ }
+});
+test('page, auth action and nutrition routes no longer contain fixture overrides',()=>{
+ for(const path of ['app/page.tsx','app/api/auth/route.ts','app/api/fitness/route.ts','lib/fitness/server-auth.ts']){
+  const source=readFileSync(path,'utf8');assert.doesNotMatch(source,/stagingHost|stagingUser|stageAccess|adp_stage_profile|\/api\/staging/);
+ }
+ const auth=readFileSync('app/api/auth/route.ts','utf8');assert.match(auth,/authConfig\(request\)/);
+ const fitness=readFileSync('app/api/fitness/route.ts','utf8');assert.match(fitness,/loadNutritionLogs\(auth\)/);assert.match(fitness,/syncTrainingImports\(db,auth\)/);
 });
