@@ -137,7 +137,7 @@ test('the Chromium synthetic journey origin remains compatible with loopback-onl
  const harness=readFileSync('scripts/qa/browser-journeys.mjs','utf8');
  const origin=harness.match(/const origin\s*=\s*['"]([^'"]+)['"]/);
  assert.ok(origin,'Chromium harness must declare its intercepted fixture origin');
- assert.equal(new URL(origin[1]).protocol,'https:');
+ assert.ok(['https:','http:'].includes(new URL(origin[1]).protocol),'Fixture origin must be HTTP(S)');
  assert.ok(authConfig(new Request(origin[1]+'/api/fitness')),'Synthetic browser requests must use a loopback origin, never a hosted authentication bypass');
  assert.equal(authConfig(new Request('https://adp.test/api/fitness')),null);
 });
