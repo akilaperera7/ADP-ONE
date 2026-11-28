@@ -122,8 +122,15 @@ async function verifyFinance(){
     await dialog.locator('[name=category]').fill(category);
     await dialog.locator('[name=note]').fill(note);
   };
+  const assertEditorBounds=async()=>{
+    const geometry=await dialog.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,viewportWidth:innerWidth,viewportHeight:innerHeight,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,translate:s.translate,transform:s.transform};});
+    try{
+      assert(Math.abs(geometry.left)<=1&&Math.abs(geometry.top)<=1&&Math.abs(geometry.right-geometry.viewportWidth)<=1&&Math.abs(geometry.bottom-geometry.viewportHeight)<=1,'Finance editor must fit viewport: '+JSON.stringify(geometry));
+    }catch(e){await page.screenshot({path:output+'/finance-editor-bounds-failure.png',animations:'disabled'});await writeFile(output+'/finance-editor-bounds-failure.json',JSON.stringify(geometry,null,2));throw e;}
+  };
   const saveTx=async previous=>{
-    await button(dialog,'Save').click();
+    await assertEditorBounds();
+    try{await button(dialog,'Save').click();}catch(e){await page.screenshot({path:output+'/finance-save-failure.png',animations:'disabled'});throw e;}
     await dialog.waitFor({state:'hidden'});
     return waitRevision(previous);
   };
@@ -209,6 +216,8 @@ async function verifyFinance(){
   };
   await button(screen,'Set monthly budget').click();
   await dialog.locator('[name=amount]').fill('300');
+  await assertEditorBounds();
+  await capture('finance-budget-editor');
   state=await saveTx(state.revision);
   assert.equal(state.budget,30000);
   await expectSafe(30000);
