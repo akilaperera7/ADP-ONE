@@ -3,6 +3,7 @@ import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {localWorker} from './local-worker.mjs';
+import {verifyTraining} from './training-journey.mjs';
 const {chromium}=await import(process.env.ADP_PLAYWRIGHT?pathToFileURL(process.env.ADP_PLAYWRIGHT).href:'playwright-core');
 const output=resolve(process.env.ADP_EVIDENCE??'screenshots/integration');
 await mkdir(output,{recursive:true});
@@ -540,7 +541,12 @@ async function runJourneys(){
   }
 }
 try {
-  if(process.argv.includes('--finance-only')){
+  if(process.argv.includes('--training-only')){
+    owner=ownerA;
+    await call('fitness',undefined,ownerA);
+    await call('fitness',undefined,ownerB);
+    await verifyTraining({page,call,route,capture,ownerA,ownerB,switchOwner:async id=>{owner=id;await page.reload();await page.locator('[data-screen]').waitFor();}});
+  } else if(process.argv.includes('--finance-only')){
     owner=ownerB;
     await call('fitness',undefined,ownerA);
     await call('fitness');
