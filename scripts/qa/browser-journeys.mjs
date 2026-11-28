@@ -150,27 +150,39 @@ async function runJourneys(){
   await page.getByRole('button',{name:'Details',exact:true}).click();await page.locator('input[name=goal]').fill('240');
   await page.getByRole('button',{name:'Save course details'}).click();
   await page.getByText('Saved',{exact:true}).first().waitFor();
-  for(const module of ['Academics','Home']){
-    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:module,exact:true}).click();
-    await page.getByText(/Weekly course goals: 0 \/ 240 minutes/).filter({visible:true}).waitFor();await capture(module.toLowerCase()+'-goal');
-  }
+  // Course detail intentionally has no dock when the editor is clean.
+  assert.equal(await page.getByRole('navigation',{name:'Main navigation'}).isVisible(),false);
+  await page.getByRole('link',{name:'‹ Courses',exact:true}).click();
+  await page.waitForFunction(()=>location.hash==='#academic-courses');
+  await page.getByRole('heading',{name:'Courses',exact:true}).waitFor();
+  await page.getByRole('button',{name:'‹ Academics',exact:true}).click();
+  await page.waitForFunction(()=>location.hash==='#academics');
+  await page.locator('.fm-academics:visible').waitFor();
+  await page.getByText(/Weekly course goals: 0 \/ 240 minutes/).filter({visible:true}).waitFor();await capture('academics-goal');
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Home',exact:true}).click();
+  await page.getByText(/Weekly course goals: 0 \/ 240 minutes/).filter({visible:true}).waitFor();await capture('home-goal');
+  assert.equal((await call('courses?subject=Control%20lab')).weeklyGoalMinutes,240);
   console.log('PASS edited weekly course goal 120 → 240 minutes through the form, persisted in both modules');
   await route('course?subject=Control%20lab&setup=1');await page.locator('input[name=goal]').fill('310');
   await page.getByRole('button',{name:'Notes',exact:true}).click();
+  await page.getByRole('button',{name:/Original notes/}).click();
   await page.getByLabel('Course notes',{exact:true}).fill('Keep this unsaved draft');
   let prompted=0;
   const keep=async d=>{prompted++;await d.dismiss();};
   page.on('dialog',keep);
   await page.evaluate(()=>history.back());
   await page.waitForFunction(()=>location.hash.startsWith('#course')&&document.querySelector('textarea')?.value.includes('unsaved'));
-  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Training'}).click();
+  await page.getByRole('link',{name:'‹ Courses',exact:true}).click();
   assert.equal(await page.getByLabel('Course notes',{exact:true}).inputValue(),'Keep this unsaved draft');
   assert.equal(prompted,2);
   page.off('dialog',keep);page.once('dialog',d=>d.accept());
-  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Academics'}).click();
-  await page.locator('.fm-academics').waitFor();
+  await page.getByRole('link',{name:'‹ Courses',exact:true}).click();
+  await page.waitForFunction(()=>location.hash==='#academic-courses');
+  await page.getByRole('heading',{name:'Courses',exact:true}).waitFor();
+  await page.getByRole('button',{name:'‹ Academics',exact:true}).click();
+  await page.locator('.fm-academics:visible').waitFor();
   assert.equal((await call('courses?subject=Control%20lab')).notes,'');
-  console.log('PASS dirty note survives rejected history back and dock navigation; confirmed discard releases route');
+  console.log('PASS dirty note survives rejected history back and course back navigation; confirmed discard releases route');
   await route('my-tasks-analytics');await page.getByRole('heading',{name:'Productivity overview'}).waitFor();await capture('analytics');
   await route('my-tasks-progress');await page.getByText('Your study rhythm',{exact:true}).waitFor();await capture('study-progress');
   console.log('PASS Analytics and legacy study-progress deep links resolved independently');
