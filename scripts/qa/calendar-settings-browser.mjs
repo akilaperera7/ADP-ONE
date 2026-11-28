@@ -5,6 +5,13 @@ export async function verifyCalendarSettingsBrowser({page,route,call,capture,day
  const title='Agent 04 synthetic calendar event',edited=title+' edited';
  await route('calendar');
  const views=page.getByLabel('Calendar view',{exact:true});
+ async function openAgenda(){
+  const prefs=page.locator('.fm-calendar-actions').getByRole('button',{name:'Prefs',exact:true});
+  await prefs.waitFor({state:'visible'});
+  if(await prefs.getAttribute('aria-expanded')!=='true')await prefs.click();
+  await page.locator('.fm-calendar-options').getByRole('button',{name:'Agenda',exact:true}).click();
+  await page.locator('.planner-agenda-view').waitFor();
+ }
  await views.getByRole('button',{name:'Day',exact:true}).click();
  await page.locator('.fm-calendar-actions').getByRole('button',{name:'Event',exact:true}).click();
  const dialog=page.getByRole('dialog');
@@ -17,13 +24,13 @@ export async function verifyCalendarSettingsBrowser({page,route,call,capture,day
  await dialog.waitFor({state:'hidden'});
  const stored=(await call('fitness')).data.studyEvents.find(e=>e.title===title);
  assert.ok(stored);assert.equal(stored.startTime,'21:00');assert.equal(stored.endTime,'21:15');
- await views.getByRole('button',{name:'Agenda',exact:true}).click();
+ await openAgenda();
  await page.locator('.planner-agenda-event').filter({hasText:title}).click();
  await dialog.getByLabel('Title',{exact:true}).fill(edited);
  await dialog.getByRole('button',{name:'Save event',exact:true}).click();
  await dialog.waitFor({state:'hidden'});
  assert.equal((await call('fitness')).data.studyEvents.find(e=>e.id===stored.id)?.title,edited);
- await page.reload();await views.getByRole('button',{name:'Agenda',exact:true}).click();
+ await page.reload();await openAgenda();
  await page.locator('.planner-agenda-event').filter({hasText:edited}).click();
  page.once('dialog',d=>d.accept());
  await dialog.getByRole('button',{name:'Delete',exact:true}).click();
