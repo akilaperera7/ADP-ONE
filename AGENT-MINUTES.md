@@ -205,3 +205,10 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - PASS: read-only Supabase metadata RLS and owner policies for both public tables; security advisor warns leaked-password protection disabled; broad nutrition grants need separate least-privilege review. No personal records read or written.
 - Recovery is D1-only, not a full multi-store backup; actual staging binding, scanner, ingress trust, migration state, live two-account login and rollback remain blockers. No deployment or merge.
 - Next: Agent 08/10 run consolidated pinned CI including new regression; Agent 05/06 verify finance and WebKit journeys; Agent 09 establish isolated HTTPS and backups; owner verify existing accounts by personal sign-in only after staging passes.
+
+### 2026-11-28 — Agent 07 / issue #30 hosted auth blocker
+- Status: SOURCE FIXED, live gate OPEN. Continued #22 from 8527a6355; combined reference #21 0c83b006895db513207b719123ddd5bdb3ea1cf6. Code/test tip 44e745c6332bc2c60bb3ec17d8027a99e9e03daf.
+- Removed hosted fixture auth/page redirect/nutrition routing; retired chooser returns 404, former helper inert. Local QA mock provider requires explicit flag and loopback request/provider; local preview chooser unchanged.
+- PASS 24/24 exact-blob-matched focused tests (19 existing, 5 new), Node 22.16.0 / TS 5.8.3. Forged fixture identity denied; hosted provider path exercised with mocked responses, not real auth. Source routes inspected. Seven scoped source/test files changed relative to previous #22 tip.
+- NOT RUN: pinned full CI/build/Worker/WebKit, actual login/logout POST and live HTTPS session/account tests. GitHub clone DNS blocked; zod/pnpm absent. No new workflow or live deployment.
+- No production, personal records, migrations, permissions or main changes. Do not map historical fixture records to real accounts. Handover docs/handover/final-07.md updated. Agents 09/10 notified on #18/#21; integrate #22 then canonical exact-SHA CI and isolated staging smoke. Keep #30 open until acceptance.
