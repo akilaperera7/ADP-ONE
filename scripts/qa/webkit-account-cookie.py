@@ -85,7 +85,7 @@ def choose(page, owner, other=None):
         assert switched.value.json()['user']['id'] == owner
 
 
-def capture_layout(page, name):
+def capture_layout(page, name, settings_back=None):
     screen = page.locator('[data-screen]')
     expect(screen).to_be_visible()
     page.evaluate('document.fonts.ready')
@@ -101,6 +101,23 @@ def capture_layout(page, name):
     assert dimensions['viewport'] == WIDTH, f'{name}: unexpected viewport {dimensions}'
     assert dimensions['width'] <= WIDTH, f'{name}: horizontal overflow {dimensions}'
     dock = page.get_by_role('navigation', name='Main navigation')
+    if settings_back is not None:
+        # Mobile Settings is deliberately dockless (figma-mobile.css).
+        expect(screen).to_have_attribute('data-screen', 'settings' if settings_back == 'Home' else 'settings-detail')
+        expect(page.locator('.one-tabbar')).to_be_hidden()
+        expect(dock).to_have_count(0)
+        header = page.locator('.v2-brandbar .settings-header-back')
+        expect(header).to_have_text('‹ ' + settings_back)
+        expect(header).to_be_visible()
+        bounds = header.bounding_box()
+        assert bounds and bounds['width'] >= 44 and bounds['height'] >= 44, f'{name}: undersized header back {bounds}'
+        assert bounds['x'] >= -1 and bounds['x'] + bounds['width'] <= WIDTH + 1, f'{name}: clipped back control {bounds}'
+        assert bounds['y'] >= -1 and bounds['y'] + bounds['height'] <= HEIGHT + 1, f'{name}: clipped back control {bounds}'
+        page.evaluate('(y) => window.scrollTo(0, y)', dimensions['height'])
+        expect(page.locator('.one-tabbar')).to_be_hidden()
+        page.evaluate('window.scrollTo(0, 0)')
+        pass_check(f'{name}: {WIDTH}px dockless layout and accessible header back')
+        return
     expect(dock).to_be_visible()
     for position in (0, dimensions['height']):
         page.evaluate('(y) => window.scrollTo(0, y)', position)
@@ -237,18 +254,34 @@ def mobile_journeys(page, context):
     assert fitness(context, A)['entries'] == before, 'Dismissal unexpectedly saved a food entry'
     capture_layout(page, 'nutrition-entry')
     pass_check('Quick nutrition modal dismissal restores dock without writing')
-    page.goto(BASE + '/#settings')
-    expect(page.locator('[data-screen="settings"] .fm-settings').first).to_be_visible()
-    capture_layout(page, 'settings')
-    # Direct route and browser history are distinct from dock navigation.
-    dock.get_by_role('button', name='Home', exact=True).tap()
-    expect(page.locator('[data-screen="home"]')).to_be_visible()
+    navigate('Home', 'home', '.fm-actions')
+    settings = page.locator('[data-screen="settings"] .fm-settings')
+    header_back = page.locator('.v2-brandbar .settings-header-back')
+    def open_settings():
+        page.locator('.v2-brandbar').get_by_role('button', name='Settings', exact=True).tap()
+        expect(settings).to_be_visible()
+    def open_appearance():
+        settings.get_by_role('link', name='Appearance', exact=False).tap()
+        expect(page.get_by_role('region', name='Theme')).to_be_visible()
+    open_settings()
+    capture_layout(page, 'settings', settings_back='Home')
+    # Actual history back from Settings to preceding Home, not a hidden dock tap.
     page.go_back()
-    expect(page.locator('[data-screen="settings"]')).to_be_visible()
-    pass_check('Browser back restores Settings after Home navigation')
-    page.locator('.fm-settings').get_by_role('link', name='Appearance', exact=False).tap()
+    expect(page.locator('[data-screen="home"] .fm-actions')).to_be_visible()
+    capture_layout(page, 'home-after-history-back')
+    open_settings()
+    header_back.tap()
+    expect(page.locator('[data-screen="home"] .fm-actions')).to_be_visible()
+    capture_layout(page, 'home-after-settings-back')
+    pass_check('Settings browser history and header back both restore Home dock')
+    open_settings()
+    open_appearance()
     theme = page.get_by_role('region', name='Theme')
-    expect(theme).to_be_visible()
+    capture_layout(page, 'appearance', settings_back='Settings')
+    page.go_back()
+    expect(settings).to_be_visible()
+    capture_layout(page, 'settings-after-detail-history', settings_back='Home')
+    open_appearance()
     for color in ('Dark', 'Light'):
         choice = theme.get_by_role('button', name=color, exact=False)
         choice.tap()
@@ -256,14 +289,23 @@ def mobile_journeys(page, context):
         page.reload()
         expect(choice).to_have_attribute('aria-pressed', 'true')
         assert fitness(context, A)['targets']['theme'] == color.lower()
-        capture_layout(page, 'appearance-' + color.lower())
-        navigate('Home', 'home', '.fm-actions')
+        capture_layout(page, 'appearance-' + color.lower(), settings_back='Settings')
+        header_back.tap()
+        expect(settings).to_be_visible()
+        capture_layout(page, 'settings-' + color.lower(), settings_back='Home')
+        header_back.tap()
+        expect(page.locator('[data-screen="home"] .fm-actions')).to_be_visible()
         capture_layout(page, 'home-' + color.lower())
-        page.goto(BASE + '/#settings-preferences')
-        expect(theme).to_be_visible()
-        pass_check(f'{color} appearance persists through reload and server read')
+        open_settings()
+        open_appearance()
+        pass_check(f'{color} appearance persists through reload and server read; both header back controls restore dock')
     theme.get_by_role('button', name='Dark', exact=False).tap()
     expect(theme.get_by_role('button', name='Dark', exact=False)).to_have_attribute('aria-pressed', 'true')
+    header_back.tap()
+    expect(settings).to_be_visible()
+    header_back.tap()
+    expect(page.locator('[data-screen="home"] .fm-actions')).to_be_visible()
+    capture_layout(page, 'home-restored-dark')
     assert not page_errors, f'Uncaught browser exceptions: {page_errors}'
 
 
