@@ -1,46 +1,133 @@
 name: Mobile release verification
+
 on:
+  pull_request:
+    branches:
+      - develop
+      - release/mobile-candidate-20261127
+      - release/mobile-combined-20261128
   push:
     branches:
       - release/mobile-combined-20261128
-  pull_request:
-    branches:
-      - release/mobile-combined-20261128
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
-  group: mobile-release-qa-${{ github.ref }}
+  group: mobile-release-checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   verify:
+    name: Pinned build and synthetic regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      CLOUDFLARE_CF_FETCH_ENABLED: 'false'
+      WRANGLER_SEND_METRICS: 'false'
+      WRANGLER_WRITE_LOGS: 'false'
     steps:
-      - name: Checkout candidate
+      - name: Checkout exact event revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Install Node
+      - name: Set up pinned Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
-      - name: Install pinned pnpm
+      - name: Install pinned pnpm and record revision
         run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/adp-evidence"
+          git rev-parse HEAD | tee "$RUNNER_TEMP/adp-evidence/revision.txt"
+          test "$(node --version)" = v24.22.3
           npm install --global pnpm@11.25.0
-          test "$(pnpm --version)" = "11.25.0"
-          git rev-parse HEAD
+          test "$(pnpm --version)" = 11.25.0
+          printf 'Node: %s\npnpm: %s\nEvent: %s\n' "$(node --version)" "$(pnpm --version)" "$GITHUB_EVENT_NAME" > "$RUNNER_TEMP/adp-evidence/toolchain.txt"
       - name: Frozen dependencies
         run: pnpm install --frozen-lockfile
-      - name: TypeScript
+      - name: Typecheck
         run: pnpm exec tsc --noEmit --incremental false
-      - name: Node regression suite
-        run: node --test tests/*.test.mjs
-      - name: Production build (no deployment)
+      - name: Regression tests
+        run: |
+          set -o pipefail
+          node --test tests/*.test.mjs | tee "$RUNNER_TEMP/adp-evidence/regression.log"
+      - name: Build (local only)
         run: pnpm run build
-      - name: Synthetic Worker and account isolation
-        run: node scripts/qa/test-worker.mjs
-      - name: Synthetic private file and project checks
-        run: node scripts/qa/test-project-files.mjs
-      - name: Render local shell
+      - name: Local Worker account and persistence checks
+        run: |
+          set -o pipefail
+          node scripts/qa/test-worker.mjs | tee "$RUNNER_TEMP/adp-evidence/worker.log"
+      - name: Local private-file and project checks
+        run: |
+          set -o pipefail
+          node scripts/qa/test-project-files.mjs | tee "$RUNNER_TEMP/adp-evidence/private-files.log"
+      - name: Render built local shell
         run: node scripts/qa/package-shell.mjs
+      - name: Install isolated browser runtimes
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/adp-browser" --no-save --no-package-lock playwright-core@1.51.0
+          node "$RUNNER_TEMP/adp-browser/node_modules/playwright-core/cli.js" install --with-deps chromium
+          python3 -m venv "$RUNNER_TEMP/adp-webkit"
+          "$RUNNER_TEMP/adp-webkit/bin/pip" install playwright==1.51.0
+          "$RUNNER_TEMP/adp-webkit/bin/python" -m playwright install --with-deps webkit
+      - name: Chromium default mobile journeys (synthetic)
+        id: chromium
+        run: |
+          set -euo pipefail
+          ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/chromium" node scripts/qa/browser-journeys.mjs 2>&1 | tee "$RUNNER_TEMP/adp-evidence/chromium.log"
+      - name: Chromium Nutrition journey (synthetic)
+        if: ${{ !cancelled() && (steps.chromium.outcome == 'success' || steps.chromium.outcome == 'failure') }}
+        run: |
+          set -euo pipefail
+          ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/nutrition" node scripts/qa/browser-journeys.mjs --nutrition-only 2>&1 | tee "$RUNNER_TEMP/adp-evidence/nutrition.log"
+      - name: Chromium Financials journey (synthetic)
+        if: ${{ !cancelled() && (steps.chromium.outcome == 'success' || steps.chromium.outcome == 'failure') }}
+        run: |
+          set -euo pipefail
+          grep -Fq -- '--finance-only' scripts/qa/browser-journeys.mjs || { echo '::error::Dedicated Financials journey missing'; exit 1; }
+          ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/finance" node scripts/qa/browser-journeys.mjs --finance-only 2>&1 | tee "$RUNNER_TEMP/adp-evidence/finance.log"
+      - name: WebKit local cookie isolation and mobile matrix
+        if: ${{ !cancelled() && (steps.chromium.outcome == 'success' || steps.chromium.outcome == 'failure') }}
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/adp-webkit/bin/python"
+          "$py" -m py_compile scripts/qa/webkit-account-cookie.py
+          if ADP_BASE_URL=https://example.invalid "$py" scripts/qa/webkit-account-cookie.py > "$RUNNER_TEMP/guard.log" 2>&1; then
+            exit 1
+          fi
+          grep -F 'Use only the disposable' "$RUNNER_TEMP/guard.log"
+          node local-preview/serve.mjs --accounts > "$RUNNER_TEMP/adp-evidence/preview.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8374/staging-accounts | grep -Fq 'Closing the server clears both accounts.'; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8374/staging-accounts | grep -Fq 'Closing the server clears both accounts.'
+          grep -Fq ADP_VIEWPORT_WIDTH scripts/qa/webkit-account-cookie.py || { echo "::error::Agent 06 width matrix missing"; exit 1; }
+          failed=0
+          for width in 320 390 402; do
+            if ! ADP_VIEWPORT_WIDTH="$width" ADP_BASE_URL=http://127.0.0.1:8374 ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/webkit-$width" "$py" scripts/qa/webkit-account-cookie.py 2>&1 | tee "$RUNNER_TEMP/adp-evidence/webkit-$width.log"; then
+              echo "::error::WebKit failed at ${width}px"
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - name: Record scope
+        if: always()
+        run: |
+          echo "Revision: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Synthetic local verification only. Live auth, private hosting, Figma review and physical iPhone Safari remain separate release gates." >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve synthetic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mobile-release-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/adp-evidence/
+          if-no-files-found: warn
+          retention-days: 7
