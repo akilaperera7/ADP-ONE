@@ -641,3 +641,13 @@ html.light :is(.adp-detail-surface,.finance-detail-screen) {
  .one-root .finance-detail-screen .finance-account-heading strong{font-size:18px}
  .one-root .finance-detail-screen .finance-account-heading button{min-height:44px}
 }
+
+/* Agent 01: keep Home's dynamic values within their own card at narrow widths. */
+@media (max-width:767px) {
+ .one-root[data-screen="home"] .fm-home .fm-weight>span { min-width:0; overflow-wrap:anywhere; }
+ .one-root[data-screen="home"] .fm-home .fm-weight>svg { flex:0 1 130px; min-width:0; max-width:42%; }
+ .one-root[data-screen="home"] .fm-home .fm-micros small { overflow-wrap:anywhere; }
+ .one-root[data-screen="home"] .fm-home .fm-context { gap:8px; }
+ .one-root[data-screen="home"] .fm-home .fm-context>span { min-width:0; overflow-wrap:anywhere; }
+ .one-root[data-screen="home"] .fm-home .fm-context>button { flex:none; }
+}
