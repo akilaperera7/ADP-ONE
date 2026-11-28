@@ -1,3 +1,23 @@
+# Final pre-03:00 checkpoint — Agent 08 / #31
+
+Scope: CI and narrow test entrypoint wiring only on existing PR #38, parent ea4f783b64a044f19a5db09cb28f8779b742697e. No module application source copied/changed; Agent 10 owns integration. Latest instructions: issue #31 comment 7230819359. Keep single `.github/workflows/mobile-release-verification.yml`; standalone WebKit YAML remains deleted.
+
+Actual prior #38 run [46086066966](https://github.com/akilaperera7/ADP-ONE/actions/runs/46086066966), job 140795796522, exact checkout 0c7669f9d9433abfa00241f2a70c01d1bc28611a: frozen installation, typecheck, 107/107 regression (0 failures), production build, Worker, private files, shell and independent Nutrition PASS. Default Chromium FAIL at course Details missing dock (line 487), Finance FAIL Save outside viewport (line 206/saveTx line 120), WebKit matrix FAIL due obsolete dock assertion; [artifact 15238933940](https://github.com/akilaperera7/ADP-ONE/actions/runs/46086066966/artifacts/15238933940). These are prior tested revisions, not current green release.
+
+New mandatory independent stages: Training-only (#39), Calendar/Settings local Worker and browser (#23), clean revision-stamped build/PWA asset verification (#18), latest #20 WebKit matrix. Browser stages run after successful runtime setup even if another browser/fixture fails; no continue-on-error; pipefail preserves failures. Stamp copied into evidence and compared to checkout SHA. Only synthetic captures/logs, no dist upload or deployment. Exact imported blobs:
+- #18 13f80eab4d06752f221202d3497b2e31188483dc — `scripts/prepare-private-staging.mjs` blob `998fb72076344a1194828ecc28a23735a9ebacdb`
+- #18 13f80eab4d06752f221202d3497b2e31188483dc — `tests/private-staging-artifact.test.mjs` blob `5a4f23d1c46567259bd2b1e45eed56c358f114a7`
+- #20 3df5df6e66d8733d7aaea1772ac275b0af641aad — `scripts/qa/webkit-account-cookie.py` blob `2fabffea29810c77b9f94dcc7aa7976c60ad1a83`
+- #23 4284d05d095454d5e0f25ef0f9d570da4e140f71 — `scripts/qa/agent04-calendar-settings.mjs` blob `bf5a44a7d2f92a519dec9d87c4a519bb1d3d6221`
+- #23 4284d05d095454d5e0f25ef0f9d570da4e140f71 — `scripts/qa/calendar-settings-browser.mjs` blob `d03501717ffa2344ceb37590b65a733016b8643b`
+- #39 a0b7a9da322703d20d8d7f0fa6e1a967f1f0e161 — `scripts/qa/training-journey.mjs` blob `b067774504892c90555116e49f4dc80f197274d9`
+
+Shared harness imports two modules and dispatches --training-only / --calendar-settings-only; default/Finance/Nutrition bodies unchanged from parent. Reconcile these small imports/dispatch blocks with newest Agent 02 default, Agent 05 Finance, and Agent 03 Training changes; do not overwrite their newer work. #39/#23 application fixes and #22 auth must be integrated by supervisor; new fixture tests may fail before those are present. New #20 Settings dockless correction may land after this snapshot: preserve newest independently reviewed script. Do not reintroduce its standalone workflow.
+
+Work handover: inspect latest #38 run and exact checkout/logs/artifacts before integration; merge source changes by content, run canonical workflow against final exact combined push SHA, check all browser steps and all three widths. Report actual failures to owners; do not force-click or weaken assertions. Private HTTPS, real auth, existing records, Figma and physical iPhone remain separate gates. New execution NOT RUN at commit preparation. No production, main, credentials, real records or branch protection changes.
+
+## Prior handover history
+
 # Agent 08 — Issue #31 continuation (supersedes canonical selection below)
 
 - Supervisor #35 / integration #21 selected the existing #13 workflow path. Accepted: preserve `.github/workflows/mobile-release-verification.yml` and transplant useful #14/#15 improvements; remove separate `.github/workflows/webkit-account-isolation.yml` only on this replacement branch. Do not merge #14 or #15. Branch `final/08-canonical-ci` based on combined SHA `23ca914b428007594b45104c1f25d1bab1450c88`; combined already contains dedicated Finance mode from #19, Calendar/Settings fixes and staging wrapper. This branch replaces existing CI, not a competing permanent workflow.

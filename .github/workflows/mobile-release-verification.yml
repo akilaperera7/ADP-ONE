@@ -55,8 +55,13 @@ jobs:
         run: |
           set -o pipefail
           node --test tests/*.test.mjs | tee "$RUNNER_TEMP/adp-evidence/regression.log"
-      - name: Build (local only)
-        run: pnpm run build
+      - name: Revision-stamped build and PWA assets (local only)
+        run: |
+          set -euo pipefail
+          revision="$(git rev-parse HEAD)"
+          node scripts/prepare-private-staging.mjs "$revision" 2>&1 | tee "$RUNNER_TEMP/adp-evidence/build.log"
+          test "$(cat dist/client/staging-revision.txt)" = "$revision"
+          cp dist/client/staging-revision.txt "$RUNNER_TEMP/adp-evidence/staging-revision.txt"
       - name: Local Worker account and persistence checks
         run: |
           set -o pipefail
@@ -68,6 +73,7 @@ jobs:
       - name: Render built local shell
         run: node scripts/qa/package-shell.mjs
       - name: Install isolated browser runtimes
+        id: browser_setup
         run: |
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/adp-browser" --no-save --no-package-lock playwright-core@1.51.0
@@ -75,24 +81,42 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/adp-webkit"
           "$RUNNER_TEMP/adp-webkit/bin/pip" install playwright==1.51.0
           "$RUNNER_TEMP/adp-webkit/bin/python" -m playwright install --with-deps webkit
+      - name: Calendar and Settings Worker fixture
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          node scripts/qa/agent04-calendar-settings.mjs 2>&1 | tee "$RUNNER_TEMP/adp-evidence/calendar-settings-worker.log"
       - name: Chromium default mobile journeys (synthetic)
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         id: chromium
         run: |
           set -euo pipefail
           ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/chromium" node scripts/qa/browser-journeys.mjs 2>&1 | tee "$RUNNER_TEMP/adp-evidence/chromium.log"
       - name: Chromium Nutrition journey (synthetic)
-        if: ${{ !cancelled() && (steps.chromium.outcome == 'success' || steps.chromium.outcome == 'failure') }}
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         run: |
           set -euo pipefail
           ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/nutrition" node scripts/qa/browser-journeys.mjs --nutrition-only 2>&1 | tee "$RUNNER_TEMP/adp-evidence/nutrition.log"
       - name: Chromium Financials journey (synthetic)
-        if: ${{ !cancelled() && (steps.chromium.outcome == 'success' || steps.chromium.outcome == 'failure') }}
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         run: |
           set -euo pipefail
           grep -Fq -- '--finance-only' scripts/qa/browser-journeys.mjs || { echo '::error::Dedicated Financials journey missing'; exit 1; }
           ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/finance" node scripts/qa/browser-journeys.mjs --finance-only 2>&1 | tee "$RUNNER_TEMP/adp-evidence/finance.log"
+      - name: Chromium Training journey (synthetic)
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          grep -Fq -- '--training-only' scripts/qa/browser-journeys.mjs || { echo '::error::Dedicated Training journey missing'; exit 1; }
+          ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/training" node scripts/qa/browser-journeys.mjs --training-only 2>&1 | tee "$RUNNER_TEMP/adp-evidence/training.log"
+      - name: Chromium Calendar and Settings journey (synthetic)
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          grep -Fq -- '--calendar-settings-only' scripts/qa/browser-journeys.mjs || { echo '::error::Dedicated Calendar/Settings journey missing'; exit 1; }
+          ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/calendar-settings" node scripts/qa/browser-journeys.mjs --calendar-settings-only 2>&1 | tee "$RUNNER_TEMP/adp-evidence/calendar-settings.log"
       - name: WebKit local cookie isolation and mobile matrix
-        if: ${{ !cancelled() && (steps.chromium.outcome == 'success' || steps.chromium.outcome == 'failure') }}
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         run: |
           set -euo pipefail
           py="$RUNNER_TEMP/adp-webkit/bin/python"
