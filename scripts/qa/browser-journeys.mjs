@@ -3,13 +3,15 @@ import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {localWorker} from './local-worker.mjs';
+import {verifyTraining} from './training-journey.mjs';
+import {verifyCalendarSettingsBrowser} from './calendar-settings-browser.mjs';
 const {chromium}=await import(process.env.ADP_PLAYWRIGHT?pathToFileURL(process.env.ADP_PLAYWRIGHT).href:'playwright-core');
 const output=resolve(process.env.ADP_EVIDENCE??'screenshots/integration');
 await mkdir(output,{recursive:true});
 const worker=await localWorker({accounts:true});
 const browser=await chromium.launch({executablePath:process.env.ADP_BROWSER,headless:true});
 const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Europe/Rome',serviceWorkers:'block'});
-const origin='https://adp.test';
+const origin='http://127.0.0.1:8374';
 const ownerA='fixture-a',ownerB='fixture-b';
 let owner=ownerA;
 const results=[];
@@ -18,7 +20,7 @@ async function call(path,body,id=owner) {
   const r=await worker.dispatchFetch(origin+'/api/'+path,{headers:{cookie:'adp_access='+id,origin,'X-ADP-Document-Version':'2','Content-Type':'application/json','X-ADP-Expected-Account':id},...(body?{method:'POST',body:JSON.stringify(body)}:{})});
   assert.equal(r.status,200,await r.clone().text());return r.json();
 }
-let hold,started,dropWater=false,dropFinance=false;
+let hold,started,dropWater=false,dropFinance=false,financeResponseFault='';
 const waterWrites=[];
 const pending=new Promise(resolve=>started=resolve);
 const page=await context.newPage();
@@ -40,6 +42,12 @@ await context.route('**/*',async route=>{
       if(dropWater&&write.value.amountMl===750&&r.ok){dropWater=false;return await route.abort('failed');}
     }
     if(dropFinance&&url.pathname==='/api/finance'&&req.method()==='POST'&&r.ok){dropFinance=false;return await route.abort('failed');}
+    if(financeResponseFault&&url.pathname==='/api/finance'&&req.method()==='POST'&&r.ok){
+      const fault=financeResponseFault;financeResponseFault='';
+      if(fault==='ambiguous-400')return await route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Financials could not be saved'})});
+      if(fault==='stale-success'){const stale=JSON.parse(body.toString());stale.revision--;return await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(stale)});}
+      throw Error('Unknown synthetic finance response fault');
+    }
     const responseHeaders=Object.fromEntries(r.headers);delete responseHeaders['content-encoding'];delete responseHeaders['content-length'];
     await route.fulfill({status:r.status,headers:responseHeaders,body});
   }catch(e){if(!String(e).match(/closed|disposed|intercept|canceled/i))console.error(e.message);}
@@ -116,8 +124,15 @@ async function verifyFinance(){
     await dialog.locator('[name=category]').fill(category);
     await dialog.locator('[name=note]').fill(note);
   };
+  const assertEditorBounds=async()=>{
+    const geometry=await dialog.evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,viewportWidth:innerWidth,viewportHeight:innerHeight,scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,translate:s.translate,transform:s.transform};});
+    try{
+      assert(Math.abs(geometry.left)<=1&&Math.abs(geometry.top)<=1&&Math.abs(geometry.right-geometry.viewportWidth)<=1&&Math.abs(geometry.bottom-geometry.viewportHeight)<=1,'Finance editor must fit viewport: '+JSON.stringify(geometry));
+    }catch(e){await page.screenshot({path:output+'/finance-editor-bounds-failure.png',animations:'disabled'});await writeFile(output+'/finance-editor-bounds-failure.json',JSON.stringify(geometry,null,2));throw e;}
+  };
   const saveTx=async previous=>{
-    await button(dialog,'Save').click();
+    await assertEditorBounds();
+    try{await button(dialog,'Save').click();}catch(e){await page.screenshot({path:output+'/finance-save-failure.png',animations:'disabled'});throw e;}
     await dialog.waitFor({state:'hidden'});
     return waitRevision(previous);
   };
@@ -203,6 +218,8 @@ async function verifyFinance(){
   };
   await button(screen,'Set monthly budget').click();
   await dialog.locator('[name=amount]').fill('300');
+  await assertEditorBounds();
+  await capture('finance-budget-editor');
   state=await saveTx(state.revision);
   assert.equal(state.budget,30000);
   await expectSafe(30000);
@@ -381,6 +398,30 @@ async function verifyFinance(){
   await checkBalance('QA Cash',12500);
   await checkBalance('QA Bank',20499);
   await capture('finance-lost-response-recovered');
+  // An ambiguous 400 or schema-valid but wrong revision also cannot confirm a write.
+  let recovered=committed;
+  for(const [fault,note,bankBalance] of [['ambiguous-400','QA ambiguous 400',20498],['stale-success','QA stale success',20497]]){
+    await button(page,'‹ Financials').click();
+    await screen.waitFor();
+    await button(screen,'Add transaction').click();
+    await fillTx('Expense',bank,'0.01','QA Recovery',note);
+    financeResponseFault=fault;
+    await button(dialog,'Save').click();
+    await button(dialog,'Discard draft and reload').waitFor();
+    assert.equal(await button(dialog,'Save').isDisabled(),true,fault+' must lock retries');
+    const authoritative=await finance();
+    assert.equal(authoritative.revision,recovered.revision+1);
+    assert.equal(authoritative.transactions.filter(t=>t.note===note).length,1);
+    await button(dialog,'Discard draft and reload').click();
+    await dialog.waitFor({state:'hidden'});
+    await screen.waitFor();
+    assert.deepEqual(await finance(),authoritative);
+    await button(screen,'Accounts ›').click();
+    await checkBalance('QA Cash',12500);
+    await checkBalance('QA Bank',bankBalance);
+    recovered=authoritative;
+  }
+  await capture('finance-ambiguous-response-recovered');
   console.log('PASS finance analytics and uncertain-write recovery');
   console.log('PASS finance extended UI: budgets, duplicate category rejection, commitment/posting, pause/resume, monthly rollover, savings/debt progress, isolation and stale-write recovery');
 
@@ -483,27 +524,39 @@ async function runJourneys(){
   await page.getByRole('button',{name:'Details',exact:true}).click();await page.locator('input[name=goal]').fill('240');
   await page.getByRole('button',{name:'Save course details'}).click();
   await page.getByText('Saved',{exact:true}).first().waitFor();
-  for(const module of ['Academics','Home']){
-    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:module,exact:true}).click();
-    await page.getByText(/Weekly course goals: 0 \/ 240 minutes/).filter({visible:true}).waitFor();await capture(module.toLowerCase()+'-goal');
-  }
+  // Course detail intentionally has no dock when the editor is clean.
+  assert.equal(await page.getByRole('navigation',{name:'Main navigation'}).isVisible(),false);
+  await page.getByRole('link',{name:'‹ Courses',exact:true}).click();
+  await page.waitForFunction(()=>location.hash==='#academic-courses');
+  await page.getByRole('heading',{name:'Courses',exact:true}).waitFor();
+  await page.getByRole('button',{name:'‹ Academics',exact:true}).click();
+  await page.waitForFunction(()=>location.hash==='#academics');
+  await page.locator('.fm-academics:visible').waitFor();
+  await page.getByText(/Weekly course goals: 0 \/ 240 minutes/).filter({visible:true}).waitFor();await capture('academics-goal');
+  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Home',exact:true}).click();
+  await page.getByText(/Weekly course goals: 0 \/ 240 minutes/).filter({visible:true}).waitFor();await capture('home-goal');
+  assert.equal((await call('courses?subject=Control%20lab')).weeklyGoalMinutes,240);
   console.log('PASS edited weekly course goal 120 → 240 minutes through the form, persisted in both modules');
   await route('course?subject=Control%20lab&setup=1');await page.locator('input[name=goal]').fill('310');
   await page.getByRole('button',{name:'Notes',exact:true}).click();
+  await page.getByRole('button',{name:/Original notes/}).click();
   await page.getByLabel('Course notes',{exact:true}).fill('Keep this unsaved draft');
   let prompted=0;
   const keep=async d=>{prompted++;await d.dismiss();};
   page.on('dialog',keep);
   await page.evaluate(()=>history.back());
   await page.waitForFunction(()=>location.hash.startsWith('#course')&&document.querySelector('textarea')?.value.includes('unsaved'));
-  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Training'}).click();
+  await page.getByRole('link',{name:'‹ Courses',exact:true}).click();
   assert.equal(await page.getByLabel('Course notes',{exact:true}).inputValue(),'Keep this unsaved draft');
   assert.equal(prompted,2);
   page.off('dialog',keep);page.once('dialog',d=>d.accept());
-  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Academics'}).click();
-  await page.locator('.fm-academics').waitFor();
+  await page.getByRole('link',{name:'‹ Courses',exact:true}).click();
+  await page.waitForFunction(()=>location.hash==='#academic-courses');
+  await page.getByRole('heading',{name:'Courses',exact:true}).waitFor();
+  await page.getByRole('button',{name:'‹ Academics',exact:true}).click();
+  await page.locator('.fm-academics:visible').waitFor();
   assert.equal((await call('courses?subject=Control%20lab')).notes,'');
-  console.log('PASS dirty note survives rejected history back and dock navigation; confirmed discard releases route');
+  console.log('PASS dirty note survives rejected history back and course back navigation; confirmed discard releases route');
   await route('my-tasks-analytics');await page.getByRole('heading',{name:'Productivity overview'}).waitFor();await capture('analytics');
   await route('my-tasks-progress');await page.getByText('Your study rhythm',{exact:true}).waitFor();await capture('study-progress');
   console.log('PASS Analytics and legacy study-progress deep links resolved independently');
@@ -540,7 +593,17 @@ async function runJourneys(){
   }
 }
 try {
-  if(process.argv.includes('--finance-only')){
+  if(process.argv.includes('--training-only')){
+    owner=ownerA;
+    await call('fitness',undefined,ownerA);
+    await call('fitness',undefined,ownerB);
+    await verifyTraining({page,call,route,capture,ownerA,ownerB,switchOwner:async id=>{owner=id;await page.reload();await page.locator('[data-screen]').waitFor();}});
+  } else if(process.argv.includes('--calendar-settings-only')){
+    owner=ownerA;
+    await call('fitness',undefined,ownerA);
+    await call('fitness',undefined,ownerB);
+    await verifyCalendarSettingsBrowser({page,route,call,capture,day});
+  } else if(process.argv.includes('--finance-only')){
     owner=ownerB;
     await call('fitness',undefined,ownerA);
     await call('fitness');

@@ -36,9 +36,9 @@ export function NativeReminderSync() {
     const sync = async () => {
       const version = ++generation;
       try {
-        const response = await fetch('/api/notifications?scope=device',{cache:'no-store',signal:controller.signal});
+        const response = await fetch('/api/notifications?scope=device',{cache:'no-store',signal:controller.signal,headers:{'X-ADP-Expected-Account':account.id}});
         if (controller.signal.aborted || version !== generation) return;
-        if (response.status === 401) {
+        if (response.status === 401 || response.status === 409) {
           device.postMessage({action:'replace',times:[],sound:false});
           return;
         }
