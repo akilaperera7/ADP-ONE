@@ -131,4 +131,7 @@ html.dark .one-root[data-screen="calendar"] .career-planner.view-week .planner-e
  html.light .one-root[data-screen="calendar"] .career-planner .fm-month-heading > span {color:#465a73!important;opacity:1}
  html.light .one-root[data-screen="calendar"] .career-planner .planner-hour-labels {background:#edf3f7!important}
  html.light .one-root[data-screen="calendar"] .career-planner .planner-time-head {background:#edf3f7!important}
+ html.light .one-root[data-screen="calendar"] .career-planner .planner-time-head > button {color:#465a73!important}
+ html.light .one-root[data-screen="calendar"] .career-planner .planner-time-head > button.today {color:#006970!important}
+ html.light .one-root[data-screen="calendar"] .career-planner .planner-time-head > button :is(span,b) {color:inherit!important}
 }
