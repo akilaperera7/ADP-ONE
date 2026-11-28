@@ -197,3 +197,28 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Full private clone blocked by DNS; pnpm absent and Node version differs from pinned Node 24. Full build/test/Worker/browser runs NOT RUN here. Historical latest full run 93 pass / 1 fail / 2 skipped is not superseded by isolated result.
 - No Figma changes, auth/storage/migration edits, live records, hosting or deployment. Existing private hosting access and physical Safari remain unverified. Draft PR #11 is the consolidated review target, not an accepted release; leave existing PRs and branches intact pending acceptance.
 - Next: fetch candidate in authorized Windows or Work checkout; run Verify-And-Start-Mobile.cmd with pinned tooling, capture actual gallery, resolve remaining differences and run the full synthetic account journeys before merge. Recover existing private hosting separately; do not release or touch main until approved.
+
+### 2026-11-28 — Agent 04 / M02f Calendar and Settings
+- Status: PARTIAL; source fixes committed, isolated geometry tests passed.
+- Base 6832be861308e616ee49a8b55ac0ac4c7cfb86d4; branch final/04-calendar-settings; code/test SHA 9674e068a0cd92a8fd660939947063a54364ca03; integration target release/mobile-candidate-20261127 (PR #11). PRs #9/#10 already ancestors.
+- Calendar exact event geometry, compact short blocks, midnight label, timeline height and deep-link route; guarded Settings local storage; accurate iPhone Web Push prerequisite/permission states.
+- Files: app/career-calendar.css, components/fitness/{career,settings,notifications}.tsx, lib/fitness/calendar-grid.ts, tests/agent04-calendar-grid.test.mjs, docs/handover/final-04.md.
+- Figma IDs 10:1842, 7:578, 10:1964; Day screenshot access denied; preserved existing palette. No fresh app captures. Prior PR #10 Settings evidence is historical only.
+- PASS: 4 isolated Node geometry tests, 0 failures, matching remote source/test blob hashes; source wiring checked against remote. Full pinned build, full tests, browser and physical Safari NOT RUN: private checkout DNS failed, Node 22.16.0, pnpm absent.
+- No production data, external calendars, notification subscriptions, auth/schema edits or deployment. Only scoped Calendar CSS; no shared dock/global token changes.
+- Next: integration lead review draft; Agents 01/06/07/08 coordinate CSS, synthetic CRUD, settings persistence, recovery/export and notification authorization; run pinned full suite, screenshots and iPhone tests. See docs/handover/final-04.md.
+
+### 2026-11-28 — Agent 04 / Issue #27 acceleration
+- Status: PARTIAL; code committed, six new isolated model tests pass. Combined base 0c83b006895db513207b719123ddd5bdb3ea1cf6 (PR #21); branch final/04-calendar-settings / PR #23; code/test SHA 5bbcb23819ed8c2741434c76f8527b5d15c0f8c3.
+- Push permission recheck on focus/visibility/denial, explicit capability/backend/public-key gate, expected-account read/write headers and API GET mismatch rejection, native schedule clear on 401/409.
+- Files: components/fitness/{notifications,native-reminders}.tsx, app/api/notifications/route.ts, lib/fitness/push-support.ts, tests/agent04-push-support.test.mjs, scripts/qa/{agent04-calendar-settings,calendar-settings-browser}.mjs, docs/handover/final-04.md.
+- PASS six new Node tests with exact matching Git blobs; strict helper typecheck PASS. Full build/Worker/browser/physical Safari NOT RUN (private checkout DNS failure, pinned Node/pnpm absent). Prior geometry pass retained. No new Figma verification.
+- Added synthetic Worker CRUD/recovery/account-isolation and browser Calendar/Settings journey, pending actual CI. No shared workflow changes; Agent 05 owns shared browser harness; Agent 06/08 integrate function. Agent 07 review notification API/client ownership boundary.
+- No production records, external calendars, live push, deployment or integration-branch writes. Issue #27 remains open; supervisor to integrate reviewed code and run exact-head gates. See docs/handover/final-04.md.
+
+### 2026-11-28 — Agent 04 / final pre-03:00 sprint
+- Status: PARTIAL release verification; assigned V11-02 source corrections committed. Code/test SHA caf1e69f9c0f9712d252a4e54afa2592ee0f9f3f, final/04-calendar-settings / #23; combined #21 inspected at e128d62a59e6f376519001fb21253f20a8c05e81.
+- Opened approved Day/Week/Month Figma screenshots 10:1842/7:578/10:1964 and historical WebKit 390 artifact 15238444953. Legacy color override made hour glyph 2.96:1 and Month subtitle 1.70:1; initial 06:00 partially clipped. Scoped Calendar dark/light color fixes and measured initial scroll. Calculated contrast pairs now 7.11–8.28:1 dark, 6.32:1 light hour labels; runtime contrast NOT RUN.
+- Files this pass: app/career-calendar.css, components/fitness/career.tsx, lib/fitness/calendar-grid.ts, tests/agent04-calendar-grid.test.mjs, handover/minutes. Fresh focused local Node suite 11/11 PASS with matching Git blobs, strict helper typecheck PASS. Full pinned build, Worker/browser journeys and physical Safari NOT RUN. No fresh app screenshots.
+- Confirmed intended dockless Settings with Agent 06 (#29); no dock changes. Historical run 46086094010 remains FAIL; Agent 06 corrected route-specific test. Exact outstanding notification ownership and Calendar deltas plus two fixture scripts listed in docs/handover/final-04.md; import only missing changes, verify canonical CI and dark/light WebKit, keep #27 open. No production data, external calendar, live push, deployment or combined-branch writes.
+- Final Work handover: stop competing writes, supervisor owns integration and remaining gates; report #21 and #35.
