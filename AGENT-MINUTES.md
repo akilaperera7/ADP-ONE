@@ -208,3 +208,12 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Blocking auth finding: historical iPhone staging host uses synthetic profiles, rejects real Supabase login, and cannot be treated as owners' live tracking app. Agent 07/10 coordinate correction and verify actual target; no auth files changed here.
 - No migration, hosting, account, production or data writes. NOT DEPLOYED; hosted revision and URL unverified.
 - Next: Agent 10 integrate reviewed changes and provide approved tested SHA; Agent 07 resolve real-account gate; owner-authorized original Sites access required. See docs/handover/final-09.md.
+
+### 2026-11-28 — Agent 09 / #32 continuation
+- Status PARTIAL; checked #32 and #35 instructions, #18 and #21, combined checkpoint 7e3914da472e899b5c4259bed26166af194dfacf, not deployment-approved.
+- Continued #18 branch final/09-deployment; prior tip bf43b387 already integrated by content at 23ca914b. New code/test tip fce1f6dd9d85a2283c8ada511aa3170fad4a8dc1. Integrate only new deltas.
+- Updated scripts/prepare-private-staging.mjs to reject missing/invalid PWA manifest, PNG headers/dimensions and missing offline assets before stamping. Added tests/private-staging-artifact.test.mjs.
+- PASS 6/6 isolated regression tests on Linux Node 22.16.0; exact tested blobs match GitHub (998fb72076344a1194828ecc28a23735a9ebacdb and 5a4f23d1c46567259bd2b1e45eed56c358f114a7). Source icons 180/192/512 dimensions correct on combined checkpoint. No actual application build here: pnpm absent, private Git clone DNS failure.
+- Agent 07 claims #30 authentication fix; no overlap. Agent 08 should run wrapper in place of ordinary build in existing canonical CI on exact clean combined HEAD; no extra workflow.
+- Updated docs/handover/final-09.md with owner hosting recovery actions; provider-specific UI/CLI still unverified. No direct Sites access, previous 404 unresolved, no approved deployment SHA. Live HTTPS, access, bindings, callbacks, env, smoke and rollback BLOCKED.
+- NOT DEPLOYED. No production, data, account or migration changes. Agent 10 to integrate deltas and coordinate owner hosting recovery.
