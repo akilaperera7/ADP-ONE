@@ -1,15 +1,15 @@
-import {stagingUser,stagingHost} from './iphone-staging';
 import {env} from 'cloudflare:workers';
 import {AppError} from './repository';
 export type AuthSession={user:{id:string;email:string;metadata?:unknown;createdAt?:string}|null;cookies:string[];accessToken?:string};
-export function authConfig() {
+export function authConfig(request?:Request) {
   const values = env as unknown as Record<string, string | undefined>;
   const url = values.SUPABASE_URL?.replace(/\/$/, '');
   const key = values.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return null;
   const hosted = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url);
   const local = values.ADP_LOCAL_QA === '1' && /^http:\/\/127\.0\.0\.1:[0-9]{1,5}$/.test(url);
-  return hosted || local ? {url, key} : null;
+  const loopback = !request || ['127.0.0.1','localhost','[::1]'].includes(new URL(request.url).hostname);
+  return hosted || (local && loopback) ? {url, key} : null;
 }
 // An old tab can retain a form after another tab switches the shared cookie.
 export function changedAccount(request: Request, session: AuthSession) {
@@ -29,5 +29,5 @@ export async function provider(path:string,options:{method?:string;body?:any;tok
 function retryableAuthFailure(result:{ok:boolean;status:number}) {
   return result.ok || [408,409,425,429].includes(result.status) || result.status>=500;
 }
-export async function authenticate(request:Request):Promise<AuthSession>{if(new URL(request.url).hostname===stagingHost)return {user:stagingUser(request),cookies:[]};if(!authConfig())return {user:null,cookies:[]};const c=cookieValues(request);let access:string|undefined,refresh:string|undefined;try{access=c.adp_access?decodeURIComponent(c.adp_access):undefined;refresh=c.adp_refresh?decodeURIComponent(c.adp_refresh):undefined;}catch{return {user:null,cookies:clearCookies()};}if(access&&access.length<12000){const result=await provider('user',{token:access});if(result.ok&&result.data.id&&result.data.email)return {user:{id:result.data.id,email:result.data.email,metadata:result.data.user_metadata,createdAt:result.data.created_at},cookies:[],accessToken:access};if(retryableAuthFailure(result))throw new AppError('Account service is temporarily unavailable. Please retry.',503);}if(refresh&&refresh.length<12000){const result=await provider('token?grant_type=refresh_token',{method:'POST',body:{refresh_token:refresh}});if(result.ok&&result.data.access_token&&result.data.refresh_token&&result.data.user?.id&&result.data.user?.email)return {user:{id:result.data.user.id,email:result.data.user.email,metadata:result.data.user.user_metadata,createdAt:result.data.user.created_at},cookies:tokenCookies(result.data),accessToken:result.data.access_token};if(retryableAuthFailure(result))throw new AppError('Account service is temporarily unavailable. Please retry.',503);}return {user:null,cookies:access||refresh?clearCookies():[]};}
+export async function authenticate(request:Request):Promise<AuthSession>{if(!authConfig(request))return {user:null,cookies:[]};const c=cookieValues(request);let access:string|undefined,refresh:string|undefined;try{access=c.adp_access?decodeURIComponent(c.adp_access):undefined;refresh=c.adp_refresh?decodeURIComponent(c.adp_refresh):undefined;}catch{return {user:null,cookies:clearCookies()};}if(access&&access.length<12000){const result=await provider('user',{token:access});if(result.ok&&result.data.id&&result.data.email)return {user:{id:result.data.id,email:result.data.email,metadata:result.data.user_metadata,createdAt:result.data.created_at},cookies:[],accessToken:access};if(retryableAuthFailure(result))throw new AppError('Account service is temporarily unavailable. Please retry.',503);}if(refresh&&refresh.length<12000){const result=await provider('token?grant_type=refresh_token',{method:'POST',body:{refresh_token:refresh}});if(result.ok&&result.data.access_token&&result.data.refresh_token&&result.data.user?.id&&result.data.user?.email)return {user:{id:result.data.user.id,email:result.data.user.email,metadata:result.data.user.user_metadata,createdAt:result.data.user.created_at},cookies:tokenCookies(result.data),accessToken:result.data.access_token};if(retryableAuthFailure(result))throw new AppError('Account service is temporarily unavailable. Please retry.',503);}return {user:null,cookies:access||refresh?clearCookies():[]};}
 export function jsonResponse(body:unknown,status=200,cookies:string[]=[]){const headers=new Headers({'Content-Type':'application/json','Cache-Control':'private, no-store, max-age=0','Vary':'Cookie','X-Content-Type-Options':'nosniff'});cookies.forEach(c=>headers.append('Set-Cookie',c));return new Response(JSON.stringify(body),{status,headers});}
