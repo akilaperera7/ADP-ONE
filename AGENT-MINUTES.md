@@ -280,3 +280,160 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - #20 expanded WebKit run 46085365294 FAIL at 320/390/402; at 390px five account checks and 12 layout checks passed before navigation visibility assertion. Agent 06 owns diagnosis; do not weaken assertions or replay #17. Agent 08 owns one canonical workflow; retain #13 SHA pins and combine #14/#15 useful guard/coverage with #17/#20 after fixes. REST runs endpoint used to discover push runs omitted by connector's PR-only helper.
 - Atomic source integration commit 23ca914b428007594b45104c1f25d1bab1450c88: #18 bf43b3872f2bd10500e4755566d5f64657627f1f packaging wrapper + handover, #19 b919cf1a696e09b91f2843e62d2f2b915020c5c1 Financials uncertainty recovery + cumulative #16 browser coverage + handover, #23 590748ac9d8a95f6ec5ad2123f6de5df482f3ab9 Calendar compact geometry, Settings persistence, notification support and tests + handover. Compared each changed path against original and prior combined blobs, copied exact Git blobs; 14 non-overlapping files, no duplicate patches. No merge to develop/main or deployment. Source integrated for QA only; pinned full suite/browser not yet verified on new revision.
 - #22 Agent 07 narrow auth recovery plus new hosted override work in progress; agent explicitly requested integration after tests; do not overwrite or prematurely integrate partial auth. Agent 09 hosting access/actual revision stamp remain open. Independent #33 Figma and #34 safety reviews required. No real data touched. NO GO; current branch and exact HEAD to be checked at next integration. See final-10 report.
+
+
+<!-- Historical agent handover from #22 29033fc40d4cfc0f00423b99478c93b0af7e4a24 -->
+### 2026-11-28 — Agent 07 / authentication and data integrity
+- Status: PARTIAL; two scoped backend fixes and reproducible tests committed. Base 6832be861308e616ee49a8b55ac0ac4c7cfb86d4; branch final/07-data-integrity; code/test tip d24db6934213c115a6593c2238cd074d917c9762; full handover docs/handover/final-07.md.
+- Fixes: transient auth provider errors no longer clear sessions; thrown private-file errors propagate refreshed cookies. No auth bypass, migrations, schema or production config changes.
+- PASS: local exact-blob-matched focused suite 19/19 on Node 22.16.0/TS 5.8.3; negative control on exact base 7 pass/12 fail. Full pinned release suite, Worker/browser and live authentication NOT RUN here; private clone DNS failure and pnpm missing.
+- PASS: read-only Supabase metadata RLS and owner policies for both public tables; security advisor warns leaked-password protection disabled; broad nutrition grants need separate least-privilege review. No personal records read or written.
+- Recovery is D1-only, not a full multi-store backup; actual staging binding, scanner, ingress trust, migration state, live two-account login and rollback remain blockers. No deployment or merge.
+- Next: Agent 08/10 run consolidated pinned CI including new regression; Agent 05/06 verify finance and WebKit journeys; Agent 09 establish isolated HTTPS and backups; owner verify existing accounts by personal sign-in only after staging passes.
+
+
+<!-- Historical agent handover from #22 29033fc40d4cfc0f00423b99478c93b0af7e4a24 -->
+### 2026-11-28 — Agent 07 / issue #30 hosted auth blocker
+- Status: SOURCE FIXED, live gate OPEN. Continued #22 from 8527a6355; combined reference #21 0c83b006895db513207b719123ddd5bdb3ea1cf6. Code/test tip 44e745c6332bc2c60bb3ec17d8027a99e9e03daf.
+- Removed hosted fixture auth/page redirect/nutrition routing; retired chooser returns 404, former helper inert. Local QA mock provider requires explicit flag and loopback request/provider; local preview chooser unchanged.
+- PASS 24/24 exact-blob-matched focused tests (19 existing, 5 new), Node 22.16.0 / TS 5.8.3. Forged fixture identity denied; hosted provider path exercised with mocked responses, not real auth. Source routes inspected. Seven scoped source/test files changed relative to previous #22 tip.
+- NOT RUN: pinned full CI/build/Worker/WebKit, actual login/logout POST and live HTTPS session/account tests. GitHub clone DNS blocked; zod/pnpm absent. No new workflow or live deployment.
+- No production, personal records, migrations, permissions or main changes. Do not map historical fixture records to real accounts. Handover docs/handover/final-07.md updated. Agents 09/10 notified on #18/#21; integrate #22 then canonical exact-SHA CI and isolated staging smoke. Keep #30 open until acceptance.
+
+
+<!-- Historical agent handover from #19 8f53a5fe534149a8b032231cd311c32546bbde05 -->
+### 2026-11-28 — Agent 05 / issue #28 continuation
+- PARTIAL. Combined candidate at inspection 23ca914b428007594b45104c1f25d1bab1450c88 already included previous #16/#19 changes; do not duplicate. Latest observed combined 7e3914da472e899b5c4259bed26166af194dfacf.
+- Corrected finance-v2.tsx ambiguous HTTP 400 handling and expected revision check (b1f67aaf2c462635235dd50e260de4bf3006bb3e); finance-only journey now simulates ambiguous 400 and wrong-revision 200 after fixture Worker commits (3b8379a08cda8f7e346fd923b83da652e818378f). Focused extracted save logic with mocks PASS 7/7; script syntax PASS. Full app/browser NOT RUN. No live data, schema, auth, deployment or production changes.
+- Historical run 46085351545 core and Worker PASS; default Chromium fails in Academics before Finance. Agent 08 #38 independently schedules Finance, awaiting exact integrated evidence. Local git DNS/pnpm blocker persists. See updated docs/handover/final-05.md (f20089b8629509d46823be14cdba5e1a68caecad). Supervisor integrate only incremental deltas since previous b919cf1; reconcile shared script and minutes. Issue remains open until runtime acceptance.
+
+
+<!-- Historical agent handover from #23 192b443105a3652e075e3fbaea617c71b3717b6b -->
+### 2026-11-28 — Agent 04 / Issue #27 acceleration
+- Status: PARTIAL; code committed, six new isolated model tests pass. Combined base 0c83b006895db513207b719123ddd5bdb3ea1cf6 (PR #21); branch final/04-calendar-settings / PR #23; code/test SHA 5bbcb23819ed8c2741434c76f8527b5d15c0f8c3.
+- Push permission recheck on focus/visibility/denial, explicit capability/backend/public-key gate, expected-account read/write headers and API GET mismatch rejection, native schedule clear on 401/409.
+- Files: components/fitness/{notifications,native-reminders}.tsx, app/api/notifications/route.ts, lib/fitness/push-support.ts, tests/agent04-push-support.test.mjs, scripts/qa/{agent04-calendar-settings,calendar-settings-browser}.mjs, docs/handover/final-04.md.
+- PASS six new Node tests with exact matching Git blobs; strict helper typecheck PASS. Full build/Worker/browser/physical Safari NOT RUN (private checkout DNS failure, pinned Node/pnpm absent). Prior geometry pass retained. No new Figma verification.
+- Added synthetic Worker CRUD/recovery/account-isolation and browser Calendar/Settings journey, pending actual CI. No shared workflow changes; Agent 05 owns shared browser harness; Agent 06/08 integrate function. Agent 07 review notification API/client ownership boundary.
+- No production records, external calendars, live push, deployment or integration-branch writes. Issue #27 remains open; supervisor to integrate reviewed code and run exact-head gates. See docs/handover/final-04.md.
+
+
+<!-- Historical agent handover from #18 34306d20f8491d614438404abc7258111a196411 -->
+### 2026-11-28 — Agent 09 / #32 continuation
+- Status PARTIAL; checked #32 and #35 instructions, #18 and #21, combined checkpoint 7e3914da472e899b5c4259bed26166af194dfacf, not deployment-approved.
+- Continued #18 branch final/09-deployment; prior tip bf43b387 already integrated by content at 23ca914b. New code/test tip fce1f6dd9d85a2283c8ada511aa3170fad4a8dc1. Integrate only new deltas.
+- Updated scripts/prepare-private-staging.mjs to reject missing/invalid PWA manifest, PNG headers/dimensions and missing offline assets before stamping. Added tests/private-staging-artifact.test.mjs.
+- PASS 6/6 isolated regression tests on Linux Node 22.16.0; exact tested blobs match GitHub (998fb72076344a1194828ecc28a23735a9ebacdb and 5a4f23d1c46567259bd2b1e45eed56c358f114a7). Source icons 180/192/512 dimensions correct on combined checkpoint. No actual application build here: pnpm absent, private Git clone DNS failure.
+- Agent 07 claims #30 authentication fix; no overlap. Agent 08 should run wrapper in place of ordinary build in existing canonical CI on exact clean combined HEAD; no extra workflow.
+- Updated docs/handover/final-09.md with owner hosting recovery actions; provider-specific UI/CLI still unverified. No direct Sites access, previous 404 unresolved, no approved deployment SHA. Live HTTPS, access, bindings, callbacks, env, smoke and rollback BLOCKED.
+- NOT DEPLOYED. No production, data, account or migration changes. Agent 10 to integrate deltas and coordinate owner hosting recovery.
+
+
+<!-- Historical agent handover from #18 34306d20f8491d614438404abc7258111a196411 -->
+### 2026-11-28 — Agent 09 / #32 final pre-03:00 handover
+- Status PARTIAL / NO-GO hosted; #18 continuation from b784a1b3ce5b15bf39e0ada05affea593550bec0, runbook correction 13f80eab4d06752f221202d3497b2e31188483dc. Combined inspected 7e3914da472e899b5c4259bed26166af194dfacf; not approval.
+- Source review #22: GET /api/fitness may seed profiles/exercises/targets and import profile/training data into D1 before reads; new metadata revision can update targets; prior batches can persist even if later load fails. Logout deletes push subscriptions before provider call. Removed unsafe read-only owner login wording from final-09 handover.
+- Added owner access metadata checklist, cross-store backup and isolated restore gate, first-login fixture acceptance plan for 07/12, exact build-only command for 08/Work. No competing auth or CI edits.
+- Fresh PASS 6/6, 0 fail/skip, Linux Node 22.16.0: node --test tests/private-staging-artifact.test.mjs. Exact local Git blob hashes matched previously committed script 998fb72076344a1194828ecc28a23735a9ebacdb and test 5a4f23d1c46567259bd2b1e45eed56c358f114a7. Pinned application/stamped build, live tests and restore NOT RUN.
+- No current Sites/Cloudflare action discovered; prior 404 not retried. Original project access, isolated binding/backup evidence, approved SHA and hosted acceptance still BLOCKED. #22 and #38 latest deltas require integration and exact final CI; no deployment or real account access.
+- Files changed this sprint: docs/handover/final-09.md, append-only minutes. No new code needed under this sprint's limited scope; preserve existing code/tests. Stop competing writes at Work handover; supervisor integrates only #18 delta after bf43b387.
+
+
+<!-- Historical agent handover from #36 96f01deefadb927169d9a825634c18f4a2d53544 -->
+### 2026-11-28 — Agent 01 / issue #24
+- PARTIAL. Base combined 0c83b006895db513207b719123ddd5bdb3ea1cf6; source 018f678590f9de271c41f9f36a36e1894f6f43b7; test 1332a0209a6810b3a97818c2df7115cde1f17e17. Scoped Home CSS containment and source regression; no backend/data changes. Handover docs/handover/final-01.md. Browser/build/tests NOT RUN; request canonical CI and Agent 06 captures. Figma 10:664 and 76:3340; preserve approved icon-only dock pending raised-disc wording clarification. Final SHA is this minutes commit. No merge/deployment.
+
+
+<!-- Historical agent handover from #37 e441a9e4f09eb53baa79e8e8c9346db21cdd7846 -->
+### 2026-11-28 — Agent 02 / Academics final release
+- PARTIAL: isolated branch final/02-academics, base 6832be861308e616ee49a8b55ac0ac4c7cfb86d4; code/test SHA 65f5c25ea95f230ec473808e765e3be1870e6e15; handover SHA e0d1436f066316b17aab0b8da8ad543976f5f190. PR #7 and #8 heads verified as ancestors; no replay.
+- Actual changes: focus.tsx (sample draft persistence, validation, hydration/action guards, stale expiry/save protection, known session ID skip); academics.ts (streak), figma-mobile-academics.tsx (exact rolling seconds), course-v2.tsx (task completion state), academic-directory.tsx (short duration label); new tests/final-02-academics.test.mjs.
+- PASS: 5/5 isolated Node logic tests on verified excerpts and identical test file; no full checkout, build, typecheck, Worker, real browser or Safari test. Figma primary screenshot denied, no fresh confirmed matched captures; seven references and prior visual adaptations retained. No shared CSS, backend, data/schema or protected branch changes. No deployment.
+- See docs/handover/final-02.md for exact reproduction, evidence and limitations. Next: Agent 06/08/10 run pinned full release checks, browser academic journeys and matched screenshots; review draft before integrating. Preserve append-only minutes when reconciling parallel work.
+
+
+<!-- Historical agent handover from #37 e441a9e4f09eb53baa79e8e8c9346db21cdd7846 -->
+### 2026-11-28 — Agent 02 pre-03:00 sprint
+- Issue #25, PR #37, narrow source SHA 1fe5d9cabf35ff0749d7c917399bd59e51a14e58; only default course goal/back and legacy note guard browser journey corrected. Preserve 05/03 shared-script edits. No app design changes, no combined/production/main writes.
+- PASS five focused logic tests rerun (verified excerpt/test fingerprints); source diff/control inspection. NOT RUN browser/build/Worker/Figma/Safari; clone DNS blocked and pinned toolchain unavailable. See docs/handover/final-02.md for exact evidence and next action. Supervisor to integrate narrow hunk and run canonical browser gate; acceptance pending.
+
+
+<!-- Historical agent handover from #39 a0b7a9da322703d20d8d7f0fa6e1a967f1f0e161 -->
+### 2026-11-28 — Agent 03 / Training and Nutrition finalization
+- PARTIAL, not release acceptance. Issue #26, current integration #21, isolated branch final/03-training-nutrition fast-forwarded from 6832be861 to combined 23ca914b428007594b45104c1f25d1bab1450c88. Reviewed #3–6 and current source; no historical replay.
+- Source 9ffa652c76c2aef19e4788680f98ed3d75f59f43: restore visibility of invalid optional effort inputs after reload, lock rest timer controls and automatic mutation on conflicted/completed sessions, release finish UI flag in finally. New synthetic Training-only journey and existing harness wiring at 5f5f25b14d67e5febd435b1fd806f1d69bdea170; no duplicate workflow.
+- Figma seven exact nodes inspected (10:1211,72:2998,133:4234,133:4267,7:908,7:967,20:1839). No speculative redesign, no new app captures. Existing Nutrition immediate diary and paired nutrient cards retained. Handover docs/handover/final-03.md (e32354fbdd1a72dd7c0a6de4a05112a2828d7657) records decisions and explicit NOT RUN checks.
+- Remote source writes confirmed. Local Node 22.16.0, pnpm absent and GitHub DNS failure; build, tests, browser, matched app/Figma screenshots and physical Safari NOT RUN. Supervisor/Agent 06/08 should run the existing browser harness --training-only and --nutrition-only and verify exact combined SHA, preserve concurrent harness and minutes updates. No production/data/schema changes. Final SHA is this minutes commit; do not close #26 until evidence passes.
+
+
+<!-- Historical agent handover from #39 a0b7a9da322703d20d8d7f0fa6e1a967f1f0e161 -->
+### 2026-11-28 — Agent 03 / pre-03:00 handover
+- Source commit 9ffa652c unchanged; isolated lifecycle refinement 524734c7b794a4738320c814075481fc322c966f, harness 5f5f25b1. V8 parse and mocked mode dispatch 4/4 PASS, Finance/default/Nutrition code byte-identical after removal of new mode. Runtime/build/screenshots NOT RUN; DNS/pnpm/Node version blockers remain. Handover 7ec059989df6b5ac8a304f68fbea25aef9d031df. Merge only into Agent 03 branch to reconcile concurrent minutes; Agent 10 owns combined. No Nutrition source edits, live data or deployment. Exact merge SHA is recorded by Git history; #26 stays open.
+
+
+<!-- Historical agent handover from #38 aa774af63710e7d5486908f8314818c29f46d9e9 -->
+### 2026-11-28 — Agent 08 / issue #31 canonical reconciliation
+- Implementation on isolated replacement branch final/08-canonical-ci based on combined #21 at 23ca914b428007594b45104c1f25d1bab1450c88. Canonical #13 path retained per supervisor; transplanted #14 browser/runtime and evidence, #15 synthetic safeguards; deleted redundant standalone WebKit YAML on this branch only. Workflow source be11126e49616b1356d0a7004e5871cacfede201. Agent 06 #20 script exact blob cf667c198a75e026e3343a0e5ebb615715a5e6e7, preserve newer corrections. Independent Chromium default/Nutrition/Finance and fresh local Worker per WebKit width 320/390/402; mandatory failures remain blocking. Exact revision/log artifacts. No app, Figma, production, secrets or real records changed.
+- Verified #14 run 46085351545 checkout 96f57844bc939a1b3740def50a15fb645abfcc96: 96/96 regression, typecheck/build/Worker/private files and original WebKit PASS, Chromium FAIL course detail absent dock, artifact 15238259691. #20 matrix run 46085365294 all widths FAIL at dockless Nutrition expected navigation, prior layout checks pass. Notify agents 02/05/06, do not weaken assertions. Combined exact SHA push result not visible through PR-only connector, NOT VERIFIED. Replacement PR run pending; final release NO GO until final exact SHA and live/device gates pass. Handover docs/handover/final-08.md (commit 6063721360dcd8a80d5dfd0c9fbb1de2e9cdfd86). No merge/close/deployment.
+
+
+<!-- Historical agent handover from #38 aa774af63710e7d5486908f8314818c29f46d9e9 -->
+### 2026-11-28 — Agent 08 / final pre-03:00 sprint
+- Prior exact PR #38 run 46086066966 checkout 0c7669f9d9433abfa00241f2a70c01d1bc28611a: 107/107 regression, frozen install/typecheck/build/Worker/private files/shell/Nutrition PASS; default, Finance and WebKit FAIL. Evidence artifact 15238933940. Parent ea4f783b64a044f19a5db09cb28f8779b742697e; scoped CI, imported synthetic fixtures and entrypoint wiring only. New clean revision-stamped PWA build, independent Training/Calendar/Settings stages, latest #20 script as inspected; strict nonzero status retained. Source blobs and pending checks in docs/handover/final-08.md. Do not overwrite concurrent Agent 02/03/05/06 harness fixes or integrate app changes blindly; supervisor owns combined. New runtime NOT RUN at commit preparation, no production/deploy.
+
+
+<!-- Historical agent handover from #20 846d73e4bb67df2c5f304182149be896dc3f0527 -->
+### 2026-11-28 — Agent 06 mobile WebKit release gate
+- PARTIAL; candidate 6832be861308e616ee49a8b55ac0ac4c7cfb86d4, stacked on PR #17 head 8f768d24796ca17305742b769a14bb9f413c81a2; branch final/06-webkit-mobile-gate. Reviewed actual CI run 46084822422/job 140791825017: WebKit 18.4, five PASS lines (signed-out denial, A task completion/reload, cross-tab switch/stale deletion rejection, B independent record, A restoration). Artifact 15238197991 metadata confirmed, 343637 bytes, expiry Dec 4; PNGs not visually inspected.
+- Extended scripts/qa/webkit-account-cookie.py (ab9cb34465e822c556fca3aa0ddb60938d7725c6) and existing workflow (fdfa3ab1fffbe242cad352bcdab3ec8594a9bfd7) with 320/390/402 width matrix, touch navigation, overflow/dock/target bounds, browser history, screenshots/failure captures, JS error report and logs. Handover/checklist docs/handover/final-06.md (bfdd523d91793d2bbbe9665db772571dcaca6c25). No app/Figma/schema/production changes; no duplicate permanent pipeline. Agent 08 coordination posted to #14 and #17; integrate stack in order, then consolidate CI.
+- New matrix NOT RUN at authoring; local git DNS failed, pnpm and installed WebKit executable absent. CI must verify new head and artifacts. Baseline success is not full module CRUD, real hosted auth, safe-area/keyboard/PWA, offline or physical iPhone acceptance; all remain open as detailed in handover. No live records accessed. Preserve concurrent minutes when integrating.
+
+
+<!-- Historical agent handover from #20 846d73e4bb67df2c5f304182149be896dc3f0527 -->
+### 2026-11-28 — Agent 06 #29 continuation
+- Read actual run 46085365294: all three widths passed five account checks and 12 layout/touch checks, then failed on intentional Log food modal hiding background navigation. Fixed test rather than app in 44c38af3; added modal close/no-write, dark/light persistence, full-page screenshots and network-error reporting. eeef3c21 adds actual focus and diary CRUD journeys; new head CI not verified. All original failure artifacts available as linked in docs/handover/final-06.md. Supervisor #31 names #13 canonical; coordinated #29/#31/#21. No production records or source app changes; remaining module write/offline/physical Safari gates open. Preserve concurrent entries.
+
+
+<!-- Historical agent handover from #20 846d73e4bb67df2c5f304182149be896dc3f0527 -->
+### 2026-11-28 — Agent 06 final pre-03:00 sprint
+- Actual run 46086094010 all 3 widths: 19 PASS lines each including corrected Nutrition dismissal/no write and restored dock, then failed Settings dock assertion. Source confirms intentional mobile dockless Settings, header Back; coordinated #27. Corrected only QA script in 3df5df6e66d8733d7aaea1772ac275b0af641aad, route-specific assertions, 44px header bounds, history and header return to Home dock, dark/light evidence. New matrix run 46087431433 queued at check; do not claim PASS. Handover final-06.md includes logs/artifact links and Work integration instructions; Agent 08 canonical workflow only, supervisor owns combined branch. No production changes; remaining gates open; stop competing writes at takeover.
+
+
+<!-- Historical agent handover from #40 7dca9008e8907d28d09ca549b44534ce4d9f5ebb -->
+### 2026-11-28 Europe/Rome — Agent 12 / independent safety #34
+- Status: COMPLETED review / NO-GO release; issue remains open pending acceptance. Reviewed #21 exact head 7e3914da472e899b5c4259bed26166af194dfacf; isolated branch final/12-release-safety; report commit 256479c37f27cbd3573148922ca32007f2b6229d.
+- Independently checked exact checkout logs: core push run 46085982991, 107/107 Node tests, zero failures/skips, pinned install/typecheck/build/local Worker/private files/shell PASS; WebKit push 46085983005 five synthetic isolation checks PASS, artifact 15238489083 metadata verified.
+- P0 FAIL hosted fixture override still mounted; #22 correction not integrated. P0 BLOCKED private access, live provider isolation, migration/record compatibility and coordinated backup/restore/rollback. P1 FAIL Finance non-409 4xx and revision acknowledgement handling remains old; #19 latest fix pending. P1 full browser, canonical #38 CI, hosted revision/package and full secret/history audit outstanding.
+- Compared 19 changed paths vs original #11; no new migration/schema/config changes; filename screen found no conventional secret/db filenames. Not full secret/history or migration audit. No real data, credentials, production access, application edits, merge or deploy. NOT DEPLOYED.
+- Files: docs/handover/final-12-safety.md and append-only minutes. Figma not in scope. Next: Agent 10 integrate reviewed deltas, enforce exact SHA and obtain Agent 07/09 live isolated safety/recovery evidence before release. Preserve existing minutes.
+
+
+<!-- Historical agent handover from #40 7dca9008e8907d28d09ca549b44534ce4d9f5ebb -->
+### 2026-11-28 Europe/Rome — Agent 12 / pre-03:00 final delta #34
+- Status: COMPLETED independent delta / NO-GO; Work handover. Base #21 7e3914da472e899b5c4259bed26166af194dfacf at review; own draft #40, report delta commit 4371a3a3af843e7221adbece9b3f94ce83fcddb8.
+- Actual #38 run 46086066966 merge checkout 0c7669f9d9433abfa00241f2a70c01d1bc28611a: core 107/107, Worker/files/shell and Nutrition PASS; default course dock, Finance Save outside viewport and WebKit nutrition dock all FAIL, artifact 15238933940. #20 run 46086094010 checkout 3f9c593a7e528ca242fec8c3e8e5b0ce1537826c: 5 isolation checks and Nutrition modal dismissal PASS all widths; Settings dock FAIL all widths. Full final SHA gate NOT RUN.
+- #22 fixture retirement source PASS on proposed branch; first real app GET initializes and imports profile/training, can change existing targets and insert children, not read-only. Four synthetic in-memory SQL assertions PASS demonstrating receipt preservation/replay risk. No actual owner records accessed. P0 backup/restore including receipts, provider and consent preflight required BEFORE first owner session.
+- #19 ambiguous 400 and exact revision response source correction PASS on proposed branch; full UI NOT RUN. #38 lacks independent Training mode, Calendar/Settings fixture and actual revision-stamped build; add to single canonical gate, preserve failure outcomes and evidence. External hosting, migration/secret audit, cross-store recovery and physical iPhone BLOCKED.
+- Files: docs/handover/final-12-safety.md and append-only minutes only; no application or CI code, live records, production, main or deployment changed. No Figma work. NOT DEPLOYED. Agent 10/Work alone integrates; stop competing writes. Keep #34 open pending acceptance.
+
+
+<!-- Historical agent handover from Agent 11 final/11-visual-qa -->
+### 2026-11-28 — Agent 11 / independent visual acceptance (#33)
+- PARTIAL / NO GO visual gate. Review base combined #21 HEAD 7e3914da472e899b5c4259bed26166af194dfacf; isolated final/11-visual-qa report commit e8cc1f74defbfbb4a43bd805d90f612089d576f0. No app/test/CSS edits, Figma writes, production data or deployment.
+- Read actual 19 active Figma frames/boards through authorized School account; inspected historical #20 WebKit 18.4 320/390/402 artifact PNGs, reports and 390 job log. Run 46085365294; 390 exact checkout 5697d82c85729fee11d209024da3fb45ae5b931a; artifacts 15239016904, 15238444953, 15238434721. All three FAIL at Nutrition modal navigation expectation; 5 account + 12 layout checks pass per width, but no full acceptance. Figma 93:3504 shows dock covered by modal; request state-specific assertions, Close restores dock and continue Settings.
+- P1: Home 320 macro bars spill outside card despite width check; Calendar very dim hour labels/month subtitle and partial top hour clipping; P1 QA gate unresolved. P2: logo accent/gear alignment, visual variations in buttons/glass, sheet input styling. Dark dock order/solid selected glyphs broadly matches 76:3340; Training artwork matches hierarchy. Detailed matrix, owners, evidence and retest criteria in docs/handover/final-11-visual-qa.md. No P0 established; light, course/focus, workout/progress, full Nutrition/diary, funded Financials, Settings and exact current combined screenshots NOT RUN. Physical Safari NOT RUN. Keep #33 open; 06/08 supply exact current SHA and gallery, 01/04 address P1s after reconfirming integrated code. Supervisor integrates documentation only; preserve concurrent minutes.
+
+
+<!-- Historical agent handover from Agent 11 final/11-visual-qa -->
+### 2026-11-28 — Agent 11 pre-03:00 sprint / Work handover
+- PARTIAL / NO GO visual gate. Updated existing report only, commit 20ff5e7c629b23c877a04e75d80534f6ff0c520e on final/11-visual-qa. Combined review base 7e3914da472e899b5c4259bed26166af194dfacf. No application/CSS/test code edits per latest #33 instruction.
+- Downloaded four new CI artifact ZIPs. #20 run 46086094010, checkout 3f9c593a7e528ca242fec8c3e8e5b0ce1537826c (390), 320/390/402 artifacts 15238489570/15238364775/15239391572. Nutrition modal close/return PASS all widths; Settings dock assertion FAIL all widths. Actual Figma 7:1236, 16:1702, 7:1290, 10:1747 and current CSS confirm intentional dockless Settings/Details/Notifications. Course 10:1076 dockless with Courses back; #38 default Chromium timeout on stale dock expectation. Agent 02/06 own state-aware assertions.
+- #38 run 46086066966 artifact 15238933940 checkout 0c7669f9d9433abfa00241f2a70c01d1bc28611a: 107/107 regression PASS, actual Nutrition CRUD/hydration PASS, Chromium default/Finance/older WebKit FAIL. Actual Finance budget Save outside viewport P1, transfer screenshot clipped (capture timing unverified); #28 own fix. Actual 320 Home macro spill and Calendar dim/clipped labels reproduced, #24/#27 fix pending current-SHA proof. Inspected Settings hub and Nutrition/Finance populated 390 screenshots, updated coverage; light, course/focus, workout/progress, physical Safari and final exact SHA full gallery NOT RUN. No new runtime tests executed by reviewer.
+- Report contains exact run/artifact links, test versus visual adjudication, and Work exit criteria. Supervisor/Work integrates docs and append-only minutes only; no competing writes, no main/production/data changes. Keep #33 open until acceptance.
+
+
+### 2026-11-28 — Agent 10 final pre-03:00 integration / Work takeover
+- Read issue #35 latest sprint comment; sole combined branch writer. Integrated #22 hosted fixture retirement/session recovery FIRST at e128d62a59e6f376519001fb21253f20a8c05e81; source/tests and handover exact snapshot 29033fc40d4cfc0f00423b99478c93b0af7e4a24. Agent 07 reported 24/24 focused synthetic tests, not hosted sign-in proof.
+- Integrated remaining reviewed snapshots at 64dcfff52761649daf91e2dcbfae6f98feffd7a6: #19 8f53a5fe534149a8b032231cd311c32546bbde05 (ambiguous 400/wrong revision acknowledgement and Finance responsive sheet), #23 192b443105a3652e075e3fbaea617c71b3717b6b, #18 34306d20f8491d614438404abc7258111a196411, #36 96f01deefadb927169d9a825634c18f4a2d53544, #37 e441a9e4f09eb53baa79e8e8c9346db21cdd7846, #39 a0b7a9da322703d20d8d7f0fa6e1a967f1f0e161, #38 aa774af63710e7d5486908f8314818c29f46d9e9, #20 846d73e4bb67df2c5f304182149be896dc3f0527. #36/#39 app changes scoped; reconcile minutes, no duplicate replay. #38 workflow retained, standalone WebKit YAML removed; latest #20 script exact blob 2fabffea29810c77b9f94dcc7aa7976c60ad1a83, independent Training/Calendar/Finance/Nutrition, Worker and stamped build included. Browser harness reconciled section-by-section (Finance latest base; #37 default course back/notes; #38 Training/Calendar dispatch; loopback origin 127.0.0.1:8374 to comply with #22 guard). V8 syntax PASS and seven marker checks on exact blob 11b4dbf607d9ca74dd08fea911c53b1a55942af1; no browser pass claimed.
+- Historical exact push 7e3914da passed core and WebKit (46085982991/46085983005); #38 run 46086066966 checked merge 0c7669f9d9433abfa00241f2a70c01d1bc28611a: pinned core 107/107 PASS, Nutrition PASS; default course-dock timeout, Finance Save offscreen, older WebKit FAIL. #20 46086094010 confirms Nutrition modal corrected, all three widths fail at intentional dockless Settings; newer script changes not yet proven. Exact 64dcfff52761649daf91e2dcbfae6f98feffd7a6 canonical run 46087648889 queued at inspection; final documentation revision gets fresh push verification. Do not reuse older test counts as final results.
+- Independent Agent 11 and #40 safety reports imported, both NO GO. Home 320 internal overflow, Calendar contrast/clipping and Finance offscreen Save require rendered evidence on exact combined revision; course/Settings dockless test corrections must pass. Critical: /api/fitness GET can initialize and import profile/plan data; actual owner sign-in is NOT read-only. Verify isolated two-account pre/post fixture imports/receipts, backup/restore D1/Supabase/R2, migration state, original hosting access, exact hosted SHA, real auth, private HTTPS and physical Safari/PWA before authorized real-owner access. No live records, secrets, deploy, main/develop or production changed. Stop normal-chat competing writes; Work owns further integration and gate verification. NO GO until actual evidence. See docs/handover/final-10-release-report.md.
