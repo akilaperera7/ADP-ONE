@@ -207,3 +207,11 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - PASS: 4 isolated Node geometry tests, 0 failures, matching remote source/test blob hashes; source wiring checked against remote. Full pinned build, full tests, browser and physical Safari NOT RUN: private checkout DNS failed, Node 22.16.0, pnpm absent.
 - No production data, external calendars, notification subscriptions, auth/schema edits or deployment. Only scoped Calendar CSS; no shared dock/global token changes.
 - Next: integration lead review draft; Agents 01/06/07/08 coordinate CSS, synthetic CRUD, settings persistence, recovery/export and notification authorization; run pinned full suite, screenshots and iPhone tests. See docs/handover/final-04.md.
+
+### 2026-11-28 — Agent 04 / Issue #27 acceleration
+- Status: PARTIAL; code committed, six new isolated model tests pass. Combined base 0c83b006895db513207b719123ddd5bdb3ea1cf6 (PR #21); branch final/04-calendar-settings / PR #23; code/test SHA 5bbcb23819ed8c2741434c76f8527b5d15c0f8c3.
+- Push permission recheck on focus/visibility/denial, explicit capability/backend/public-key gate, expected-account read/write headers and API GET mismatch rejection, native schedule clear on 401/409.
+- Files: components/fitness/{notifications,native-reminders}.tsx, app/api/notifications/route.ts, lib/fitness/push-support.ts, tests/agent04-push-support.test.mjs, scripts/qa/{agent04-calendar-settings,calendar-settings-browser}.mjs, docs/handover/final-04.md.
+- PASS six new Node tests with exact matching Git blobs; strict helper typecheck PASS. Full build/Worker/browser/physical Safari NOT RUN (private checkout DNS failure, pinned Node/pnpm absent). Prior geometry pass retained. No new Figma verification.
+- Added synthetic Worker CRUD/recovery/account-isolation and browser Calendar/Settings journey, pending actual CI. No shared workflow changes; Agent 05 owns shared browser harness; Agent 06/08 integrate function. Agent 07 review notification API/client ownership boundary.
+- No production records, external calendars, live push, deployment or integration-branch writes. Issue #27 remains open; supervisor to integrate reviewed code and run exact-head gates. See docs/handover/final-04.md.
