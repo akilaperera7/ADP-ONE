@@ -18,7 +18,7 @@ async function call(path,body,id=owner) {
   const r=await worker.dispatchFetch(origin+'/api/'+path,{headers:{cookie:'adp_access='+id,origin,'X-ADP-Document-Version':'2','Content-Type':'application/json','X-ADP-Expected-Account':id},...(body?{method:'POST',body:JSON.stringify(body)}:{})});
   assert.equal(r.status,200,await r.clone().text());return r.json();
 }
-let hold,started,dropWater=false,dropFinance=false;
+let hold,started,dropWater=false,dropFinance=false,financeResponseFault='';
 const waterWrites=[];
 const pending=new Promise(resolve=>started=resolve);
 const page=await context.newPage();
@@ -40,6 +40,12 @@ await context.route('**/*',async route=>{
       if(dropWater&&write.value.amountMl===750&&r.ok){dropWater=false;return await route.abort('failed');}
     }
     if(dropFinance&&url.pathname==='/api/finance'&&req.method()==='POST'&&r.ok){dropFinance=false;return await route.abort('failed');}
+    if(financeResponseFault&&url.pathname==='/api/finance'&&req.method()==='POST'&&r.ok){
+      const fault=financeResponseFault;financeResponseFault='';
+      if(fault==='ambiguous-400')return await route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'Financials could not be saved'})});
+      if(fault==='stale-success'){const stale=JSON.parse(body.toString());stale.revision--;return await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(stale)});}
+      throw Error('Unknown synthetic finance response fault');
+    }
     const responseHeaders=Object.fromEntries(r.headers);delete responseHeaders['content-encoding'];delete responseHeaders['content-length'];
     await route.fulfill({status:r.status,headers:responseHeaders,body});
   }catch(e){if(!String(e).match(/closed|disposed|intercept|canceled/i))console.error(e.message);}
@@ -381,6 +387,30 @@ async function verifyFinance(){
   await checkBalance('QA Cash',12500);
   await checkBalance('QA Bank',20499);
   await capture('finance-lost-response-recovered');
+  // An ambiguous 400 or schema-valid but wrong revision also cannot confirm a write.
+  let recovered=committed;
+  for(const [fault,note,bankBalance] of [['ambiguous-400','QA ambiguous 400',20498],['stale-success','QA stale success',20497]]){
+    await button(page,'‹ Financials').click();
+    await screen.waitFor();
+    await button(screen,'Add transaction').click();
+    await fillTx('Expense',bank,'0.01','QA Recovery',note);
+    financeResponseFault=fault;
+    await button(dialog,'Save').click();
+    await button(dialog,'Discard draft and reload').waitFor();
+    assert.equal(await button(dialog,'Save').isDisabled(),true,fault+' must lock retries');
+    const authoritative=await finance();
+    assert.equal(authoritative.revision,recovered.revision+1);
+    assert.equal(authoritative.transactions.filter(t=>t.note===note).length,1);
+    await button(dialog,'Discard draft and reload').click();
+    await dialog.waitFor({state:'hidden'});
+    await screen.waitFor();
+    assert.deepEqual(await finance(),authoritative);
+    await button(screen,'Accounts ›').click();
+    await checkBalance('QA Cash',12500);
+    await checkBalance('QA Bank',bankBalance);
+    recovered=authoritative;
+  }
+  await capture('finance-ambiguous-response-recovered');
   console.log('PASS finance analytics and uncertain-write recovery');
   console.log('PASS finance extended UI: budgets, duplicate category rejection, commitment/posting, pause/resume, monthly rollover, savings/debt progress, isolation and stale-write recovery');
 
