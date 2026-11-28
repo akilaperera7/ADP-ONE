@@ -117,6 +117,89 @@ def capture_layout(page, name):
     pass_check(f'{name}: {WIDTH}px layout, dock bounds and touch target dimensions')
 
 
+def verify_focus(page, context):
+    page.goto(BASE + '/#academics')
+    page.get_by_role('button', name='Study timer', exact=True).tap()
+    overlay = page.get_by_role('dialog', name='Distraction-free focus view')
+    mobile = overlay.locator('.mobile-focus-view')
+    expect(mobile).to_be_visible()
+    subject = 'QA Focus ' + nonce
+    mobile.get_by_label('Focus subject').fill(subject)
+    mobile.get_by_label('Study topic').fill('Synthetic timer journey')
+    mobile.get_by_role('button', name='Start', exact=True).tap()
+    expect(mobile.get_by_role('button', name='Pause', exact=True)).to_be_visible()
+    # Real elapsed seconds, not a fabricated saved session.
+    page.wait_for_timeout(1200)
+    mobile.get_by_role('button', name='Pause', exact=True).tap()
+    expect(mobile.get_by_role('button', name='Resume', exact=True)).to_be_visible()
+    mobile.get_by_role('button', name='Resume', exact=True).tap()
+    expect(mobile.get_by_role('button', name='Pause', exact=True)).to_be_visible()
+    page.screenshot(path=str(OUT / 'focus-running.png'), animations='disabled')
+    mobile.get_by_role('button', name='Finish & log session').tap()
+    expect(mobile.get_by_role('button', name='Start', exact=True)).to_be_visible(timeout=20000)
+    records = [x for x in fitness(context, A)['studySessions'] if x['subject'] == subject]
+    assert len(records) == 1 and records[0]['seconds'] >= 1 and records[0]['source'] == 'timer', records
+    overlay.get_by_role('button', name='Exit focus view').tap()
+    expect(overlay).to_be_hidden()
+    page.reload()
+    assert [x for x in fitness(context, A)['studySessions'] if x['subject'] == subject] == records
+    pass_check('Focus timer start, pause, resume, finish and persisted single session')
+
+
+def verify_food(page, context):
+    name = 'QA oats ' + nonce
+    food = {'id': 'qa-food-' + nonce, 'name': name, 'brand': 'QA', 'unit': 'g',
+            'servingSize': 100, 'calories': 200, 'protein': 10, 'carbs': 30, 'fat': 4,
+            'fiber': 3, 'sugar': None, 'sodium': None, 'source': 'Synthetic fixture',
+            'confidence': 'User defined'}
+    # Seed the reusable food only. All diary writes below are actual UI operations.
+    assert fitness(context, A) is not None
+    response = context.request.post(BASE + '/api/fitness', max_redirects=0,
+        headers={'Origin': BASE, 'X-ADP-Expected-Account': A, 'Content-Type': 'application/json'},
+        data=json.dumps({'action': 'save', 'collection': 'foods', 'value': food}))
+    assert response.status == 200, f'Food seed status {response.status}'
+    page.goto(BASE + '/#nutrition')
+    page.reload()
+    def open_diary():
+        page.get_by_role('button', name='Open food diary for ', exact=False).tap()
+        expect(page.get_by_role('heading', name='Food diary', exact=True)).to_be_visible()
+    def saved_entries():
+        return [x for x in fitness(context, A)['entries'] if x.get('foodId') == food['id']]
+    open_diary()
+    page.get_by_role('button', name='Add food to Lunch').tap()
+    dialog = page.get_by_role('dialog')
+    dialog.get_by_role('button', name='Select ›', exact=True).tap()
+    dialog.get_by_role('option', name=name, exact=False).tap()
+    dialog.locator('fieldset input').fill('150')
+    dialog.get_by_role('button', name='Save entry').tap()
+    expect(dialog).to_be_hidden(timeout=20000)
+    expect(page.get_by_role('button', name='Edit ' + name)).to_be_visible()
+    records = saved_entries()
+    assert len(records) == 1 and records[0]['calories'] == 300, records
+    page.get_by_role('button', name='Edit ' + name).tap()
+    dialog.locator('fieldset input').fill('50')
+    dialog.get_by_role('combobox', name='Meal').tap()
+    page.get_by_role('option', name='Dinner', exact=True).tap()
+    dialog.get_by_role('button', name='Save entry').tap()
+    expect(dialog).to_be_hidden(timeout=20000)
+    page.reload()
+    open_diary()
+    expect(page.locator('#fm-meal-Dinner').get_by_role('button', name='Edit ' + name)).to_be_visible()
+    records = saved_entries()
+    assert len(records) == 1 and [records[0][k] for k in ('meal', 'quantity', 'calories', 'protein', 'carbs', 'fat')] == ['Dinner', 50, 100, 5, 15, 2], records
+    page.screenshot(path=str(OUT / 'food-diary.png'), animations='disabled')
+    if WIDTH == 390:
+        page.screenshot(path=str(OUT / 'food-diary-full.png'), full_page=True, animations='disabled')
+    page.get_by_role('button', name='Delete ' + name).tap()
+    page.get_by_role('alertdialog').get_by_role('button', name='Remove', exact=True).tap()
+    expect(page.get_by_role('button', name='Edit ' + name)).to_have_count(0)
+    assert saved_entries() == []
+    page.reload()
+    open_diary()
+    expect(page.get_by_role('button', name='Edit ' + name)).to_have_count(0)
+    pass_check('Food diary add, portion and meal edit, calculated macros, reload and delete')
+
+
 def mobile_journeys(page, context):
     dock = page.get_by_role('navigation', name='Main navigation')
     def navigate(label, route, selector):
@@ -243,6 +326,9 @@ with sync_playwright() as p:
         assert all(t['title'] != titles[B] for t in data)
         pass_check('Switch back restores A and confirms stale delete did not change A')
         mobile_journeys(first, context)
+        verify_focus(first, context)
+        verify_food(first, context)
+        assert not page_errors, f'Uncaught browser exceptions: {page_errors}'
         status = 'PASS'
     except Exception:
         for index, failed_page in enumerate(context.pages if 'context' in locals() else []):
