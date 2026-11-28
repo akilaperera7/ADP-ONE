@@ -111,3 +111,11 @@
  .mobile-planner.view-day .timed-event .event-touch-move::after{content:'';position:absolute;left:calc(50% - 8px);top:3px;width:16px;height:2px;background:var(--event-colour);opacity:.8;border-radius:2px}
  .mobile-planner.view-day .timed-event:has(.event-touch-move){padding-top:9px;padding-bottom:9px}
 }
+
+/* Agent 04: only calendar timeline geometry; do not alter shared dock or theme. */
+.career-planner.mobile-planner .planner-time-body {height:calc(24 * var(--planner-hour,37px)) !important;}
+.career-planner .planner-event.timed-event.compact-timed-event,
+html.dark .one-root[data-screen="calendar"] .career-planner.view-week .planner-event.timed-event.compact-timed-event {
+  padding:0 !important; gap:0; min-height:0 !important; border-width:0 !important;
+}
+.career-planner .planner-event.timed-event.compact-timed-event b {line-height:1;}
