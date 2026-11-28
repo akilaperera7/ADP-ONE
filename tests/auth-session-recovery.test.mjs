@@ -132,3 +132,12 @@ test('page, auth action and nutrition routes no longer contain fixture overrides
  const auth=readFileSync('app/api/auth/route.ts','utf8');assert.match(auth,/authConfig\(request\)/);
  const fitness=readFileSync('app/api/fitness/route.ts','utf8');assert.match(fitness,/loadNutritionLogs\(auth\)/);assert.match(fitness,/syncTrainingImports\(db,auth\)/);
 });
+
+test('the Chromium synthetic journey origin remains compatible with loopback-only QA authentication',()=>{
+ const harness=readFileSync('scripts/qa/browser-journeys.mjs','utf8');
+ const origin=harness.match(/const origin\s*=\s*['"]([^'"]+)['"]/);
+ assert.ok(origin,'Chromium harness must declare its intercepted fixture origin');
+ assert.ok(['https:','http:'].includes(new URL(origin[1]).protocol),'Fixture origin must be HTTP(S)');
+ assert.ok(authConfig(new Request(origin[1]+'/api/fitness')),'Synthetic browser requests must use a loopback origin, never a hosted authentication bypass');
+ assert.equal(authConfig(new Request('https://adp.test/api/fitness')),null);
+});
