@@ -25,6 +25,8 @@ titles = {A: f'QA WebKit A {nonce}', B: f'QA WebKit B {nonce}'}
 checks = []
 console_errors = []
 page_errors = []
+page_error_details = []
+stage = 'preview startup'
 network_errors = []
 metrics = []
 
@@ -321,7 +323,14 @@ with sync_playwright() as p:
                                       timezone_id='Europe/Rome', service_workers='block')
         context.set_default_timeout(20000)
         def observe(page):
-            page.on('pageerror', lambda error: page_errors.append(str(error)))
+            def record_error(error):
+                page_errors.append(str(error))
+                detail = {'stage': stage, 'path': urlsplit(page.url).path,
+                          'lastCheck': checks[-1] if checks else None,
+                          'message': str(error), 'stack': error.stack}
+                page_error_details.append(detail)
+                print('WebKit page error:', json.dumps(detail), flush=True)
+            page.on('pageerror', record_error)
             page.on('console', lambda message: console_errors.append(message.text) if message.type == 'error' else None)
             page.on('requestfailed', lambda request: network_errors.append({'url': request.url, 'failure': request.failure}) if request.url.startswith(BASE + '/') else None)
             page.on('response', lambda response: network_errors.append({'url': response.url, 'status': response.status}) if response.url.startswith(BASE + '/') and response.status >= 400 else None)
@@ -334,6 +343,7 @@ with sync_playwright() as p:
         assert signed_out.status == 401 and signed_out.json()['user'] is None
         pass_check('Signed-out fitness request denied')
         first = context.new_page()
+        stage = 'open account A'
         choose(first, A)
         tasks(first)
         task_id = add_task(first, context, A)
@@ -345,6 +355,7 @@ with sync_playwright() as p:
         first.screenshot(path=str(OUT / 'account-a.png'), animations='disabled')
         pass_check('Account A: create, complete, reload and persisted record')
         second = context.new_page()
+        stage = 'switch to account B'
         choose(second, B, other=first)
         expect(first.get_by_label('Search tasks')).to_be_visible()
         expect(checkbox(first, A, True)).to_have_count(0)
@@ -360,6 +371,7 @@ with sync_playwright() as p:
         expect(checkbox(second, B)).to_be_visible()
         second.screenshot(path=str(OUT / 'account-b.png'), animations='disabled')
         pass_check('Account B: create and reload independent record')
+        stage = 'switch back to account A'
         choose(second, A, other=first)
         expect(checkbox(first, A, True)).to_be_visible()
         expect(checkbox(first, B)).to_have_count(0)
@@ -367,8 +379,11 @@ with sync_playwright() as p:
         assert sum(t['id'] == task_id and t['completed'] for t in data) == 1
         assert all(t['title'] != titles[B] for t in data)
         pass_check('Switch back restores A and confirms stale delete did not change A')
+        stage = 'mobile navigation'
         mobile_journeys(first, context)
+        stage = 'focus timer'
         verify_focus(first, context)
+        stage = 'food diary'
         verify_food(first, context)
         assert not page_errors, f'Uncaught browser exceptions: {page_errors}'
         status = 'PASS'
@@ -383,5 +398,5 @@ with sync_playwright() as p:
         (OUT / 'report.json').write_text(json.dumps({'status': status, 'engine': 'webkit',
             'engineVersion': browser.version, 'fixture': 'disposable local account preview',
             'checks': checks, 'viewport': [WIDTH, HEIGHT], 'metrics': metrics,
-            'consoleErrors': console_errors, 'pageErrors': page_errors, 'networkErrors': network_errors, 'physicalSafari': 'NOT RUN'}, indent=2), encoding='utf-8')
+            'consoleErrors': console_errors, 'pageErrors': page_errors, 'pageErrorDetails': page_error_details, 'networkErrors': network_errors, 'physicalSafari': 'NOT RUN'}, indent=2), encoding='utf-8')
         browser.close()
