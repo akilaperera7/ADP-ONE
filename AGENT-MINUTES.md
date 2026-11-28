@@ -197,3 +197,13 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Full private clone blocked by DNS; pnpm absent and Node version differs from pinned Node 24. Full build/test/Worker/browser runs NOT RUN here. Historical latest full run 93 pass / 1 fail / 2 skipped is not superseded by isolated result.
 - No Figma changes, auth/storage/migration edits, live records, hosting or deployment. Existing private hosting access and physical Safari remain unverified. Draft PR #11 is the consolidated review target, not an accepted release; leave existing PRs and branches intact pending acceptance.
 - Next: fetch candidate in authorized Windows or Work checkout; run Verify-And-Start-Mobile.cmd with pinned tooling, capture actual gallery, resolve remaining differences and run the full synthetic account journeys before merge. Recover existing private hosting separately; do not release or touch main until approved.
+
+### 2026-11-28 — Agent 04 / M02f Calendar and Settings
+- Status: PARTIAL; source fixes committed, isolated geometry tests passed.
+- Base 6832be861308e616ee49a8b55ac0ac4c7cfb86d4; branch final/04-calendar-settings; code/test SHA 9674e068a0cd92a8fd660939947063a54364ca03; integration target release/mobile-candidate-20261127 (PR #11). PRs #9/#10 already ancestors.
+- Calendar exact event geometry, compact short blocks, midnight label, timeline height and deep-link route; guarded Settings local storage; accurate iPhone Web Push prerequisite/permission states.
+- Files: app/career-calendar.css, components/fitness/{career,settings,notifications}.tsx, lib/fitness/calendar-grid.ts, tests/agent04-calendar-grid.test.mjs, docs/handover/final-04.md.
+- Figma IDs 10:1842, 7:578, 10:1964; Day screenshot access denied; preserved existing palette. No fresh app captures. Prior PR #10 Settings evidence is historical only.
+- PASS: 4 isolated Node geometry tests, 0 failures, matching remote source/test blob hashes; source wiring checked against remote. Full pinned build, full tests, browser and physical Safari NOT RUN: private checkout DNS failed, Node 22.16.0, pnpm absent.
+- No production data, external calendars, notification subscriptions, auth/schema edits or deployment. Only scoped Calendar CSS; no shared dock/global token changes.
+- Next: integration lead review draft; Agents 01/06/07/08 coordinate CSS, synthetic CRUD, settings persistence, recovery/export and notification authorization; run pinned full suite, screenshots and iPhone tests. See docs/handover/final-04.md.
