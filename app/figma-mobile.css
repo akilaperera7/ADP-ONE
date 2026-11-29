@@ -651,3 +651,22 @@ html.light :is(.adp-detail-surface,.finance-detail-screen) {
  .one-root[data-screen="home"] .fm-home .fm-context>span { min-width:0; overflow-wrap:anywhere; }
  .one-root[data-screen="home"] .fm-home .fm-context>button { flex:none; }
 }
+
+/* Agent 01 V1: contain the Home nutrition chart itself, not just the page.
+   Explicit grid tracks avoid the intrinsic width of a flex item in a button. */
+@media (max-width:767px) {
+ .one-root[data-screen="home"] .fm-home .fm-nutrition>.fm-macro-body {
+   display:grid; grid-template-columns:auto minmax(0,204px); justify-content:start;
+   width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+ }
+ .one-root[data-screen="home"] .fm-home .fm-macros {
+   width:100%; max-width:100%; min-width:0;
+ }
+ .one-root[data-screen="home"] .fm-home .fm-macro-row { width:100%; min-width:0; }
+ .one-root[data-screen="home"] .fm-home .fm-track { min-width:0; max-width:100%; }
+ .one-root[data-screen="home"] .fm-home .fm-macros>strong { overflow-wrap:anywhere; }
+ .one-root[data-screen="home"] .v2-brandbar>div button[aria-label="Settings"] { position:relative; }
+ html.dark .one-root[data-screen="home"] .v2-brandbar>div button[aria-label="Settings"]::after {
+   top:50%; left:50%; transform:translate(-50%,-50%);
+ }
+}

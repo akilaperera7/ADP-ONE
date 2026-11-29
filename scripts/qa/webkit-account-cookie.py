@@ -87,6 +87,31 @@ def choose(page, owner, other=None):
         assert switched.value.json()['user']['id'] == owner
 
 
+def verify_home_macro_bounds(page, name):
+    card = page.locator('[data-screen="home"] .fm-home .fm-nutrition')
+    expect(card).to_be_visible()
+    bounds = card.evaluate("""card => {
+        const rect = card.getBoundingClientRect();
+        const style = getComputedStyle(card);
+        const left = rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+        const right = rect.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+        const children = Array.from(card.querySelectorAll('.fm-macro-body, .fm-macro-body > svg, .fm-macros, .fm-macros > strong, .fm-macro-row, .fm-macro-row small, .fm-track')).map(el => {
+            const r = el.getBoundingClientRect();
+            return {name: el.getAttribute('class') || el.tagName, left:r.left, right:r.right, width:r.width};
+        });
+        return {left, right, children, tracks: card.querySelectorAll('.fm-track').length,
+                filled: Array.from(card.querySelectorAll('.fm-track > i')).map(el => el.getBoundingClientRect().width)};
+    }""")
+    assert bounds['tracks'] == 3, f'{name}: missing Home macro tracks {bounds}'
+    assert len(bounds['children']) == 13, f'{name}: missing macro elements {bounds}'
+    for child in bounds['children']:
+        assert child['width'] > 0 and child['left'] >= bounds['left'] - 1 and child['right'] <= bounds['right'] + 1, f'{name}: Home macro child outside card {child}; {bounds}'
+    if name == 'home-populated':
+        assert len(bounds['filled']) == 3 and all(w > 0 for w in bounds['filled']), f'{name}: expected populated macro bars {bounds}'
+    metrics.append({'screen': name, 'homeMacroBounds': bounds})
+    pass_check(f'{name}: {WIDTH}px Home nutrition children contained within card padding')
+
+
 def capture_layout(page, name, settings_back=None):
     screen = page.locator('[data-screen]')
     expect(screen).to_be_visible()
@@ -102,6 +127,8 @@ def capture_layout(page, name, settings_back=None):
     metrics.append({'screen': name, **dimensions})
     assert dimensions['viewport'] == WIDTH, f'{name}: unexpected viewport {dimensions}'
     assert dimensions['width'] <= WIDTH, f'{name}: horizontal overflow {dimensions}'
+    if screen.get_attribute('data-screen') == 'home':
+        verify_home_macro_bounds(page, name)
     dock = page.get_by_role('navigation', name='Main navigation')
     if settings_back is not None:
         # Mobile Settings is deliberately dockless (figma-mobile.css).
@@ -212,6 +239,13 @@ def verify_food(page, context):
     page.screenshot(path=str(OUT / 'food-diary.png'), animations='disabled')
     if WIDTH == 390:
         page.screenshot(path=str(OUT / 'food-diary-full.png'), full_page=True, animations='disabled')
+    # The existing actual diary edit above supplies nonzero macros; check Home before deleting.
+    page.goto(BASE + '/#home')
+    expect(page.locator('[data-screen="home"] .fm-home .fm-macros > strong')).to_contain_text('100 /')
+    capture_layout(page, 'home-populated')
+    page.goto(BASE + '/#nutrition')
+    open_diary()
+    expect(page.get_by_role('button', name='Edit ' + name)).to_be_visible()
     page.get_by_role('button', name='Delete ' + name).tap()
     page.get_by_role('alertdialog').get_by_role('button', name='Remove', exact=True).tap()
     expect(page.get_by_role('button', name='Edit ' + name)).to_have_count(0)
