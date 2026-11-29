@@ -422,6 +422,118 @@ async function verifyFinance(){
     recovered=authoritative;
   }
   await capture('finance-ambiguous-response-recovered');
+
+  // Agent 03: extend the existing disposable Finance journey, after all
+  // original integrity assertions. No new fixture owner, workflow or live data.
+  // A reduced CSS viewport approximates keyboard occlusion; it does not open
+  // an iOS software keyboard or certify physical Safari behavior.
+  const captureFinanceViewport=async(name)=>{
+    const viewport=page.viewportSize();
+    await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
+    const size=await page.evaluate(()=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight}));
+    await page.screenshot({path:output+'/'+name+'-'+viewport.width+'x'+viewport.height+'.png',animations:'disabled'});
+    assert(size.width<=viewport.width,name+' document horizontally overflows '+viewport.width+'px: '+size.width);
+    results.push({route:name,viewportWidth:viewport.width,viewportHeight:viewport.height,...size});
+    console.log('CAPTURE',name,viewport,size);
+  };
+  const assertContained=async(locator,label)=>{
+    const bounds=await locator.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,w:innerWidth,h:innerHeight};});
+    assert(bounds.left>=-1&&bounds.top>=-1&&bounds.right<=bounds.w+1&&bounds.bottom<=bounds.h+1,label+' outside viewport: '+JSON.stringify(bounds));
+  };
+  await button(page,'‹ Financials').click();
+  await screen.waitFor();
+  for(const width of [320,390,402]){
+    await page.setViewportSize({width,height:844});
+    const baseline=await finance();
+    assert.equal(baseline.accounts.length,2);
+    assert(await button(screen,'Add transaction').isEnabled());
+    assert(await button(screen,'Transfer').isEnabled());
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await captureFinanceViewport('finance-funded-overview');
+    await button(screen,'Accounts ›').click();
+    await checkBalance('QA Cash',12500);
+    await checkBalance('QA Bank',20497);
+    await captureFinanceViewport('finance-funded-accounts');
+    await button(page,'Edit QA Bank').click();
+    const accountForm=page.locator('.finance-account-form');
+    await accountForm.waitFor();
+    await button(accountForm,'Save account').scrollIntoViewIfNeeded();
+    await captureFinanceViewport('finance-account-editor');
+    await assertContained(button(accountForm,'Save account'),'Account Save');
+    await button(accountForm,'Cancel').click();
+    await accountForm.waitFor({state:'hidden'});
+    assert.deepEqual(await finance(),baseline,'account edit cancel must not write');
+    await button(page,'‹ Financials').click();
+    await screen.waitFor();
+
+    await button(screen,'Transfer').click();
+    await fillTx('Transfer',bank,'1.00','QA responsive','QA transfer draft',cash);
+    await captureFinanceViewport('finance-responsive-transfer');
+    await assertContained(dialog,'Transfer editor');
+    await button(dialog,'Save').scrollIntoViewIfNeeded();
+    await assertContained(button(dialog,'Save'),'Transfer Save');
+    await button(dialog,'Cancel').click();
+    await dialog.waitFor({state:'hidden'});
+    assert.deepEqual(await finance(),baseline,'transfer draft cancel must not write');
+
+    await button(screen,'Add transaction').click();
+    const noteText='QA responsive '+width;
+    await fillTx('Expense',bank,'0.01','QA responsive',noteText);
+    await captureFinanceViewport('finance-transaction-sheet');
+    await assertContained(dialog,'Transaction editor');
+    const note=dialog.locator('[name=note]');
+    await note.click();
+    await page.setViewportSize({width,height:500});
+    assert(await note.evaluate(el=>document.activeElement===el),'focused note lost focus on viewport resize');
+    await note.press('End');
+    await page.keyboard.type(' typed');
+    const typedNote=noteText+' typed';
+    assert.equal(await note.inputValue(),typedNote);
+    await captureFinanceViewport('finance-keyboard-simulation');
+    await assertContained(dialog,'Reduced-height transaction editor');
+    await page.keyboard.press('Tab');
+    const save=button(dialog,'Save');
+    assert(await save.evaluate(el=>document.activeElement===el),'Tab from note must reach Save');
+    await captureFinanceViewport('finance-keyboard-save-focus');
+    await assertContained(save,'Keyboard-focused Save');
+    await page.keyboard.press('Enter');
+    await dialog.waitFor({state:'hidden'});
+    const posted=await waitRevision(baseline.revision);
+    const entries=posted.transactions.filter(t=>t.note===typedNote);
+    assert.equal(entries.length,1,'keyboard submission must create exactly one entry');
+    assert.deepEqual([entries[0].accountId,entries[0].amount,entries[0].kind],[bank,1,'Expense']);
+    await page.setViewportSize({width,height:844});
+
+    await button(screen,'Ledger ›').click();
+    await ledger.waitFor();
+    await button(ledger,typedNote).click();
+    await button(dialog,'Delete transaction…').click();
+    await captureFinanceViewport('finance-delete-confirmation');
+    await assertContained(dialog,'Delete confirmation');
+    await assertContained(button(dialog,'Delete transaction'),'Delete confirmation action');
+    await button(dialog,'Cancel').click();
+    await dialog.locator('[name=note]').waitFor();
+    assert.deepEqual(await finance(),posted,'cancelled deletion must not write');
+    await button(dialog,'Delete transaction…').click();
+    await button(dialog,'Delete transaction').click();
+    await dialog.waitFor({state:'hidden'});
+    const cleaned=await waitRevision(posted.revision);
+    for(const field of ['accounts','transactions','budget','categoryBudgets','recurring','goals']){
+      assert.deepEqual(cleaned[field],baseline[field],'cleanup must restore '+field);
+    }
+    await page.reload();
+    await ledger.waitFor();
+    assert.deepEqual(await finance(),cleaned,'responsive write/delete must survive reload');
+    await button(ledger,'‹ Financials').click();
+    await button(screen,'Accounts ›').click();
+    await checkBalance('QA Cash',12500);
+    await checkBalance('QA Bank',20497);
+    assert.deepEqual(await call('finance',undefined,ownerA),other,'responsive journey must not modify other owner');
+    await button(page,'‹ Financials').click();
+    await screen.waitFor();
+    console.log('PASS finance responsive funded accounts, account/transfer cancel, keyboard simulation, confirmation and integrity: '+width+'px');
+  }
+  await page.setViewportSize({width:390,height:844});
   console.log('PASS finance analytics and uncertain-write recovery');
   console.log('PASS finance extended UI: budgets, duplicate category rejection, commitment/posting, pause/resume, monthly rollover, savings/debt progress, isolation and stale-write recovery');
 
