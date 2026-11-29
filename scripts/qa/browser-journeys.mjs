@@ -4,6 +4,7 @@ import {resolve,extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {localWorker} from './local-worker.mjs';
 import {verifyTraining} from './training-journey.mjs';
+import {verifyNutritionDetails} from './nutrition-detail-journey.mjs';
 import {verifyCalendarSettingsBrowser} from './calendar-settings-browser.mjs';
 const {chromium}=await import(process.env.ADP_PLAYWRIGHT?pathToFileURL(process.env.ADP_PLAYWRIGHT).href:'playwright-core');
 const output=resolve(process.env.ADP_EVIDENCE??'screenshots/integration');
@@ -55,11 +56,12 @@ await context.route('**/*',async route=>{
 const route=async hash=>{await page.goto(origin+'/#'+hash);await page.locator('[data-screen]').waitFor();};
 async function capture(name,scroll='top'){
   if(process.env.ADP_CAPTURE_ONLY&&!process.env.ADP_CAPTURE_ONLY.split(',').includes(name))return;
-  await page.evaluate(async position=>{await document.fonts.ready;window.scrollTo({top:position==='bottom'?document.documentElement.scrollHeight:0,behavior:'instant'});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));},scroll);
-  await page.screenshot({path:output+'/'+name+'-390x844.png',animations:'disabled'});
+  await page.evaluate(async position=>{await document.fonts.ready;if(position!=='current')window.scrollTo({top:position==='bottom'?document.documentElement.scrollHeight:0,behavior:'instant'});await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));},scroll);
+  const viewport=page.viewportSize();
+  await page.screenshot({path:output+'/'+name+'-'+viewport.width+'x'+viewport.height+'.png',animations:'disabled'});
   await page.screenshot({path:output+'/'+name+'-full.png',fullPage:true,animations:'disabled'});
   const size=await page.evaluate(()=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight}));
-  assert.equal(size.width,390,name+' horizontal overflow');
+  assert.equal(size.width,viewport.width,name+' horizontal overflow');
   results.push({route:name,...size});console.log('CAPTURE',name,size);
 }
 
@@ -598,6 +600,11 @@ try {
     await call('fitness',undefined,ownerA);
     await call('fitness',undefined,ownerB);
     await verifyTraining({page,call,route,capture,ownerA,ownerB,switchOwner:async id=>{owner=id;await page.reload();await page.locator('[data-screen]').waitFor();}});
+    for(const width of [320,402]){
+      await page.setViewportSize({width,height:844});
+      await verifyTraining({page,call,route,capture:(name,scroll)=>capture('agent02-'+width+'-'+name,scroll),ownerA,ownerB,variant:'-'+width,switchOwner:async id=>{owner=id;await page.reload();await page.locator('[data-screen]').waitFor();}});
+    }
+    await page.setViewportSize({width:390,height:844});
   } else if(process.argv.includes('--calendar-settings-only')){
     owner=ownerA;
     await call('fitness',undefined,ownerA);
@@ -615,6 +622,7 @@ try {
     await call('fitness');
     await route('nutrition');
     await verifyNutrition();
+    await verifyNutritionDetails({page,call,route,capture,day,ownerB});
   } else await runJourneys();
 } catch(e) {console.error((await page.locator('body').innerText()).slice(-4500));throw e;}
 finally {await writeFile(output+'/capture-index.json',JSON.stringify(results,null,2));await browser.close();await worker.dispose();}
