@@ -10,7 +10,7 @@ let miniflarePath;
 try { miniflarePath=require.resolve('../../runtime/node_modules/miniflare'); }
 catch { miniflarePath=createRequire(require.resolve('wrangler/package.json')).resolve('miniflare'); }
 const {Miniflare}=require(miniflarePath);
-export async function localWorker({accounts=false,fileScanner}={}) {
+export async function localWorker({accounts=false,fileScanner,providerFixture}={}) {
   const root=resolve('dist/server');
   const files=(await readdir(root,{recursive:true})).filter(f=>f.endsWith('.js')&&f!=='index.js');
   const modules=['index.js',...files].map(file=>({type:'ESModule',path:resolve(root,file)}));
@@ -26,6 +26,8 @@ export async function localWorker({accounts=false,fileScanner}={}) {
       if(!accounts||url.origin!=='http://127.0.0.1:9009') return new Response(null,{status:403});
       const owner=request.headers.get('authorization')?.replace('Bearer ','');
       if(!['fixture-a','fixture-b'].includes(owner))return new Response(null,{status:401});
+      // Optional per-instance fixture; only reached for the two disposable identities.
+      if(providerFixture){const reply=await providerFixture(request,owner);if(reply!==undefined)return reply;}
       if(url.pathname==='/auth/v1/user')return Response.json({id:owner,email:owner+'@example.test'});
       if(url.pathname==='/rest/v1/nutrition_logs')return nutritionLogs(request,owner);
       if(url.pathname==='/rest/v1/training_plan_imports')return Response.json([]);
