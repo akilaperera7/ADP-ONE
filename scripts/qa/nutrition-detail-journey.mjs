@@ -24,7 +24,8 @@ export async function verifyNutritionDetails({page,call,route,capture,day,ownerB
   try {
     for(const width of [390,320,402]){
       await page.setViewportSize({width,height:844});
-      await route('nutrition');
+      await route('nutrition');await page.reload();
+      await page.getByRole('button',{name:/^Open food diary for /}).waitFor();
       const prefix='agent02-'+width, name='QA recipe '+width;
       const expand=button(page,'Expand ›');
       await expand.click();
@@ -70,7 +71,7 @@ export async function verifyNutritionDetails({page,call,route,capture,day,ownerB
       const after=await state();
       assert.equal(after.recipes.find(r=>r.id===recipe.id).portions,4);
       assert.deepEqual(after.entries.find(e=>e.id===entry.id),entry,'Recipe edits cannot rewrite historical entries');
-      await route('nutrition');await openDiary();await total(200);
+      await page.reload();await openDiary();await total(200);
       await button(page,'Edit '+name).click();await portion.fill('1');
       await focused(portion,prefix+'-portion-edit-focus');
       await reachable(button(dialog,'Save entry'));await capture(prefix+'-portion-edit','current');await button(dialog,'Save entry').click();
