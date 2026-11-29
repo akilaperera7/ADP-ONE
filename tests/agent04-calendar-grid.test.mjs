@@ -45,3 +45,8 @@ test('Calendar uses measured label clearance for initial mobile scroll',()=>{
  assert.ok(source.includes('mobile?calendarInitialScroll(hourHeight,allDayHeight,labelHeight)'));
  assert.ok(source.includes('.planner-hour-labels > span:nth-child(7)'));
 });
+
+test('Mobile 24-hour timeline overrides the legacy Day minimum height',()=>{
+ const css=readFileSync('app/career-calendar.css','utf8');
+ assert.match(css,/\.career-planner\.mobile-planner \.planner-time-body\s*\{[^}]*min-height:0 !important;/);
+});

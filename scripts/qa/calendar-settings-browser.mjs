@@ -49,9 +49,15 @@ export async function verifyCalendarSettingsBrowser({page,route,call,capture,day
     return r.height>0&&r.top>=Math.max(top,s.top)-1&&r.bottom<=s.bottom+1;
    },hour);
    await visibleHour(6);
+   const timeline=await scroller.evaluate(el=>{
+    const body=el.querySelector('.planner-time-body');
+    return {height:body.getBoundingClientRect().height,expected:24*parseFloat(getComputedStyle(body).getPropertyValue('--planner-hour'))};
+   });
+   assert.ok(Math.abs(timeline.height-timeline.expected)<=1,mode+' timeline geometry '+JSON.stringify(timeline));
    const initial=await scroller.evaluate(el=>el.scrollTop);
    await scroller.evaluate(el=>{el.scrollTop=0;});await visibleHour(0);
    await scroller.evaluate(el=>{el.scrollTop=el.scrollHeight;});await visibleHour(24);
+   await capture('agent04-'+mode.toLowerCase()+'-midnight');
    await scroller.evaluate((el,top)=>{el.scrollTop=top;},initial);await visibleHour(6);
    console.log('PASS '+mode+' initial 06:00 label and reachable 00:00/24:00');
   }
