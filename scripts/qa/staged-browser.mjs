@@ -51,7 +51,8 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     const headers=new Headers();
     for(const [key,value] of Object.entries(req.headers))if(value!==undefined&&!['host','connection','content-length','accept-encoding'].includes(key))headers.set(key,Array.isArray(value)?value.join(', '):value);
     if(headers.has('origin'))headers.set('origin',origin);
-    if(!ordinaryMode&&!mode.deny)headers.set('authorization',basicHeader);
+    const denied=mode.deny;
+    if(!ordinaryMode&&!denied)headers.set('authorization',basicHeader);
     const chunks=[];for await(const chunk of req)chunks.push(chunk);
     const body=chunks.length?Buffer.concat(chunks):undefined;
     if(ordinaryMode&&path!=='/'&&!path.startsWith('/api/')){
@@ -82,7 +83,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     if(mode.omitMarker&&!ordinaryMode&&path==='/api/finance')delete resultHeaders[ingress];
     const responseBody=Buffer.from(await response.arrayBuffer());
     if(!ordinaryMode&&path==='/sw.js'){
-     mode.workerScripts.push({status:response.status,mime:response.headers.get('content-type'),ingress:response.headers.get(ingress),sha256:createHash('sha256').update(responseBody).digest('hex')});
+     mode.workerScripts.push({denied,status:response.status,mime:response.headers.get('content-type'),ingress:response.headers.get(ingress),sha256:createHash('sha256').update(responseBody).digest('hex')});
     }
     res.writeHead(response.status,resultHeaders);
     res.end(responseBody);
@@ -98,17 +99,22 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
    const scriptStart=mode.workerScripts.length;
    const workerWarnings=[];
    const pageErrors=[];
+   const registrationTrace=[];
+   await context.exposeBinding('fixtureWorkerEvent',(_source,event)=>registrationTrace.push(event));
    page.on('console',message=>{
     if(/^ADP staging: service worker (unavailable|(?:registration|update) failed)$/.test(message.text()))workerWarnings.push(message.text());
    });
    page.on('pageerror',error=>pageErrors.push(error.name));
    await context.addInitScript(()=>{
+    if(window!==window.top)return;
+    const documentId=performance.timeOrigin;
+    const record=event=>{void window.fixtureWorkerEvent({documentId,...event}).catch(()=>{});};
+    record({event:'document',secure:isSecureContext,available:'serviceWorker' in navigator});
     if(!('serviceWorker' in navigator))return;
     const container=navigator.serviceWorker;
     const proto=Object.getPrototypeOf(container);
     const register=proto.register;
-    const trace=[];
-    window.fixtureWorkerTrace=trace;
+    container.addEventListener('controllerchange',()=>record({event:'controllerchange',state:container.controller?.state??null}));
     const summarize=registration=>({
      scope:new URL(registration.scope).pathname,
      installing:registration.installing?.state??null,
@@ -117,18 +123,18 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     });
     const watch=registration=>{
      const worker=registration.installing??registration.waiting??registration.active;
-     if(worker)worker.addEventListener('statechange',()=>trace.push({event:'statechange',state:worker.state}));
+     if(worker)worker.addEventListener('statechange',()=>record({event:'statechange',state:worker.state}));
     };
     proto.register=function(...args){
      const path=new URL(args[0],location.href).pathname;
-     trace.push({event:'register',path});
+     record({event:'register',path});
      return Reflect.apply(register,this,args).then(registration=>{
-      trace.push({event:'registered',...summarize(registration)});
+      record({event:'registered',...summarize(registration)});
       watch(registration);
-      registration.addEventListener('updatefound',()=>{trace.push({event:'updatefound',...summarize(registration)});watch(registration);});
+      registration.addEventListener('updatefound',()=>{record({event:'updatefound',...summarize(registration)});watch(registration);});
       return registration;
      },error=>{
-      trace.push({event:'rejected',name:error.name,message:error.message});
+      record({event:'rejected',name:error.name,message:error.message});
       throw error;
      });
     };
@@ -438,10 +444,20 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     // SW registered by mounted staging app; no cached old shell or API. Reload stays locked when ingress denied.
     try{
      await within(page.evaluate(async()=>{await navigator.serviceWorker.ready;return true;}),'staged service worker ready');
-     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+     await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+     assert.deepEqual(await page.evaluate(async()=>{
+      const registration=await navigator.serviceWorker.ready;
+      return [registration.scope,registration.active?.scriptURL,navigator.serviceWorker.controller?.scriptURL];
+     }),[origin+'/',origin+'/sw.js',origin+'/sw.js']);
      const responses=mode.workerScripts.slice(scriptStart);
-     assert.ok(responses.length>0,engine+' requested the staged service worker');
+     assert.ok(responses.some(response=>!response.denied&&response.status===200),engine+' fetched the accepted staged service worker');
      for(const response of responses){
+      if(response.denied){
+       assert.equal(response.status,401);
+       assert.equal(response.ingress,'denied');
+       assert.equal(response.sha256,createHash('sha256').update('Authentication required').digest('hex'));
+       continue;
+      }
       assert.equal(response.status,200);
       assert.match(response.mime??'',/^(?:text|application)\/(?:java|ecma)script(?:;|$)/i);
       assert.equal(response.ingress,'accepted');
@@ -456,9 +472,9 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
        waiting:value.waiting?.state??null,
        active:value.active?.state??null,
       })),error=>({error:error.name})):null;
-      return {secure:isSecureContext,available:!!worker,controller:worker?.controller?.state??null,registrations,trace:window.fixtureWorkerTrace??[]};
+      return {secure:isSecureContext,available:!!worker,controller:worker?.controller?.state??null,registrations,controllerScript:worker?.controller?.scriptURL??null};
      }),'service worker diagnostics').catch(error=>({diagnosticError:error.name}));
-     console.error('Staged service-worker diagnostics '+engine,JSON.stringify({state,workerWarnings,pageErrors,scriptResponses:mode.workerScripts.slice(scriptStart)}));
+     console.error('Staged service-worker diagnostics '+engine,JSON.stringify({state,registrationTrace,workerWarnings,pageErrors,scriptResponses:mode.workerScripts.slice(scriptStart)}));
      throw error;
     }
     assert.deepEqual(await page.evaluate(async()=> (await caches.keys()).filter(k=>k.startsWith('adp-shell-'))),[]);
@@ -466,9 +482,16 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     await context.setOffline(true);
     try{
      await lock.waitFor();
-     await page.reload({waitUntil:'domcontentloaded'});
-     await page.getByRole('heading',{name:'Private staging locked'}).waitFor();
+     const offline=await page.reload({waitUntil:'domcontentloaded'});
+     assert.equal(offline?.status(),503);
+     assert.equal(offline.headers()['cache-control'],'private, no-store');
+     if(engine==='chromium')assert.equal(offline.fromServiceWorker(),true);
+     await page.getByRole('heading',{name:'Private staging locked',exact:true}).waitFor();
+     assert.equal(await workspace.count(),0);
      assert.equal(await page.locator('[data-screen]').count(),0);
+    }catch(error){
+     console.error('Staged offline navigation failed in '+engine+': '+error.name);
+     throw error;
     }finally{await context.setOffline(false);}
     await page.reload({waitUntil:'domcontentloaded'});await ready();await checkPreviewConsumers('offline-reconnect');
     console.log('PASS '+engine+' staged SSR/hydration, preview purge/memory, portal lock, cookie transitions, body cancellation, lifecycle and SW');
@@ -496,7 +519,9 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
    await page.reload();await seeOrdinary();
    assert.equal(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).budget,financeKey),45600);
    assert.equal(await page.evaluate(k=>!!sessionStorage.getItem(k),financeKey),true);
-   assert.match(await (await page.request.get(origin+'/sw.js')).text(),/cache\.addAll/);
+   const ordinaryScript=await page.request.get(origin+'/sw.js');
+   assert.equal(ordinaryScript.status(),200);
+   assert.match(await ordinaryScript.text(),/cache\.addAll/);
    await context.close();
    // Positive controls: each legacy/current fitness document is separately
    // valid and actually restored by ordinary mounted consumers. The legacy

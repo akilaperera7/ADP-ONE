@@ -199,7 +199,7 @@ jobs:
           certutil -A -d "$nss_db" -n "$trust_name" -t 'C,,' -i "$tls_dir/ca.pem"
           sudo install -m 0644 "$tls_dir/ca.pem" "$trust_path"
           sudo update-ca-certificates >/dev/null
-          xvfb-run -a env ADP_STAGED_TLS_DIR="$tls_dir" ADP_STAGED_BROWSER=1 ADP_NATIVE_VISIBILITY=pending-physical-iphone ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_ORDINARY_DIST="$RUNNER_TEMP/adp-ordinary-dist" ADP_STAGED_EVIDENCE="$evidence/staged-browser" node scripts/qa/test-r2-free-worker.mjs 2>&1 | tee "$evidence/r2-free-worker.log"
+          xvfb-run -a env NODE_EXTRA_CA_CERTS="$tls_dir/ca.pem" ADP_STAGED_TLS_DIR="$tls_dir" ADP_STAGED_BROWSER=1 ADP_NATIVE_VISIBILITY=pending-physical-iphone ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_ORDINARY_DIST="$RUNNER_TEMP/adp-ordinary-dist" ADP_STAGED_EVIDENCE="$evidence/staged-browser" node scripts/qa/test-r2-free-worker.mjs 2>&1 | tee "$evidence/r2-free-worker.log"
           grep -F 'PASS method-specific account mismatch matrix: 100 requests' "$evidence/r2-free-worker.log"
           for engine in chromium webkit; do
             grep -Fx "PENDING $engine trusted native visibility: physical iPhone acceptance" "$evidence/r2-free-worker.log"
@@ -223,16 +223,18 @@ jobs:
           pnpm exec wrangler d1 migrations apply DB --local --persist-to "$state" --config "$cfg" 2>&1 | tee "$evidence/staging-migrations-apply.log"
           pnpm exec wrangler d1 migrations list DB --local --persist-to "$state" --config "$cfg" 2>&1 | tee "$evidence/staging-migrations-list.log"
           grep -Fiq "No migrations to apply" "$evidence/staging-migrations-list.log"
-          pnpm exec wrangler d1 execute DB --local --persist-to "$state" --config "$cfg" --command "SELECT name FROM d1_migrations ORDER BY name" --json > "$evidence/staging-migrations-ledger.json"
-          node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync,readdirSync} from "node:fs"; const [q]=JSON.parse(readFileSync(process.argv[1],"utf8")); assert.equal(q.success,true); assert.deepEqual(q.results.map(r=>r.name).sort(),readdirSync("drizzle").filter(n=>n.endsWith(".sql")).sort());' "$evidence/staging-migrations-ledger.json"
+          pnpm exec wrangler d1 execute DB --local --persist-to "$state" --config "$cfg" --command "SELECT id,name,applied_at FROM d1_migrations ORDER BY id" --json > "$evidence/staging-migrations-ledger.json"
+          node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync,readdirSync} from "node:fs"; const [q]=JSON.parse(readFileSync(process.argv[1],"utf8")); assert.equal(q.success,true); assert.deepEqual(q.results.map(r=>r.name),readdirSync("drizzle").filter(n=>n.endsWith(".sql")).sort()); assert.ok(q.results.every((r,i,a)=>Number.isInteger(r.id)&&(i===0||r.id>a[i-1].id)&&typeof r.applied_at==="string"&&r.applied_at.trim()));' "$evidence/staging-migrations-ledger.json"
           pnpm exec wrangler deploy --config "$cfg" --dry-run --outdir "$RUNNER_TEMP/adp-worker-package" 2>&1 | tee "$evidence/staging-dry-run.log"
           test "$(cat dist/client/staging-revision.txt)" = "$(git rev-parse HEAD)"
           find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/staging-dist.sha256"
           (cd "$RUNNER_TEMP/adp-worker-package"; find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$evidence/staging-package.sha256"
           test -s "$evidence/staging-dist.sha256"
           test -s "$evidence/staging-package.sha256"
+          find drizzle -maxdepth 1 -name '*.sql' -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/staging-migrations.sha256"
           tar -czf "$evidence/adp-staging-dist.tar.gz" dist
-          (cd "$evidence"; sha256sum adp-staging-dist.tar.gz > staging-archive.sha256; sha256sum -c staging-archive.sha256)
+          tar -czf "$evidence/adp-worker-package.tar.gz" -C "$RUNNER_TEMP/adp-worker-package" .
+          (cd "$evidence"; sha256sum adp-staging-dist.tar.gz adp-worker-package.tar.gz > staging-archive.sha256; sha256sum -c staging-archive.sha256)
           test -z "$(git status --porcelain)"
           echo "R2-free Basic staging: fixture, staged Chromium/WebKit, ordinary control, all 21 local migrations, zero pending, dry run and archive checksums passed. Trusted native visibility remains pending physical iPhone acceptance." >> "$GITHUB_STEP_SUMMARY"
       - name: Record scope
