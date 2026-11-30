@@ -10,7 +10,11 @@ export async function verifyTraining({page,call,route,capture,ownerA,ownerB,swit
   assert.ok(exercise,'Fixture exercise catalog must be seeded');
   const plan={id:planId,name:planName,description:'Synthetic regression fixture',days:[0,1,2,3,4,5,6],cardioMinutes:0,exercises:[{id:'agent03-slot'+variant,exerciseId:exercise.id,sets:2,reps:10,weight:0,rest:120,notes:'QA exercise notes',rpe:null,rir:null}]};
   await call('fitness',{action:'save',collection:'routines',value:plan},ownerA);
+  assert.equal((await state()).routines.find(r=>r.id===planId)?.name,planName,'Fixture routine must exist for owner A');
+  assert.equal((await state(ownerB)).routines.some(r=>r.id===planId),false,'Fixture routine must not exist for owner B');
   await route('training');
+  // Direct Worker writes bypass the mounted FitnessProvider. A hash-only route does not refresh its data.
+  await page.reload();
   await page.getByRole('heading',{name:'Training',exact:true}).waitFor();
   await capture('agent03-training');
   // Select our exact fixture plan rather than relying on whichever routine is featured.

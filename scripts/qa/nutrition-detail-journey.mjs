@@ -13,7 +13,14 @@ export async function verifyNutritionDetails({page,call,route,capture,day,ownerB
     await control.scrollIntoViewIfNeeded();
     await control.waitFor({state:'visible'});
     const rect=await control.boundingBox(),v=page.viewportSize();
-    assert.ok(rect&&rect.x>=-1&&rect.x+rect.width<=v.width+1&&rect.y>=-1&&rect.y+rect.height<=v.height+1,'Control must be inside viewport after scrolling: '+JSON.stringify({rect,v}));
+    const contained=rect&&rect.x>=-1&&rect.x+rect.width<=v.width+1&&rect.y>=-1&&rect.y+rect.height<=v.height+1;
+    const modal=contained?null:await control.evaluate(el=>{
+      const host=el.closest('[role="dialog"],[role="alertdialog"]');
+      if(!host)return null;
+      const style=getComputedStyle(host);
+      return {rect:host.getBoundingClientRect().toJSON(),state:host.getAttribute('data-state'),detail:host.getAttribute('data-mobile-detail'),position:style.position,top:style.top,left:style.left,transform:style.transform,translate:style.translate,animation:style.animationName,scrollTop:host.scrollTop};
+    });
+    assert.ok(contained,'Control must be inside viewport after scrolling: '+JSON.stringify({rect,v,modal}));
   }
   async function focused(control,name){
     await reachable(control);await control.click();
