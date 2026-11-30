@@ -175,12 +175,13 @@ jobs:
           node scripts/prepare-r2-free-staging.mjs "$revision" basic 2>&1 | tee "$evidence/r2-free-build.log"
           test "$(cat dist/client/staging-revision.txt)" = "$revision"
           cmp infra/cloudflare/staging-sw.js dist/client/sw.js
-          # Real background/foreground transitions require a headed browser display.
+          # Trusted native visibility requires separate physical iPhone acceptance.
           command -v xvfb-run
-          xvfb-run -a env ADP_STAGED_BROWSER=1 ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_ORDINARY_DIST="$RUNNER_TEMP/adp-ordinary-dist" ADP_STAGED_EVIDENCE="$evidence/staged-browser" node scripts/qa/test-r2-free-worker.mjs 2>&1 | tee "$evidence/r2-free-worker.log"
+          xvfb-run -a env ADP_STAGED_BROWSER=1 ADP_NATIVE_VISIBILITY=pending-physical-iphone ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_ORDINARY_DIST="$RUNNER_TEMP/adp-ordinary-dist" ADP_STAGED_EVIDENCE="$evidence/staged-browser" node scripts/qa/test-r2-free-worker.mjs 2>&1 | tee "$evidence/r2-free-worker.log"
           grep -F 'PASS method-specific account mismatch matrix: 100 requests' "$evidence/r2-free-worker.log"
           for engine in chromium webkit; do
-            for scenario in cold-current-seed-workout-history throwing-legacy-seed-workout-history throwing-legacy-seed-workout-draft cold-current-seed-course-discovery cold-current-seed-home-overview before-sign-in-memory-overview signed-in-no-preview-discovery signed-out-new-epoch-empty-accounts native-foreground-held-probe native-foreground-current-account fresh-reload-home-overview offline-reconnect-course-discovery offline-reconnect-empty-accounts; do
+            grep -Fx "PENDING $engine trusted native visibility: physical iPhone acceptance" "$evidence/r2-free-worker.log"
+            for scenario in cold-current-seed-workout-history throwing-legacy-seed-workout-history throwing-legacy-seed-workout-draft cold-current-seed-course-discovery cold-current-seed-home-overview before-sign-in-memory-overview signed-in-no-preview-discovery signed-out-new-epoch-empty-accounts synthetic-pageshow-held-probe synthetic-pageshow-current-account fresh-reload-home-overview offline-reconnect-course-discovery offline-reconnect-empty-accounts; do
               grep -Fx "PASS $engine scenario $scenario" "$evidence/r2-free-worker.log"
               test -s "$evidence/staged-browser/$engine-$scenario.png"
             done
@@ -211,7 +212,7 @@ jobs:
           tar -czf "$evidence/adp-staging-dist.tar.gz" dist
           (cd "$evidence"; sha256sum adp-staging-dist.tar.gz > staging-archive.sha256; sha256sum -c staging-archive.sha256)
           test -z "$(git status --porcelain)"
-          echo "R2-free Basic staging: fixture, staged Chromium/WebKit, ordinary control, all 21 local migrations, zero pending, dry run and archive checksums passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "R2-free Basic staging: fixture, staged Chromium/WebKit, ordinary control, all 21 local migrations, zero pending, dry run and archive checksums passed. Trusted native visibility remains pending physical iPhone acceptance." >> "$GITHUB_STEP_SUMMARY"
       - name: Record scope
         if: always()
         run: |

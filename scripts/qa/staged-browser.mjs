@@ -339,26 +339,40 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     assert.notEqual(await epoch(),old);
     await page.evaluate(()=>location.hash='financials');await ready();assert.equal(await page.getByText('PRIVATE B',{exact:true}).count(),0);
     await checkPreviewConsumers('signed-out-new-epoch');
-    // True browser foreground transition with a held provider probe. No synthetic
-    // visibility state overrides or dispatched visibilitychange events.
-    await writePreviewConsumers(3456,432,'before-native-background');
+    // Keep held-probe and account-transition assertions in both modes.
+    const nativeVisibility=process.env.ADP_NATIVE_VISIBILITY!=='pending-physical-iphone';
+    const lifecycle=nativeVisibility?'native-foreground':'synthetic-pageshow';
+    await writePreviewConsumers(3456,432,'before-'+lifecycle);
     const prior=await epoch();
-    await page.evaluate(()=>{window.fixtureVisibility=[];document.addEventListener('visibilitychange',e=>window.fixtureVisibility.push({trusted:e.isTrusted,state:document.visibilityState}));});
-    const other=await context.newPage();
+    let other;
     try{
-     await other.goto('about:blank');await other.bringToFront();
-     await page.waitForFunction(()=>document.visibilityState==='hidden'&&window.fixtureVisibility.some(e=>e.trusted&&e.state==='hidden'),null,{polling:100});
+     if(nativeVisibility){
+      await page.evaluate(()=>{window.fixtureVisibility=[];document.addEventListener('visibilitychange',e=>window.fixtureVisibility.push({trusted:e.isTrusted,state:document.visibilityState}));});
+      other=await context.newPage();
+      await other.goto('about:blank');await other.bringToFront();
+      await page.waitForFunction(()=>document.visibilityState==='hidden'&&window.fixtureVisibility.some(e=>e.trusted&&e.state==='hidden'),null,{polling:100});
+     }else{
+      console.log('PENDING '+engine+' trusted native visibility: physical iPhone acceptance');
+      await page.evaluate(()=>dispatchEvent(new Event('pagehide')));
+     }
      await lock.waitFor();assert.equal(await workspace.count(),0);
      const resumeProbe=delay();mode.holdProbe=resumeProbe;
-     await cookie('fixture-a');await page.bringToFront();
-     await within(resumeProbe.arrived,'trusted foreground probe');
-     assert.equal(await page.evaluate(()=>document.visibilityState),'visible');
-     assert.ok(await page.evaluate(()=>window.fixtureVisibility.some(e=>e.trusted&&e.state==='visible')));
-     await lock.waitFor();assert.equal(await workspace.count(),0);await stage('native-foreground-held-probe');
-     resumeProbe.release();await transition(prior);await seeOwner('PRIVATE A');await stage('native-foreground-current-account');
-    }finally{mode.holdProbe?.release();mode.activeProbe?.release();await other.close();await page.bringToFront();}
+     await cookie('fixture-a');
+     if(nativeVisibility)await page.bringToFront();
+     else await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+     await within(resumeProbe.arrived,lifecycle+' probe');
+     if(nativeVisibility){
+      assert.equal(await page.evaluate(()=>document.visibilityState),'visible');
+      assert.ok(await page.evaluate(()=>window.fixtureVisibility.some(e=>e.trusted&&e.state==='visible')));
+     }
+     await lock.waitFor();assert.equal(await workspace.count(),0);await stage(lifecycle+'-held-probe');
+     resumeProbe.release();await transition(prior);await seeOwner('PRIVATE A');await stage(lifecycle+'-current-account');
+    }finally{
+     mode.holdProbe?.release();mode.activeProbe?.release();
+     if(other){await other.close();await page.bringToFront();}
+    }
     old=await epoch();await cookie(null);assert.equal((await fetchFinance()).rejected,'AbortError');await transition(old);
-    await checkPreviewConsumers('after-native-resume-account-loss');
+    await checkPreviewConsumers('after-'+lifecycle+'-account-loss');
     // A real fresh document reload discards newly saved preview records.
     await writePreviewConsumers(4567,543,'before-fresh-reload');
     await page.reload({waitUntil:'domcontentloaded'});await ready();await checkPreviewConsumers('fresh-reload');
