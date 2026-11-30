@@ -479,9 +479,16 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     }
     assert.deepEqual(await page.evaluate(async()=> (await caches.keys()).filter(k=>k.startsWith('adp-shell-'))),[]);
     await writePreviewConsumers(5678,654,'before-offline-reload');
-    await context.setOffline(true);
+    const port=server.address().port;
     try{
+     await context.setOffline(true);
      await lock.waitFor();
+     // Browser emulation can leave service-worker fetches online. Remove the
+     // actual loopback listener without changing the registered origin.
+     const stopped=new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+     server.closeAllConnections();
+     await stopped;
+     await context.setOffline(false);
      const offline=await page.reload({waitUntil:'domcontentloaded'});
      assert.equal(offline?.status(),503);
      assert.equal(offline.headers()['cache-control'],'private, no-store');
@@ -489,10 +496,22 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
      await page.getByRole('heading',{name:'Private staging locked',exact:true}).waitFor();
      assert.equal(await workspace.count(),0);
      assert.equal(await page.locator('[data-screen]').count(),0);
+     const withoutWorker=await browser.newContext({serviceWorkers:'block'});
+     try{
+      const noFallback=await withoutWorker.newPage();
+      await assert.rejects(noFallback.goto(origin+'/',{timeout:5000}),error=>error.name!=='TimeoutError');
+     }finally{await withoutWorker.close();}
     }catch(error){
-     console.error('Staged offline navigation failed in '+engine+': '+error.name);
+     console.error('Staged origin-unreachable navigation failed in '+engine+': '+error.name);
      throw error;
-    }finally{await context.setOffline(false);}
+    }finally{
+     if(!server.listening)await new Promise((resolve,reject)=>{
+      const failed=error=>reject(error);
+      server.once('error',failed);
+      server.listen(port,'127.0.0.1',()=>{server.off('error',failed);resolve();});
+     });
+     await context.setOffline(false);
+    }
     await page.reload({waitUntil:'domcontentloaded'});await ready();await checkPreviewConsumers('offline-reconnect');
     console.log('PASS '+engine+' staged SSR/hydration, preview purge/memory, portal lock, cookie transitions, body cancellation, lifecycle and SW');
    }finally{mode.deny=false;mode.omitMarker=false;mode.holdProbe?.release();mode.activeProbe?.release();mode.holdProbe=null;mode.stream?.release();await context.close();await browser.close();}
