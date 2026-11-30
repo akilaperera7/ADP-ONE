@@ -2,7 +2,7 @@
 // HTTPS loopback proxy preserves actual HttpOnly cookie semantics and streams.
 import assert from 'node:assert/strict';
 import {createServer} from 'node:https';
-import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {mkdir,mkdtemp,readFile,rm,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,extname} from 'node:path';
@@ -30,15 +30,17 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
  const evidence=process.env.ADP_STAGED_EVIDENCE;
  if(evidence)await mkdir(evidence,{recursive:true});
  let ordinary,server;
- const mode={ordinary:false,holdProbe:null,deny:false,omitMarker:false,stream:null,requests:[],faults:[]};
+ const tlsDir=process.env.ADP_STAGED_TLS_DIR;
+ assert.ok(tlsDir,'ADP_STAGED_TLS_DIR must contain the trusted loopback certificate and key');
+ const stagedScriptHash=createHash('sha256').update(await readFile('infra/cloudflare/staging-sw.js')).digest('hex');
+ const mode={ordinary:false,holdProbe:null,deny:false,omitMarker:false,stream:null,requests:[],faults:[],workerScripts:[]};
  try{
-  execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',join(temp,'key.pem'),'-out',join(temp,'cert.pem')],{stdio:'ignore'});
   ordinary=await localWorker();
   const ordinaryAssets=resolve(process.env.ADP_ORDINARY_DIST,'client');
   for(const [id,name] of [['fixture-a','PRIVATE A'],['fixture-b','PRIVATE B']]){
    await db.prepare('INSERT INTO finance_documents(owner_id,value,revision,updated_at) VALUES(?,?,?,?)').bind(id,JSON.stringify(finance(name)),1,1).run();
   }
-  server=createServer({key:await readFile(join(temp,'key.pem')),cert:await readFile(join(temp,'cert.pem'))},async(req,res)=>{
+  server=createServer({key:await readFile(join(tlsDir,'key.pem')),cert:await readFile(join(tlsDir,'cert.pem'))},async(req,res)=>{
    try{
     const browserOrigin='https://127.0.0.1:'+server.address().port;
     const url=new URL(req.url,browserOrigin);
@@ -78,8 +80,12 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     delete resultHeaders['content-length'];delete resultHeaders['content-encoding'];delete resultHeaders['transfer-encoding'];
     if(response.headers.has('set-cookie'))resultHeaders['set-cookie']=response.headers.getSetCookie();
     if(mode.omitMarker&&!ordinaryMode&&path==='/api/finance')delete resultHeaders[ingress];
+    const responseBody=Buffer.from(await response.arrayBuffer());
+    if(!ordinaryMode&&path==='/sw.js'){
+     mode.workerScripts.push({status:response.status,mime:response.headers.get('content-type'),ingress:response.headers.get(ingress),sha256:createHash('sha256').update(responseBody).digest('hex')});
+    }
     res.writeHead(response.status,resultHeaders);
-    res.end(Buffer.from(await response.arrayBuffer()));
+    res.end(responseBody);
    }catch(error){mode.faults.push(String(error));if(!res.headersSent)res.writeHead(500);res.end();}
   });
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
@@ -87,8 +93,46 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
   for(const engine of ['chromium','webkit']){
    // Headed under Xvfb: native tab visibility, not a forged visibilitychange.
    const browser=await pw[engine].launch({headless:false});
-   const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},serviceWorkers:'allow'});
+   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
    const page=await context.newPage();page.setDefaultTimeout(15000);await page.bringToFront();
+   const scriptStart=mode.workerScripts.length;
+   const workerWarnings=[];
+   const pageErrors=[];
+   page.on('console',message=>{
+    if(/^ADP staging: service worker (unavailable|(?:registration|update) failed)$/.test(message.text()))workerWarnings.push(message.text());
+   });
+   page.on('pageerror',error=>pageErrors.push(error.name));
+   await context.addInitScript(()=>{
+    if(!('serviceWorker' in navigator))return;
+    const container=navigator.serviceWorker;
+    const proto=Object.getPrototypeOf(container);
+    const register=proto.register;
+    const trace=[];
+    window.fixtureWorkerTrace=trace;
+    const summarize=registration=>({
+     scope:new URL(registration.scope).pathname,
+     installing:registration.installing?.state??null,
+     waiting:registration.waiting?.state??null,
+     active:registration.active?.state??null,
+    });
+    const watch=registration=>{
+     const worker=registration.installing??registration.waiting??registration.active;
+     if(worker)worker.addEventListener('statechange',()=>trace.push({event:'statechange',state:worker.state}));
+    };
+    proto.register=function(...args){
+     const path=new URL(args[0],location.href).pathname;
+     trace.push({event:'register',path});
+     return Reflect.apply(register,this,args).then(registration=>{
+      trace.push({event:'registered',...summarize(registration)});
+      watch(registration);
+      registration.addEventListener('updatefound',()=>{trace.push({event:'updatefound',...summarize(registration)});watch(registration);});
+      return registration;
+     },error=>{
+      trace.push({event:'rejected',name:error.name,message:error.message});
+      throw error;
+     });
+    };
+   });
    const lock=page.locator('main[data-adp-staging-lock]');
    const workspace=page.locator('[data-adp-staging-workspace]');
    const ready=async()=>{await workspace.waitFor({state:'attached'});await page.locator('.fm-finance:visible').waitFor();await page.waitForFunction(()=>!document.documentElement.dataset.adpStagingLocked);};
@@ -194,7 +238,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
    };
    try{
     // Parse actual protected SSR with JS disabled; scripts cannot fake a DOM assertion.
-    const ssr=await browser.newContext({ignoreHTTPSErrors:true,javaScriptEnabled:false,serviceWorkers:'block'});
+    const ssr=await browser.newContext({javaScriptEnabled:false,serviceWorkers:'block'});
     try{const p=await ssr.newPage();const response=await p.goto(origin+'/');assert.equal(response.status(),200);assert.equal(response.headers()[ingress],'accepted');assert.equal(response.headers()['cache-control'],'private, no-store');assert.equal(await p.locator('main[data-adp-staging-lock]').count(),1);assert.equal(await p.locator('[data-screen]').count(),0);}finally{await ssr.close();}
     await page.bringToFront();
     await context.addInitScript(({seed})=>{
@@ -392,8 +436,31 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     await page.evaluate(()=>dispatchEvent(new Event('offline')));await lock.waitFor();
     await page.evaluate(()=>dispatchEvent(new Event('online')));await ready();
     // SW registered by mounted staging app; no cached old shell or API. Reload stays locked when ingress denied.
-    await within(page.evaluate(async()=>{await navigator.serviceWorker.ready;return true;}),'staged service worker ready');
-    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    try{
+     await within(page.evaluate(async()=>{await navigator.serviceWorker.ready;return true;}),'staged service worker ready');
+     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+     const responses=mode.workerScripts.slice(scriptStart);
+     assert.ok(responses.length>0,engine+' requested the staged service worker');
+     for(const response of responses){
+      assert.equal(response.status,200);
+      assert.match(response.mime??'',/^(?:text|application)\/(?:java|ecma)script(?:;|$)/i);
+      assert.equal(response.ingress,'accepted');
+      assert.equal(response.sha256,stagedScriptHash);
+     }
+    }catch(error){
+     const state=await within(page.evaluate(async()=>{
+      const worker=navigator.serviceWorker;
+      const registrations=worker?await worker.getRegistrations().then(values=>values.map(value=>({
+       scope:new URL(value.scope).pathname,
+       installing:value.installing?.state??null,
+       waiting:value.waiting?.state??null,
+       active:value.active?.state??null,
+      })),error=>({error:error.name})):null;
+      return {secure:isSecureContext,available:!!worker,controller:worker?.controller?.state??null,registrations,trace:window.fixtureWorkerTrace??[]};
+     }),'service worker diagnostics').catch(error=>({diagnosticError:error.name}));
+     console.error('Staged service-worker diagnostics '+engine,JSON.stringify({state,workerWarnings,pageErrors,scriptResponses:mode.workerScripts.slice(scriptStart)}));
+     throw error;
+    }
     assert.deepEqual(await page.evaluate(async()=> (await caches.keys()).filter(k=>k.startsWith('adp-shell-'))),[]);
     await writePreviewConsumers(5678,654,'before-offline-reload');
     await context.setOffline(true);
@@ -411,7 +478,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
   mode.ordinary=true;
   const browser=await pw.chromium.launch({headless:true});
   try{
-   const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},serviceWorkers:'block'});
+   const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
    await context.addInitScript(({key,value})=>{if(!sessionStorage.getItem('ordinary-fixture-seeded')){sessionStorage.setItem(key,value);sessionStorage.setItem('ordinary-fixture-seeded','1');}},{key:financeKey,value:JSON.stringify(finance('ORDINARY PREVIEW'))});
    const page=await context.newPage();const response=await page.goto(origin+'/#financials');
    assert.equal(response.headers()[ingress],undefined);assert.equal(await page.locator('main[data-adp-staging-lock]').count(),0);
@@ -436,7 +503,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
    // active journal is also valid; the staged negative assertions are not
    // satisfied merely by invalid fixture data.
    for(const kind of ['legacy','current']){
-    const control=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},serviceWorkers:'block'});
+    const control=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
     try{
      const values={...seed};
      if(kind==='legacy')delete values['adp-preview-fitness-v3'];

@@ -96,6 +96,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/adp-webkit"
           "$RUNNER_TEMP/adp-webkit/bin/pip" install playwright==1.51.0
           "$RUNNER_TEMP/adp-webkit/bin/python" -m playwright install --with-deps webkit
+          sudo apt-get install -y --no-install-recommends libnss3-tools
       - name: Calendar and Settings Worker fixture
         if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         run: |
@@ -177,7 +178,28 @@ jobs:
           cmp infra/cloudflare/staging-sw.js dist/client/sw.js
           # Trusted native visibility requires separate physical iPhone acceptance.
           command -v xvfb-run
-          xvfb-run -a env ADP_STAGED_BROWSER=1 ADP_NATIVE_VISIBILITY=pending-physical-iphone ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_ORDINARY_DIST="$RUNNER_TEMP/adp-ordinary-dist" ADP_STAGED_EVIDENCE="$evidence/staged-browser" node scripts/qa/test-r2-free-worker.mjs 2>&1 | tee "$evidence/r2-free-worker.log"
+          tls_dir="$(mktemp -d "$RUNNER_TEMP/adp-fixture-tls.XXXXXX")"
+          nss_db="sql:$HOME/.pki/nssdb"
+          trust_name="ADP fixture ${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          trust_path="/usr/local/share/ca-certificates/adp-fixture-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.crt"
+          cleanup_tls() {
+            certutil -D -d "$nss_db" -n "$trust_name" 2>/dev/null || true
+            sudo rm -f "$trust_path"
+            sudo update-ca-certificates >/dev/null
+            rm -rf "$tls_dir"
+          }
+          trap cleanup_tls EXIT
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=ADP isolated browser fixture CA' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' -keyout "$tls_dir/ca.key" -out "$tls_dir/ca.pem"
+          openssl req -new -newkey rsa:2048 -nodes -subj '/CN=localhost' -keyout "$tls_dir/key.pem" -out "$tls_dir/leaf.csr"
+          printf '%s\n' 'basicConstraints=critical,CA:FALSE' 'keyUsage=critical,digitalSignature,keyEncipherment' 'extendedKeyUsage=serverAuth' 'subjectAltName=IP:127.0.0.1,DNS:localhost' > "$tls_dir/leaf.ext"
+          openssl x509 -req -in "$tls_dir/leaf.csr" -CA "$tls_dir/ca.pem" -CAkey "$tls_dir/ca.key" -CAcreateserial -days 1 -extfile "$tls_dir/leaf.ext" -out "$tls_dir/cert.pem"
+          openssl verify -CAfile "$tls_dir/ca.pem" -verify_ip 127.0.0.1 "$tls_dir/cert.pem"
+          mkdir -p "$HOME/.pki/nssdb"
+          if ! certutil -L -d "$nss_db" >/dev/null 2>&1; then certutil -N --empty-password -d "$nss_db"; fi
+          certutil -A -d "$nss_db" -n "$trust_name" -t 'C,,' -i "$tls_dir/ca.pem"
+          sudo install -m 0644 "$tls_dir/ca.pem" "$trust_path"
+          sudo update-ca-certificates >/dev/null
+          xvfb-run -a env ADP_STAGED_TLS_DIR="$tls_dir" ADP_STAGED_BROWSER=1 ADP_NATIVE_VISIBILITY=pending-physical-iphone ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_ORDINARY_DIST="$RUNNER_TEMP/adp-ordinary-dist" ADP_STAGED_EVIDENCE="$evidence/staged-browser" node scripts/qa/test-r2-free-worker.mjs 2>&1 | tee "$evidence/r2-free-worker.log"
           grep -F 'PASS method-specific account mismatch matrix: 100 requests' "$evidence/r2-free-worker.log"
           for engine in chromium webkit; do
             grep -Fx "PENDING $engine trusted native visibility: physical iPhone acceptance" "$evidence/r2-free-worker.log"
