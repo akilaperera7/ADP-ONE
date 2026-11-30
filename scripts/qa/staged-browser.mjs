@@ -240,9 +240,9 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     const concealed=await page.evaluate(()=>{
      const old=document.querySelector('[data-adp-staging-workspace]'),dialog=document.querySelector('[role=dialog]');
      dispatchEvent(new Event('pagehide'));
-     return {old:old?.inert===true,dialog:dialog?.inert===true,hidden:getComputedStyle(dialog).visibility==='hidden',locked:document.documentElement.dataset.adpStagingLocked==='1'};
+     return {old:old?.inert===true,dialog:dialog?.inert===true,hidden:getComputedStyle(dialog).visibility==='hidden',dialogNotRendered:getComputedStyle(dialog).display==='none',workspaceNotRendered:getComputedStyle(old).display==='none',locked:document.documentElement.dataset.adpStagingLocked==='1'};
     });
-    assert.deepEqual(concealed,{old:true,dialog:true,hidden:true,locked:true});
+    assert.deepEqual(concealed,{old:true,dialog:true,hidden:true,dialogNotRendered:true,workspaceNotRendered:true,locked:true});
     await lock.waitFor();assert.equal(await dialog.count(),0);
     await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
     await transition(before);

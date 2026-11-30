@@ -39,7 +39,11 @@ function StagingGate({children}:{children:React.ReactNode}){
       onLock:(reason:string,epoch:number)=>{
         // Hide portals and the old tree synchronously before React commits.
         root.dataset.adpStagingLocked='1';
-        for(const el of document.querySelectorAll<HTMLElement>('[data-adp-staging-workspace],[role="dialog"],.focus-overlay'))el.inert=true;
+        for(const el of document.querySelectorAll<HTMLElement>('[data-adp-staging-workspace],[role="dialog"],.focus-overlay')){
+          el.inert=true;
+          el.style.setProperty('visibility','hidden','important');
+          el.style.setProperty('display','none','important');
+        }
         preview.current?.close();preview.current=null;
         purge();
         setState({allowed:false,epoch,reason,preview:null});
