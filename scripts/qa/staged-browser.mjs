@@ -144,7 +144,8 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
    const checkPreviewConsumers=async(name)=>{
     // Exercise the real history list and active-workout consumer, not a generic
     // negative text scan on Financials. Sample history is a positive control.
-    await go('training-history','[data-training-subview="history"] .history-list button');
+    await go('training-history','[data-training-subview="history"] .history-list:visible');
+    await page.locator('[data-training-subview="history"] .history-list button').first().waitFor();
     assert.ok(await page.locator('.history-list button').count()>1,'sample history rendered');
     for(const text of ['LEGACY WORKOUT','CURRENT WORKOUT'])assert.equal(await page.locator('.history-list').getByText(text,{exact:true}).count(),0);
     await stage(name+'-workout-history');
