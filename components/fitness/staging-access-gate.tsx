@@ -1,9 +1,16 @@
 'use client';
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
-import {clearStagingJournals,createStagingAccess} from '@/lib/fitness/staging-access-client.mjs';
+import {clearStagingJournals,createStagingAccess,createMemoryPreviewStorage} from '@/lib/fitness/staging-access-client.mjs';
 
 const StagingContext=createContext(false);
 export const useStagingAccess=()=>useContext(StagingContext);
+type PreviewStorage=ReturnType<typeof createMemoryPreviewStorage>;
+const PreviewContext=createContext<PreviewStorage|null>(null);
+export function usePreviewDocumentStorage(){
+  const staging=useStagingAccess(),memory=useContext(PreviewContext);
+  if(staging)return memory??undefined;
+  try{return typeof window==='undefined'?undefined:window.sessionStorage;}catch{return undefined;}
+}
 
 function purge(){
   try{clearStagingJournals(window.localStorage);}catch{}
@@ -20,7 +27,8 @@ function Locked({retry,reason}:{retry:()=>void;reason:string}){
   </main>;
 }
 function StagingGate({children}:{children:React.ReactNode}){
-  const [state,setState]=useState({allowed:false,epoch:0,reason:'locked'});
+  const [state,setState]=useState<{allowed:boolean;epoch:number;reason:string;preview:PreviewStorage|null}>({allowed:false,epoch:0,reason:'locked',preview:null});
+  const preview=useRef<PreviewStorage|null>(null);
   const access=useRef<ReturnType<typeof createStagingAccess>|null>(null);
   useEffect(()=>{
     const root=document.documentElement;
@@ -31,14 +39,16 @@ function StagingGate({children}:{children:React.ReactNode}){
       onLock:(reason:string,epoch:number)=>{
         // Hide portals and the old tree synchronously before React commits.
         root.dataset.adpStagingLocked='1';
+        for(const el of document.querySelectorAll<HTMLElement>('[data-adp-staging-workspace],[role="dialog"],.focus-overlay'))el.inert=true;
+        preview.current?.close();preview.current=null;
         purge();
-        setState({allowed:false,epoch,reason});
+        setState({allowed:false,epoch,reason,preview:null});
         if(reason==='denied')try{localStorage.setItem('adp-staging-lock',String(Date.now()));}catch{}
       },
-      onOpen:(epoch:number)=>setState({allowed:true,epoch,reason:''}),
+      onOpen:(epoch:number)=>{const memory=createMemoryPreviewStorage();preview.current=memory;setState({allowed:true,epoch,reason:'',preview:memory});},
       onSessionChange:()=>{
         try{localStorage.setItem('adp-auth-change',crypto.randomUUID());}catch{}
-        location.reload();
+        validate();
       }
     });
     access.current=gate;
@@ -49,7 +59,7 @@ function StagingGate({children}:{children:React.ReactNode}){
     const offline=()=>gate.lock('offline');
     const pagehide=()=>gate.lock('locked');
     const pageshow=(event:PageTransitionEvent)=>{if(event.persisted)resume();};
-    const storage=(event:StorageEvent)=>{if(event.key==='adp-auth-change'||event.key==='adp-staging-lock')gate.lock('locked');};
+    const storage=(event:StorageEvent)=>{if(event.key==='adp-auth-change')resume();else if(event.key==='adp-staging-lock')gate.lock('locked');};
     gate.lock('locked');
     validate();
     const timer=window.setInterval(()=>{if(gate.isOpen())validate();},30000);
@@ -77,7 +87,7 @@ function StagingGate({children}:{children:React.ReactNode}){
   },[state]);
   return <StagingContext.Provider value={true}>
     <style>{'html[data-adp-staging-locked="1"] body *{visibility:hidden!important}html[data-adp-staging-locked="1"] [data-adp-staging-lock],html[data-adp-staging-locked="1"] [data-adp-staging-lock] *{visibility:visible!important}'}</style>
-    {state.allowed?<React.Fragment key={state.epoch}>{children}</React.Fragment>:<Locked reason={state.reason} retry={()=>void access.current?.revalidate()}/>}
+    {state.allowed?<React.Fragment key={state.epoch}><PreviewContext.Provider value={state.preview}><div data-adp-staging-workspace={state.epoch} style={{display:'contents'}}>{children}</div></PreviewContext.Provider></React.Fragment>:<Locked reason={state.reason} retry={()=>void access.current?.revalidate()}/>}
   </StagingContext.Provider>;
 }
 export function StagingAccessGate({enabled,children}:{enabled:boolean;children:React.ReactNode}){

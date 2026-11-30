@@ -1,4 +1,5 @@
 'use client';
+import {usePreviewDocumentStorage,useStagingAccess} from './staging-access-gate';
 import {CourseFiles} from './course-files';
 import {CourseNotes} from './course-notes';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
@@ -23,7 +24,7 @@ export default function CourseV2(){
  const {demo,account}=useFitness();
  return <CourseEditor key={JSON.stringify([subject,demo,account?.id])} subject={subject}/>;
 }
-function CourseEditor({subject}:{subject:string}){
+function CourseEditor({subject}:{subject:string}){const previewStorage=usePreviewDocumentStorage(),staging=useStagingAccess();
  const {data,demo,account,save,busy}=useFitness();const focus=useFocus();
  const [course,setCourse]=useState(()=>emptyCourse(subject)),[tab,setTab]=useState(()=>typeof location!=='undefined'&&new URLSearchParams(location.hash.split('?')[1]).get('setup')==='1'?'Details':'Overview'),[error,setError]=useState(''),[notice,setNotice]=useState(''),[saving,setSaving]=useState(false),[loaded,setLoaded]=useState(false),[editing,setEditing]=useState<AcademicTask|null>(null);
  const [legacyOpen,setLegacyOpen]=useState(false);
@@ -44,13 +45,13 @@ function CourseEditor({subject}:{subject:string}){
  const key=previewDocumentKey('course',subject),today=dayKey(new Date(),data.targets.timezone),tasks=data.academicTasks.filter(t=>t.subject===subject),exam=data.studyEvents.filter(e=>e.subject===subject&&e.kind==='Exam'&&(zonedTimestamp(e.date,e.startTime,data.targets.timezone)??0)>Date.now()).sort((a,b)=>`${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`))[0];
  const load=async()=>{const token=++generation.current;setLoaded(false);setError('');setConflict(false);setNoteEdit(null);setLegacyOpen(false);try{
    if(!subject.trim())throw Error('Select a course from Academics first.');let next:CourseDocument;
-   if(demo){next=readPreviewDocument(sessionStorage,key,v=>parseCourseDocument(v,subject))??emptyCourse(subject);}else{if(!account)throw Error('Sign in to load your course.');const r=await fetch('/api/courses?subject='+encodeURIComponent(subject),{cache:'no-store',signal:AbortSignal.timeout(20000)}),v:unknown=await r.json();if(!r.ok)throw Error(courseResponseError(v,'Course could not be loaded.'));const checked=parseCourseDocument(v,subject);if(!checked)throw Error('Unexpected course document.');next=checked;}
+   if(demo){next=readPreviewDocument(previewStorage,key,v=>parseCourseDocument(v,subject))??emptyCourse(subject);}else{if(!account)throw Error('Sign in to load your course.');const r=await fetch('/api/courses?subject='+encodeURIComponent(subject),{cache:'no-store',signal:AbortSignal.timeout(20000)}),v:unknown=await r.json();if(!r.ok)throw Error(courseResponseError(v,'Course could not be loaded.'));const checked=parseCourseDocument(v,subject);if(!checked)throw Error('Unexpected course document.');next=checked;}
    if(token===generation.current){setCourse(next);setNotes(next.notes);setLoaded(true);}
  }catch(e){if(token===generation.current)setError((e as Error).message);}};
  useEffect(()=>{void load();return()=>{generation.current++;};},[]);
  const persist=async(next:CourseDocument)=>{if(!loaded||flight.current||conflict)return false;const token=generation.current;flight.current=true;setSaving(true);setError('');setNotice('');try{
    const checked=parseCourseDocument(next,subject);if(!checked)throw Error('Check the course fields, limits and links.');let result:CourseDocument;let message='Saved';
-   if(demo){result={...checked,revision:checked.revision+1};message=writePreviewDocument(sessionStorage,key,result)?'Saved in this preview tab':'Updated preview; browser storage unavailable';}else{const r=await fetch('/api/courses',{method:'POST',signal:AbortSignal.timeout(20000),headers:{...DOCUMENT_WRITE_HEADERS,'X-ADP-Expected-Account':account!.id},body:JSON.stringify(checked)}),v:unknown=await r.json();if(!r.ok){if(r.status===409&&token===generation.current)setConflict(true);throw Error(courseResponseError(v,'Course could not be saved.'));}const parsed=parseCourseDocument(v,subject);if(!parsed)throw Error('Unexpected save response.');result=parsed;}
+   if(demo){result={...checked,revision:checked.revision+1};const stored=writePreviewDocument(previewStorage,key,result);message=staging?'Updated temporary preview (memory only)':stored?'Saved in this preview tab':'Updated preview; browser storage unavailable';}else{const r=await fetch('/api/courses',{method:'POST',signal:AbortSignal.timeout(20000),headers:{...DOCUMENT_WRITE_HEADERS,'X-ADP-Expected-Account':account!.id},body:JSON.stringify(checked)}),v:unknown=await r.json();if(!r.ok){if(r.status===409&&token===generation.current)setConflict(true);throw Error(courseResponseError(v,'Course could not be saved.'));}const parsed=parseCourseDocument(v,subject);if(!parsed)throw Error('Unexpected save response.');result=parsed;}
    if(token!==generation.current)return false;setCourse(result);setNotice(message);window.dispatchEvent(new Event(COURSE_CHANGED_EVENT));return true;
  }catch(e){if(token===generation.current)setError((e as Error).message);return false;}finally{flight.current=false;if(token===generation.current)setSaving(false);}};
  const completed=course.topics.filter(t=>t.done).length,progress=courseProgress(course.topics);const weekMinutes=Math.floor(weeklyCourseGoals([course],data.studySessions.filter(s=>s.subject===subject),monday(today),today).actualSeconds/60);

@@ -46,18 +46,24 @@ const worker = new Miniflare({
     STAGING_BASIC_SHA256: basicHashes,
     CF_ACCESS_EMAILS: 'tester@example.test', SUPABASE_PUBLISHABLE_KEY: 'test-fixture',
   },
-  outboundService: request => {
+  outboundService: async request => {
     const url = new URL(request.url);
     if (url.href === issuer + '/cdn-cgi/access/certs') {
       return Response.json({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'local' }] });
     }
     if (url.origin === config.vars.SUPABASE_URL && url.pathname === '/auth/v1/token' &&
         url.searchParams.get('grant_type') === 'password' && request.method === 'POST') {
-      return Response.json({ access_token: 'fixture-a', refresh_token: 'fixture-refresh', expires_in: 3600 });
+      const body=await request.json();
+      const id=body.email==='fixture-b@example.test'?'fixture-b':'fixture-a';
+      return Response.json({ access_token:id, refresh_token:'refresh-'+id, expires_in:3600 });
     }
     const token = request.headers.get('Authorization')?.replace(/^Bearer /, '');
     if (url.origin === config.vars.SUPABASE_URL && url.pathname === '/auth/v1/user' && ['fixture-a', 'fixture-b'].includes(token)) {
-      return Response.json({ id: token, email: token + '@example.test' });
+      return Response.json({ id: token, email: 'fixture-a@example.test' });
+    }
+    if(url.origin===config.vars.SUPABASE_URL && ['fixture-a','fixture-b'].includes(token)){
+      if(url.pathname==='/auth/v1/logout')return new Response(null,{status:204});
+      if(['/rest/v1/nutrition_logs','/rest/v1/training_plan_imports'].includes(url.pathname)&&request.method==='GET')return Response.json([]);
     }
     unexpectedCalls++;
     return new Response(null, { status: 403 });
@@ -104,9 +110,19 @@ try {
   assert.equal(marker.status, 200);
   assert.equal(marker.headers.get('Cache-Control'), 'private, no-store');
   assert.equal(await marker.text(), await readFile('dist/client/staging-revision.txt', 'utf8'));
-  assert.equal((await call('/')).status, 200);
+  const stagedRoot=await call('/');
+  assert.equal(stagedRoot.status,200);
+  assert.equal(stagedRoot.headers.get('X-ADP-Staging-Ingress'),'accepted');
+  assert.equal(stagedRoot.headers.get('Cache-Control'),'private, no-store');
+  const html=await stagedRoot.text();
+  assert.match(html,/<main\b[^>]*data-adp-staging-lock="true"/);
+  assert.doesNotMatch(html,/<(?:div|main)\b[^>]*data-screen=/);
+  assert.equal(config.vars.ADP_STAGING_INVITE_ONLY,'1');
+  const sw=await call('/sw.js');
+  assert.equal(await sw.text(),await readFile('infra/cloudflare/staging-sw.js','utf8'));
   const auth = await call('/api/auth');
   assert.deepEqual(await auth.json(), { configured: true, user: null });
+  assert.equal(auth.headers.get('X-ADP-Staging-Account'),'signed-out');
   const signup = await call('/api/auth', { body: { action: 'signup', email: 'unused@example.test', password: 'fixture-password' } });
   assert.equal(signup.status, 403);
   assert.equal(signup.headers.get('X-ADP-Staging-Ingress'),'accepted');
@@ -116,7 +132,20 @@ try {
   assert.equal(login.status, 200);
   assert.match(login.headers.get('Set-Cookie'), /adp_access=fixture-a.*HttpOnly.*Secure.*SameSite=Lax/);
   const signedIn = await call('/api/auth', { owner: 'fixture-a' });
-  assert.deepEqual(await signedIn.json(), { configured: true, user: { email: 'fixture-a@example.test' } });
+  assert.deepEqual(await signedIn.json(), { configured: true, user: { email: 'fixture-a@example.test',id:'fixture-a' } });
+  assert.equal(signedIn.headers.get('X-ADP-Staging-Account'),'account:fixture-a');
+  const proof=expected=>({'X-ADP-Staging-Account':expected});
+  for(const path of ['/api/fitness','/api/finance','/api/courses','/api/projects','/api/hydration','/api/notifications','/api/recovery','/api/course-uploads']){
+    for(const [owner,expected] of [['fixture-b','account:fixture-a'],['fixture-a','signed-out'],[undefined,'account:fixture-a']]){
+      const reply=await call(path,{owner,extraHeaders:proof(expected)});
+      assert.equal(reply.status,409,path);
+      assert.equal(reply.headers.get('X-ADP-Staging-Ingress'),'accepted',path);
+      assert.equal(reply.headers.get('X-ADP-Staging-Account'),'mismatch',path);
+      assert.deepEqual(Object.keys(await reply.json()),['error']);
+    }
+  }
+  const signedOut=await call('/api/fitness',{extraHeaders:proof('signed-out')});
+  assert.equal(signedOut.status,401);assert.equal(signedOut.headers.get('X-ADP-Staging-Account'),'signed-out');
 
   const files = '/api/course-uploads?subject=fixture';
   assert.equal((await call(files)).status, 401);
@@ -137,6 +166,10 @@ try {
   assert.equal((await call(files,{owner:'fixture-a',body:{},extraHeaders:{'X-ADP-Expected-Account':'fixture-a'}})).status,503);
   assert.deepEqual((await db.prepare('SELECT * FROM course_uploads').all()).results,before.results);
   await db.prepare('DELETE FROM course_uploads WHERE owner_id=? AND id=?').bind('fixture-a',id).run();
+  if(process.env.ADP_STAGED_BROWSER==='1'){
+    const {verifyStagedBrowsers}=await import('./staged-browser.mjs');
+    await verifyStagedBrowsers({worker,config,db,basicHeader});
+  }
   assert.equal(unexpectedCalls, 0);
   console.log('PASS built Worker: protected shell/assets/API, signup denied, R2-free files fail closed and remain empty.');
 } finally {

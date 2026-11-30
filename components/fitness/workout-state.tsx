@@ -45,7 +45,7 @@ function SessionScope({storageKey,children}:{storageKey:string;children:React.Re
  },[tick,loaded,fitness.online,fitness.busy,session]);
  useEffect(()=>{
    const flush=()=>{if(!staging&&latest.current.online)void session.flush();};
-   const storage=(event:StorageEvent)=>{if(event.key===storageKey&&session.value&&event.newValue!==JSON.stringify(session.value))session.markConflict('This workout is open in another tab. Your current copy is kept. Reload the saved version to continue in this tab.');};
+   const storage=(event:StorageEvent)=>{if(!staging&&event.key===storageKey&&session.value&&event.newValue!==JSON.stringify(session.value))session.markConflict('This workout is open in another tab. Your current copy is kept. Reload the saved version to continue in this tab.');};
    const before=(e:BeforeUnloadEvent)=>{if(session.storageError&&(session.value?.dirty||session.value?.pending)){e.preventDefault();e.returnValue='';}};
    window.addEventListener('online',flush);window.addEventListener('pagehide',flush);window.addEventListener('beforeunload',before);window.addEventListener('storage',storage);document.addEventListener('visibilitychange',flush);
    return()=>{window.removeEventListener('online',flush);window.removeEventListener('pagehide',flush);window.removeEventListener('beforeunload',before);window.removeEventListener('storage',storage);document.removeEventListener('visibilitychange',flush);};

@@ -141,3 +141,41 @@ test('the Chromium synthetic journey origin remains compatible with loopback-onl
  assert.ok(authConfig(new Request(origin[1]+'/api/fitness')),'Synthetic browser requests must use a loopback origin, never a hosted authentication bypass');
  assert.equal(authConfig(new Request('https://adp.test/api/fitness')),null);
 });
+
+test('staging stable account assertion is checked against provider before owner work, production unchanged',async t=>{
+ const {withStagingAccount}=await import(pathToFileURL(join(dir,'server-auth.mjs')));
+ provider(t,()=>Response.json(fixtureUser));
+ env.ADP_STAGING_INVITE_ONLY='1';
+ try{
+  for(const expected of ['signed-out','account:fixture-b','account:fixture-a']){
+   const req=request('adp_access=old',{'X-ADP-Staging-Account':expected});
+   let ownerWork=0;
+   const reply=await withStagingAccount(req,async()=>{
+    try{const a=await authenticate(req);ownerWork++;return jsonResponse({owner:a.user.id},200,a.cookies);}
+    catch{return jsonResponse({error:'rejected'},503);}
+   });
+   assert.equal(ownerWork,expected==='account:fixture-a'?1:0);
+   assert.equal(reply.status,expected==='account:fixture-a'?200:409);
+   assert.equal(reply.headers.get('X-ADP-Staging-Account'),expected==='account:fixture-a'?expected:'mismatch');
+  }
+  const req=request('',{'X-ADP-Staging-Account':'account:fixture-a'});
+  const loss=await withStagingAccount(req,async()=>{try{await authenticate(req);assert.fail('account loss passed');}catch{return jsonResponse({},401);}});
+  assert.equal(loss.status,409);assert.equal(loss.headers.get('X-ADP-Staging-Account'),'mismatch');
+ }finally{delete env.ADP_STAGING_INVITE_ONLY;}
+ const req=request('adp_access=old',{'X-ADP-Staging-Account':'signed-out'});
+ const ordinary=await withStagingAccount(req,async()=>jsonResponse({owner:(await authenticate(req)).user.id}));
+ assert.equal(ordinary.status,200);assert.equal(ordinary.headers.get('X-ADP-Staging-Account'),null);
+});
+
+test('staging proof retains refreshed cookie headers and does not echo the asserted owner',async t=>{
+ const {withStagingAccount}=await import(pathToFileURL(join(dir,'server-auth.mjs')));
+ env.ADP_STAGING_INVITE_ONLY='1';
+ try{
+  provider(t,u=>u.pathname.endsWith('/user')?Response.json({}, {status:401}):Response.json(refreshed));
+  const req=request('adp_access=old; adp_refresh=old-refresh',{'X-ADP-Staging-Account':'account:fixture-b'});
+  const reply=await withStagingAccount(req,async()=>{try{await authenticate(req);assert.fail('unexpected owner');}catch{return jsonResponse({},400);}});
+  assert.equal(reply.status,409);assert.equal(reply.headers.get('X-ADP-Staging-Account'),'mismatch');
+  assert.equal(reply.headers.getSetCookie().length,2);
+  assert.match(reply.headers.getSetCookie()[0],/adp_access=fresh/);assert.match(reply.headers.getSetCookie()[1],/adp_refresh=rotated/);
+ }finally{delete env.ADP_STAGING_INVITE_ONLY;}
+});

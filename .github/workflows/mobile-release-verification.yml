@@ -21,6 +21,8 @@ concurrency:
 jobs:
   verify:
     name: Pinned build and synthetic regression
+    # Combined pushes are the canonical exact-SHA check; do not also run PR #21 synchronize.
+    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'release/mobile-combined-20261128' && github.base_ref == 'release/mobile-candidate-20261127') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
@@ -54,7 +56,17 @@ jobs:
       - name: Regression tests
         run: |
           set -o pipefail
-          node --test tests/*.test.mjs | tee "$RUNNER_TEMP/adp-evidence/regression.log"
+          log="$RUNNER_TEMP/adp-evidence/regression.log"
+          node --test --test-reporter=tap tests/*.test.mjs | tee "$log"
+          grep -Ex '# fail 0' "$log"
+          grep -Ex '# cancelled 0' "$log"
+          grep -Ex '# skipped 0' "$log"
+          count="$(awk '/^# tests [0-9]+$/ {print $3}' "$log")"
+          test "$count" -ge 174
+          grep -F 'cookie identity changes without storage notifications reject private adoption' "$log"
+          grep -F 'native fetch caller cancellation and generation withdrawal' "$log"
+          grep -F 'staging stable account assertion is checked against provider before owner work' "$log"
+          grep -F 'generation-local preview documents are revocable' "$log"
       - name: Revision-stamped build and PWA assets (local only)
         run: |
           set -euo pipefail
@@ -62,6 +74,8 @@ jobs:
           node scripts/prepare-private-staging.mjs "$revision" 2>&1 | tee "$RUNNER_TEMP/adp-evidence/build.log"
           test "$(cat dist/client/staging-revision.txt)" = "$revision"
           cp dist/client/staging-revision.txt "$RUNNER_TEMP/adp-evidence/staging-revision.txt"
+          # Keep the pristine build separate from QA-generated staging.html and other preview output.
+          cp -a dist "$RUNNER_TEMP/adp-pristine-dist"
       - name: Local Worker account and persistence checks
         run: |
           set -o pipefail
@@ -116,6 +130,8 @@ jobs:
           grep -Fq -- '--calendar-settings-only' scripts/qa/browser-journeys.mjs || { echo '::error::Dedicated Calendar/Settings journey missing'; exit 1; }
           ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_EVIDENCE="$RUNNER_TEMP/adp-evidence/calendar-settings" node scripts/qa/browser-journeys.mjs --calendar-settings-only 2>&1 | tee "$RUNNER_TEMP/adp-evidence/calendar-settings.log"
       - name: WebKit local cookie isolation and mobile matrix
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/adp-pycache
         if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         run: |
           set -euo pipefail
@@ -142,6 +158,48 @@ jobs:
             ) || { echo "::error::WebKit failed at ${width}px"; failed=1; }
           done
           exit "$failed"
+      - name: R2-free staging build and built Worker security fixture (local only)
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/adp-evidence"
+          revision="$(git rev-parse HEAD)"
+          test "$revision" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          test -s public/assets/training-dumbbell-v2.png
+          test "$(git hash-object public/assets/training-dumbbell-v2.png)" = c0dac448f793de4e15fe859a28fe0a328e6a653b
+          test -s public/assets/vegeta-muscle-pair.png
+          test "$(git hash-object public/assets/vegeta-muscle-pair.png)" = 881c7d18b8dfbc2d5b5cd66290cac64fe1c3db5e
+          mv dist "$RUNNER_TEMP/adp-ordinary-dist"
+          mv "$RUNNER_TEMP/adp-pristine-dist" dist
+          node scripts/prepare-r2-free-staging.mjs "$revision" basic 2>&1 | tee "$evidence/r2-free-build.log"
+          test "$(cat dist/client/staging-revision.txt)" = "$revision"
+          cmp infra/cloudflare/staging-sw.js dist/client/sw.js
+          ADP_STAGED_BROWSER=1 ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_ORDINARY_DIST="$RUNNER_TEMP/adp-ordinary-dist" node scripts/qa/test-r2-free-worker.mjs 2>&1 | tee "$evidence/r2-free-worker.log"
+          grep -F 'PASS chromium staged SSR/hydration' "$evidence/r2-free-worker.log"
+          grep -F 'PASS webkit staged SSR/hydration' "$evidence/r2-free-worker.log"
+          grep -F 'PASS ordinary built application' "$evidence/r2-free-worker.log"
+      - name: Staging D1 migration rehearsal and package dry run (local only)
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/adp-evidence"
+          cfg=dist/server/wrangler.staging.json
+          state="$(mktemp -d "$RUNNER_TEMP/adp-d1-rehearsal.XXXXXX")"
+          test "$(find drizzle -maxdepth 1 -type f -name '*.sql' | wc -l)" -eq 21
+          pnpm exec wrangler d1 migrations apply DB --local --persist-to "$state" --config "$cfg" 2>&1 | tee "$evidence/staging-migrations-apply.log"
+          pnpm exec wrangler d1 migrations list DB --local --persist-to "$state" --config "$cfg" 2>&1 | tee "$evidence/staging-migrations-list.log"
+          grep -Fiq "No migrations to apply" "$evidence/staging-migrations-list.log"
+          pnpm exec wrangler d1 execute DB --local --persist-to "$state" --config "$cfg" --command "SELECT name FROM d1_migrations ORDER BY name" --json > "$evidence/staging-migrations-ledger.json"
+          node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync,readdirSync} from "node:fs"; const [q]=JSON.parse(readFileSync(process.argv[1],"utf8")); assert.equal(q.success,true); assert.deepEqual(q.results.map(r=>r.name).sort(),readdirSync("drizzle").filter(n=>n.endsWith(".sql")).sort());' "$evidence/staging-migrations-ledger.json"
+          pnpm exec wrangler deploy --config "$cfg" --dry-run --outdir "$RUNNER_TEMP/adp-worker-package" 2>&1 | tee "$evidence/staging-dry-run.log"
+          test "$(cat dist/client/staging-revision.txt)" = "$(git rev-parse HEAD)"
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/staging-dist.sha256"
+          (cd "$RUNNER_TEMP/adp-worker-package"; find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$evidence/staging-package.sha256"
+          test -s "$evidence/staging-dist.sha256"
+          test -s "$evidence/staging-package.sha256"
+          tar -czf "$evidence/adp-staging-dist.tar.gz" dist
+          (cd "$evidence"; sha256sum adp-staging-dist.tar.gz > staging-archive.sha256; sha256sum -c staging-archive.sha256)
+          test -z "$(git status --porcelain)"
+          echo "R2-free Basic staging: fixture, staged Chromium/WebKit, ordinary control, all 21 local migrations, zero pending, dry run and archive checksums passed." >> "$GITHUB_STEP_SUMMARY"
       - name: Record scope
         if: always()
         run: |

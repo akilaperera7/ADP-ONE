@@ -1,5 +1,5 @@
 import {env} from 'cloudflare:workers';
-import {authConfig,authenticate,changedAccount,checkOrigin,readBody,jsonResponse} from '@/lib/fitness/server-auth';
+import {authConfig,authenticate,changedAccount,checkOrigin,readBody,jsonResponse,withStagingAccount} from '@/lib/fitness/server-auth';
 import {AppError,initialize,loadState,saveRecord,deleteRecord} from '@/lib/fitness/repository';
 import {z} from 'zod';
 import {isNutritionUuid,nutritionWriteTarget} from '@/lib/fitness/nutrition-storage';
@@ -9,7 +9,7 @@ import {accountProfile,syncProfileImport} from '@/lib/fitness/profile-imports';
 export const dynamic='force-dynamic';
 function database(){if(!env.DB)throw new AppError('Cloud storage is unavailable. Please retry later.',503);return env.DB;}
 function failure(error:unknown){if(error instanceof AppError)return jsonResponse({error:error.message},error.status);if(error instanceof z.ZodError)return jsonResponse({error:'Check these fields: '+error.issues.map(i=>i.path.join('.')||i.message).slice(0,5).join(', ')},400);console.error('fitness operation failed',error instanceof Error?error.name:'Unknown');return jsonResponse({error:'Unable to save or load records. Your form is still here; please retry.'},503);}
-export async function GET(request:Request){
+export async function GET(request:Request){return withStagingAccount(request,async()=>{
  let cookies:string[]=[];
  try{
   const auth=await authenticate(request);cookies=auth.cookies;
@@ -22,8 +22,8 @@ export async function GET(request:Request){
   data.entries=[...data.entries.filter(e=>!logIds.has(e.id)),...logs];
   return jsonResponse({configured:true,user:accountProfile(auth.user),data},200,cookies);
  }catch(e){const response=failure(e);cookies.forEach(c=>response.headers.append('Set-Cookie',c));return response;}
-}
-export async function POST(request:Request){
+});}
+export async function POST(request:Request){return withStagingAccount(request,async()=>{
  let cookies:string[]=[];
  try{
   checkOrigin(request);const auth=await authenticate(request);cookies=auth.cookies;
@@ -52,4 +52,4 @@ export async function POST(request:Request){
   const value=await saveRecord(db,auth.user.id,body.collection,body.value);
   return jsonResponse({value},200,cookies);
  }catch(e){const response=failure(e);cookies.forEach(c=>response.headers.append('Set-Cookie',c));return response;}
-}
+});}
