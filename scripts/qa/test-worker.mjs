@@ -67,3 +67,6 @@ try {
   assert.equal((await call('recovery',a)).value.snapshots.filter(s=>s.kind==='daily').length,1);
   console.log('PASS hydration export, owner isolation, atomic D1 restore, undo, revision advancement and daily checkpoint deduplication');
 } finally {await worker.dispose();}
+
+// Dedicated fresh fixture for the write-capable first-login/recovery gate.
+await import('./test-first-login-recovery.mjs');

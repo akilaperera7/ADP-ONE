@@ -38,6 +38,29 @@ export async function verifyCalendarSettingsBrowser({page,route,call,capture,day
  assert.ok(!(await call('fitness')).data.studyEvents.some(e=>e.id===stored.id));
  for(const mode of ['Day','Week','Month']){
   await views.getByRole('button',{name:mode,exact:true}).click();
+  if(mode!=='Month'){
+   const scroller=page.locator('.planner-time-scroll');
+   const visibleHour=async hour=>page.waitForFunction(h=>{
+    const scroll=document.querySelector('.planner-time-scroll');
+    const header=scroll?.querySelector('.planner-time-head');
+    const label=scroll?.querySelector('.planner-hour-labels > span:nth-child('+(h+1)+')');
+    if(!scroll||!header||!label)return false;
+    const s=scroll.getBoundingClientRect(),r=label.getBoundingClientRect(),top=header.getBoundingClientRect().bottom;
+    return r.height>0&&r.top>=Math.max(top,s.top)-1&&r.bottom<=s.bottom+1;
+   },hour);
+   await visibleHour(6);
+   const timeline=await scroller.evaluate(el=>{
+    const body=el.querySelector('.planner-time-body');
+    return {height:body.getBoundingClientRect().height,expected:24*parseFloat(getComputedStyle(body).getPropertyValue('--planner-hour'))};
+   });
+   assert.ok(Math.abs(timeline.height-timeline.expected)<=1,mode+' timeline geometry '+JSON.stringify(timeline));
+   const initial=await scroller.evaluate(el=>el.scrollTop);
+   await scroller.evaluate(el=>{el.scrollTop=0;});await visibleHour(0);
+   await scroller.evaluate(el=>{el.scrollTop=el.scrollHeight;});await visibleHour(24);
+   await capture('agent04-'+mode.toLowerCase()+'-midnight');
+   await scroller.evaluate((el,top)=>{el.scrollTop=top;},initial);await visibleHour(6);
+   console.log('PASS '+mode+' initial 06:00 label and reachable 00:00/24:00');
+  }
   await capture('agent04-'+mode.toLowerCase());
  }
  await route('settings-app-layout');

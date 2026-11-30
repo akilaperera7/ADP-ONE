@@ -6,7 +6,7 @@ import {useFitness} from './store';
 import {useProfileDay} from './use-profile-day';
 import {Button,IconButton} from './common';
 import CalendarEventEditor from './calendar-event-editor';
-import {calendarBlockGeometry} from '@/lib/fitness/calendar-grid';
+import {calendarBlockGeometry,calendarInitialScroll} from '@/lib/fitness/calendar-grid';
 import {TaskEditor} from './academics';
 import {StudyEvent,AcademicTask,SUBJECTS,subjectColor,eventStartsOnDate} from '@/lib/fitness/academics';
 import {dayKey,shiftDay,monday,uid} from '@/lib/fitness/model';
@@ -30,7 +30,13 @@ export default function CareerView(){
  const touchDrag=useRef<{event:StudyEvent;date:string;y:number;start:number}|null>(null);
  const [selection,setSelection]=useState<{date:string;start:number;end:number}|null>(null),[resizing,setResizing]=useState<{id:string;end:number}|null>(null);
  const drag=useRef<{event:StudyEvent;date:string}|null>(null),range=useRef<{date:string;start:number;end:number}|null>(null),resize=useRef<{event:StudyEvent;y:number;end:number}|null>(null),ignoreClick=useRef(false),scroller=useRef<HTMLDivElement>(null);
- useEffect(()=>{if(view==='Week'||view==='Day')scroller.current?.scrollTo({top:mobile?6*hourHeight+(scroller.current?.querySelector('.planner-all-day')?.getBoundingClientRect().height??0):7.5*60});},[view,mobile,hourHeight]);
+ useEffect(()=>{
+  const el=scroller.current;
+  if(!el||(view!=='Week'&&view!=='Day'))return;
+  const allDayHeight=el.querySelector('.planner-all-day')?.getBoundingClientRect().height??0;
+  const labelHeight=el.querySelector('.planner-hour-labels > span:nth-child(7)')?.getBoundingClientRect().height??0;
+  el.scrollTo({top:mobile?calendarInitialScroll(hourHeight,allDayHeight,labelHeight):7.5*60});
+ },[view,mobile,hourHeight]);
  const match=(title:string,topic:string)=>(subject==='All topics'||subject===topic)&&(!query||`${title} ${topic}`.toLowerCase().includes(query.toLowerCase()));
  const events=data.studyEvents.filter(e=>match(e.title,e.subject)),tasks=data.academicTasks.filter(t=>match(t.title,t.subject));
  const topics=Array.from(new Set([...SUBJECTS,...data.studyEvents.map(e=>e.subject),...data.academicTasks.map(t=>t.subject)]));
