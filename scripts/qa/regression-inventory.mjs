@@ -20,14 +20,27 @@ export default async function* inventory(source){
 export function verifyInventory(events,files,minimum,requiredNames=[]){
  const summaries=events.filter(e=>e.type==='test:summary'),global=summaries.filter(e=>e.file===null);
  assert.equal(global.length,1,'one global Node test summary');
+ const named=events.filter(e=>e.type==='test:pass'||e.type==='test:fail');
  const fileSummaries=summaries.filter(e=>e.file!==null);
+ const summarizedFiles=new Set(fileSummaries.map(e=>e.file));
+ for(const file of files){
+  if(summarizedFiles.has(file))continue;
+  const results=named.filter(e=>e.file===file);
+  assert.equal(results.length,1,'one standalone test result for '+file);
+  const [result]=results;
+  assert.ok(result.type==='test:pass'&&result.name===file&&result.nesting===0&&
+   result.kind==='test'&&result.line===1&&result.column===1&&!result.skip&&!result.todo,
+   'successful standalone test-file result for '+file);
+  fileSummaries.push({type:'test:summary',file,success:true,
+   counts:{tests:1,passed:1,failed:0,cancelled:0,skipped:0,todo:0},
+   source:'standalone-file-result'});
+ }
  assert.deepEqual(fileSummaries.map(e=>e.file).sort(),[...files].sort(),'every expected test file executed exactly once');
- for(const summary of summaries){
+ for(const summary of [...fileSummaries,...global]){
   assert.equal(summary.success,true,summary.file??'global');
   for(const key of ['failed','cancelled','skipped','todo'])assert.equal(summary.counts[key],0,(summary.file??'global')+' '+key);
   assert.equal(summary.counts.passed,summary.counts.tests,summary.file??'global');
  }
- const named=events.filter(e=>e.type==='test:pass'||e.type==='test:fail');
  assert.ok(named.every(e=>e.type==='test:pass'&&!e.skip&&!e.todo),'all named results passed');
  const tests=named.filter(e=>e.kind!=='suite');
  assert.equal(tests.length,global[0].counts.tests,'named test inventory matches global count');
