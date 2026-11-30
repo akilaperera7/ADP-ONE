@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:https';
 import {execFileSync} from 'node:child_process';
-import {mkdtemp,readFile,rm,stat} from 'node:fs/promises';
+import {mkdir,mkdtemp,readFile,rm,stat} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -13,8 +13,13 @@ const ingress='x-adp-staging-ingress',account='x-adp-staging-account';
 const financeKey='adp-preview-document-v1:finance:',courseKey='adp-preview-document-v1:course:Fixture';
 const workout={id:'legacy-workout',templateId:null,name:'LEGACY WORKOUT',date:'2026-10-07',startedAt:1,finishedAt:2,status:'completed',revision:1,cardioMinutes:0,cardioCompleted:false,exercises:[{id:'ex',exerciseId:'bench',rest:60,notes:'legacy',sets:[{id:'set',weight:10,reps:5,rpe:null,rir:null,completed:true}]}]};
 const finance=name=>({revision:1,currency:'EUR',budget:0,accounts:[{id:'fixture-cash',name,kind:'Cash',opening:name==='PRIVATE B'?20000:10000}],transactions:[],recurring:[],goals:[]});
-const course={subject:'Fixture',revision:1,notes:'LEGACY COURSE',topics:[{id:'legacy',title:'LEGACY COURSE TOPIC',done:false}],resources:[]};
-const seed={[financeKey]:JSON.stringify(finance('LEGACY FINANCE')),[courseKey]:JSON.stringify(course),'adp-preview-fitness-v3':JSON.stringify({version:1,data:{workouts:[workout]}}),'adp-preview-workouts-v2':JSON.stringify([workout]),'adp-preview-focus-v1':'{}','adp-workout-v2:preview':'{}','adp-hydration-pending-v1:fixture-a:2026-10-07':'{}','adp-focus-v1:fixture-a':'{}'};
+const course={subject:'Fixture',revision:1,notes:'LEGACY COURSE',topics:[{id:'legacy',title:'LEGACY COURSE TOPIC',done:false}],resources:[],weeklyGoalMinutes:731};
+const currentWorkout={...workout,id:'current-workout',name:'CURRENT WORKOUT'};
+const activeWorkout={...workout,id:'active-fixture',name:'LEGACY ACTIVE DRAFT',status:'active',finishedAt:null};
+const journal={version:1,workout:activeWorkout,raw:{'set:weight':'10'},restEnd:null,dirty:true,pending:null};
+const legacyFinance={...finance('LEGACY FINANCE'),budget:789100};
+const tempSubject='QA Preview Discovery';
+const seed={[financeKey]:JSON.stringify(legacyFinance),[courseKey]:JSON.stringify(course),'adp-preview-fitness-v3':JSON.stringify({version:1,data:{workouts:[currentWorkout]}}),'adp-preview-workouts-v2':JSON.stringify([workout]),'adp-preview-focus-v1':'{}','adp-workout-v2:preview':JSON.stringify(journal),'adp-hydration-pending-v1:fixture-a:2026-10-07':'{}','adp-focus-v1:fixture-a':'{}'};
 const delay=()=>{let release,arrive,close;const pending=new Promise(r=>release=r),arrived=new Promise(r=>arrive=r),closed=new Promise(r=>close=r);return {pending,arrived,closed,release,arrive,close};};
 const within=async(p,label)=>{let timer;try{return await Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('Timeout: '+label)),15000))]);}finally{clearTimeout(timer);}};
 const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json','.json':'application/json','.txt':'text/plain'};
@@ -22,6 +27,8 @@ const mime={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','
 export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
  const pw=await import(pathToFileURL(process.env.ADP_PLAYWRIGHT).href);
  const temp=await mkdtemp(join(tmpdir(),'adp-staged-browser-'));
+ const evidence=process.env.ADP_STAGED_EVIDENCE;
+ if(evidence)await mkdir(evidence,{recursive:true});
  let ordinary,server;
  const mode={ordinary:false,holdProbe:null,deny:false,omitMarker:false,stream:null,requests:[],faults:[]};
  try{
@@ -78,9 +85,10 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
   const origin='https://127.0.0.1:'+server.address().port;
   for(const engine of ['chromium','webkit']){
-   const browser=await pw[engine].launch({headless:true});
+   // Headed under Xvfb: native tab visibility, not a forged visibilitychange.
+   const browser=await pw[engine].launch({headless:false});
    const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},serviceWorkers:'allow'});
-   const page=await context.newPage();page.setDefaultTimeout(15000);
+   const page=await context.newPage();page.setDefaultTimeout(15000);await page.bringToFront();
    const lock=page.locator('main[data-adp-staging-lock]');
    const workspace=page.locator('[data-adp-staging-workspace]');
    const ready=async()=>{await workspace.waitFor({state:'attached'});await page.locator('.fm-finance:visible').waitFor();await page.waitForFunction(()=>!document.documentElement.dataset.adpStagingLocked);};
@@ -95,11 +103,89 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
    const transition=async old=>{await page.waitForFunction(old=>{const el=document.querySelector('[data-adp-staging-workspace]');return el&&el.getAttribute('data-adp-staging-workspace')!==old&&!document.documentElement.dataset.adpStagingLocked;},old);await ready();};
    const cookie=async id=>{await context.clearCookies();if(id)await context.addCookies([{name:'adp_access',value:id,url:origin,httpOnly:true,secure:true,sameSite:'Lax'}]);};
    const fetchFinance=()=>page.evaluate(async()=>{try{const r=await fetch('/api/finance');return {status:r.status,body:await r.json()};}catch(e){return {rejected:e.name};}});
-   const noLegacy=async()=>{for(const text of ['LEGACY FINANCE','LEGACY COURSE TOPIC','LEGACY WORKOUT'])assert.equal(await page.getByText(text,{exact:true}).count(),0);};
+   const noLegacy=async()=>{for(const text of ['LEGACY FINANCE','LEGACY COURSE TOPIC','LEGACY WORKOUT','CURRENT WORKOUT','LEGACY ACTIVE DRAFT'])assert.equal(await page.getByText(text,{exact:true}).count(),0,text);};
+   const stage=async(name,capture=true)=>{
+    console.log('PASS '+engine+' scenario '+name);
+    if(evidence&&capture)await page.screenshot({path:join(evidence,engine+'-'+name+'.png'),animations:'disabled'});
+   };
+   const go=async(hash,selector)=>{
+    await page.evaluate(hash=>location.hash=hash,hash);
+    await page.locator(selector).waitFor();
+   };
+   const home=()=>go('home','[data-screen="home"] .fm-home:visible');
+   const directory=async()=>{
+    await go('academic-courses','.academic-directory:visible');
+    await page.locator('.academic-directory .detail-list-row').first().waitFor();
+   };
+   const financeScreen=async()=>{await go('financials','.fm-finance:visible');await ready();};
+   const budget=async(value)=>{
+    await financeScreen();
+    await page.locator('.fm-finance:visible').getByRole('button',{name:'Set monthly budget',exact:true}).click();
+    const modal=page.getByRole('dialog');
+    await modal.locator('[name=amount]').fill(String(value));
+    await modal.getByRole('button',{name:'Save',exact:true}).click();
+    await modal.waitFor({state:'hidden'});
+   };
+   const assertBudget=async(value)=>{
+    await financeScreen();
+    await page.locator('.fm-finance:visible').getByRole('button',{name:'Set monthly budget',exact:true}).click();
+    const modal=page.getByRole('dialog');
+    assert.equal(await modal.locator('[name=amount]').inputValue(),String(value));
+    await modal.getByRole('button',{name:'Cancel',exact:true}).click();
+    await modal.waitFor({state:'hidden'});
+   };
+   const setCourseGoal=async(value)=>{
+    await go('course?subject='+encodeURIComponent(tempSubject)+'&setup=1','.course-detail-screen');
+    const field=page.locator('.course-detail-screen [name=goal]');
+    await field.fill(String(value));
+    await page.getByRole('button',{name:'Save course details',exact:true}).click();
+    await page.getByText('Updated temporary preview (memory only)',{exact:true}).waitFor();
+   };
+   const checkPreviewConsumers=async(name)=>{
+    // Exercise the real history list and active-workout consumer, not a generic
+    // negative text scan on Financials. Sample history is a positive control.
+    await go('training-history','[data-training-subview="history"] .history-list button');
+    assert.ok(await page.locator('.history-list button').count()>1,'sample history rendered');
+    for(const text of ['LEGACY WORKOUT','CURRENT WORKOUT'])assert.equal(await page.locator('.history-list').getByText(text,{exact:true}).count(),0);
+    await stage(name+'-workout-history');
+    await go('training','.fm-training-hero:visible');
+    assert.equal(await page.locator('.fm-training-hero').getByText('LEGACY ACTIVE DRAFT',{exact:true}).count(),0);
+    assert.equal(await page.locator('.fm-training-hero').getByRole('button',{name:'Resume workout',exact:true}).count(),0);
+    await stage(name+'-workout-draft');
+    await directory();
+    assert.equal(await page.locator('.academic-directory').getByText('Fixture',{exact:true}).count(),0);
+    assert.equal(await page.locator('.academic-directory').getByText(tempSubject,{exact:true}).count(),0);
+    await stage(name+'-course-discovery');
+    await home();
+    await page.locator('.fm-home:visible').getByRole('button',{name:'Budget: —',exact:true}).waitFor();
+    // Effects have mounted, and the sample course directory was already checked.
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    assert.equal(await page.locator('.fm-home:visible').getByText(/Weekly course goals:/).count(),0);
+    await stage(name+'-home-overview');
+    await assertBudget(0);
+    const firstAccount=page.locator('.fm-finance:visible').getByRole('button',{name:'Add first account ›',exact:true});
+    await firstAccount.waitFor();await firstAccount.click();
+    await page.getByText('No accounts yet. Add your first manual account.',{exact:true}).waitFor();
+    for(const name of ['LEGACY FINANCE','PRIVATE A','PRIVATE B'])assert.equal(await page.getByRole('button',{name:'Edit '+name,exact:true}).count(),0);
+    await stage(name+'-empty-accounts');
+    await page.getByRole('button',{name:'‹ Financials',exact:true}).click();
+    await ready();await noLegacy();
+   };
+   const writePreviewConsumers=async(amount,goal,name)=>{
+    await budget(amount);await setCourseGoal(goal);
+    await directory();await page.locator('.academic-directory').getByText(tempSubject,{exact:true}).waitFor();
+    await home();
+    await page.locator('.fm-home:visible').getByRole('button',{name:'Budget: '+amount+'€',exact:true}).waitFor();
+    await page.locator('.fm-home:visible').getByText('Weekly course goals: 0 / '+goal+' minutes',{exact:true}).waitFor();
+    await stage(name+'-memory-overview');
+    assert.deepEqual(await page.evaluate(()=>['adp-preview-document-v1:finance:','adp-preview-document-v1:course:QA%20Preview%20Discovery'].flatMap(k=>[localStorage.getItem(k),sessionStorage.getItem(k)])),[null,null,null,null]);
+    await financeScreen();
+   };
    try{
     // Parse actual protected SSR with JS disabled; scripts cannot fake a DOM assertion.
     const ssr=await browser.newContext({ignoreHTTPSErrors:true,javaScriptEnabled:false,serviceWorkers:'block'});
     try{const p=await ssr.newPage();const response=await p.goto(origin+'/');assert.equal(response.status(),200);assert.equal(response.headers()[ingress],'accepted');assert.equal(response.headers()['cache-control'],'private, no-store');assert.equal(await p.locator('main[data-adp-staging-lock]').count(),1);assert.equal(await p.locator('[data-screen]').count(),0);}finally{await ssr.close();}
+    await page.bringToFront();
     await context.addInitScript(({seed})=>{
      if(!sessionStorage.getItem('adp-fixture-seeded')){
       for(const [key,value] of Object.entries(seed)){sessionStorage.setItem(key,value);localStorage.setItem(key,value);}
@@ -113,14 +199,17 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     assert.equal(await workspace.count(),0);
     assert.deepEqual(mode.requests.slice(start).map(v=>v.path),['/api/auth']);
     first.release();await ready();await noLegacy();
+    await stage('ssr-hydration-probe');
     assert.deepEqual(await page.evaluate(keys=>keys.flatMap(k=>[localStorage.getItem(k),sessionStorage.getItem(k)]).filter(v=>v!==null),Object.keys(seed)),[]);
     assert.equal(await page.evaluate(()=>localStorage.getItem('adp-solid')),'true');
+    await checkPreviewConsumers('cold-current-seed');
     // Finance edit is memory-only, but remains functional within the same generation.
     await page.locator('.fm-finance:visible').getByRole('button',{name:'Set monthly budget',exact:true}).click();
     let dialog=page.getByRole('dialog');
     await dialog.locator('[name=amount]').fill('1234');
     await dialog.getByRole('button',{name:'Save',exact:true}).click();
     await dialog.waitFor({state:'hidden'});
+    await home();await page.locator('.fm-home:visible').getByRole('button',{name:'Budget: 1234€',exact:true}).waitFor();await stage('finance-home-positive');await financeScreen();
     assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),financeKey),null);
     await page.locator('.fm-finance:visible').getByRole('button',{name:'Set monthly budget',exact:true}).click();
     await dialog.locator('[name=amount]').fill('9876');
@@ -137,6 +226,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     await page.locator('.fm-finance:visible').getByRole('button',{name:'Set monthly budget',exact:true}).click();
     assert.equal(await dialog.locator('[name=amount]').inputValue(),'0');
     await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+    await stage('pagehide-portal-remount');
     // Legacy course discovery/readback is blocked; new topics work only within the epoch.
     await page.evaluate(()=>location.hash='course?subject=Fixture');
     await page.locator('.course-detail-screen').waitFor();await noLegacy();
@@ -145,17 +235,21 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     await page.locator('[name=topic]').fill('TEMP COURSE TOPIC');
     await page.getByRole('button',{name:'Add topic',exact:true}).click();
     await page.getByText('TEMP COURSE TOPIC',{exact:true}).waitFor();
+    await directory();await page.locator('.academic-directory').getByText('Fixture',{exact:true}).waitFor();await stage('course-discovery-positive');
+    await go('course?subject=Fixture','.course-detail-screen');
     assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),courseKey),null);
     await page.evaluate(()=>dispatchEvent(new Event('pagehide')));await lock.waitFor();
     await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
     await page.locator('.course-detail-screen').waitFor();
     assert.equal(await page.getByText('TEMP COURSE TOPIC',{exact:true}).count(),0);
+    await directory();assert.equal(await page.locator('.academic-directory').getByText('Fixture',{exact:true}).count(),0);await stage('course-discovery-remount');
     await page.evaluate(()=>location.hash='financials');await ready();
     // Storage denied during purge: old bytes can remain, but no record read/write is attempted.
     await page.evaluate(({seed})=>{
      const proto=Storage.prototype;
      const original={getItem:proto.getItem,setItem:proto.setItem,removeItem:proto.removeItem};
-     for(const [key,value] of Object.entries(seed)){original.setItem.call(localStorage,key,value);original.setItem.call(sessionStorage,key,value);}
+     // Isolate the legacy fallback; a valid current document would mask it.
+     for(const [key,value] of Object.entries(seed)){if(key==='adp-preview-fitness-v3')continue;original.setItem.call(localStorage,key,value);original.setItem.call(sessionStorage,key,value);}
      const record=key=>Object.keys(seed).includes(key)||key.startsWith('adp-preview-')||key.startsWith('adp-workout-v2:');
      window.fixtureStorageAttempts=[];
      for(const method of ['getItem','setItem','removeItem'])proto[method]=function(key,...args){
@@ -166,7 +260,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     },{seed});
     let storageEpoch=await epoch();await page.evaluate(()=>dispatchEvent(new Event('pagehide')));await lock.waitFor();
     await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));await transition(storageEpoch);
-    await noLegacy();
+    await checkPreviewConsumers('throwing-legacy-seed');
     await page.evaluate(()=>location.hash='course?subject=Fixture');await page.locator('.course-detail-screen').waitFor();await noLegacy();
     assert.deepEqual(await page.evaluate(()=>window.fixtureStorageAttempts.filter(m=>m!=='removeItem')),[]);
     await page.evaluate(()=>window.fixtureRestoreStorage());
@@ -182,13 +276,13 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     await cookie('fixture-a');interposed.release();
     await ready();await seeOwner('PRIVATE A');
     assert.ok(mode.requests.slice(from).some(v=>v.path==='/api/fitness'&&v.expected==='signed-out'&&v.proof==='mismatch'&&v.status===409));
-    assert.equal(await page.getByText('PRIVATE B',{exact:true}).count(),0);
+    assert.equal(await page.getByText('PRIVATE B',{exact:true}).count(),0);await stage('cookie-between-probe-and-read');
     // Same email, different stable owner: no storage event and storage writes throw.
     await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='adp-auth-change')throw Error('disabled fixture storage notification');return original.call(this,k,v);};});
     let old=await epoch();await cookie('fixture-b');
     assert.equal((await fetchFinance()).rejected,'AbortError');await transition(old);
     await ready();await seeOwner('PRIVATE B');
-    assert.equal(await page.getByText('PRIVATE A',{exact:true}).count(),0);
+    assert.equal(await page.getByText('PRIVATE A',{exact:true}).count(),0);await stage('silent-same-email-account-switch');
     // Actual network response body is partially sent; account mismatch on another read revokes the generation.
     const streaming=delay();mode.stream=streaming;
     await page.evaluate(()=>{window.fixtureBody=fetch('/api/staging-stream',{signal:new AbortController().signal}).then(async r=>{window.fixtureHeaders=true;return r.json();}).then(()=>({accepted:true}),e=>({rejected:e.name}));});
@@ -198,22 +292,53 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     const bodyResult=await page.evaluate(()=>window.fixtureBody);
     assert.equal(bodyResult.rejected,'AbortError');
     await within(streaming.arrived,'network response closed on generation abort');streaming.release();
-    await transition(old);await ready();await seeOwner('PRIVATE A');
+    await transition(old);await ready();await seeOwner('PRIVATE A');await stage('stream-withdrawal');
     // Account loss and successful auth mutations remount, despite throwing storage notification.
     old=await epoch();await cookie(null);assert.equal((await fetchFinance()).rejected,'AbortError');await transition(old);
     assert.equal(await page.getByText('PRIVATE A',{exact:true}).count(),0);
+    await stage('silent-account-loss');
+    // New previews must not cross actual sign-in and sign-out.
+    await writePreviewConsumers(2345,321,'before-sign-in');
     // Real mounted sign-in and sign-out controls, not a navigation/reload substitute.
     old=await epoch();await page.locator('.fm-finance:visible').getByRole('button',{name:'Sign in ›',exact:true}).click();
     await page.getByRole('dialog').locator('input[type=email]').fill('fixture-b@example.test');
     await page.getByRole('dialog').locator('input[type=password]').fill('fixture-password');
     await page.getByRole('dialog').getByRole('button',{name:'Sign in',exact:true}).click();await transition(old);
     await ready();await seeOwner('PRIVATE B');
+    await home();await page.locator('.fm-home:visible').getByRole('button',{name:'Budget: —',exact:true}).waitFor();
+    assert.equal(await page.locator('.fm-home:visible').getByText(/Weekly course goals:/).count(),0);
+    await go('academic-courses','.academic-directory:visible');await page.locator('.academic-directory').getByText('No courses yet.',{exact:true}).waitFor();
+    assert.equal(await page.locator('.academic-directory').getByText(tempSubject,{exact:true}).count(),0);await stage('signed-in-no-preview-discovery');
     await page.evaluate(()=>location.hash='settings-account');
     await page.getByRole('button',{name:'Sign out',exact:true}).waitFor();old=await epoch();
     await page.getByRole('button',{name:'Sign out',exact:true}).click();
     await page.getByRole('button',{name:'Set up email account',exact:true}).waitFor();
     assert.notEqual(await epoch(),old);
     await page.evaluate(()=>location.hash='financials');await ready();assert.equal(await page.getByText('PRIVATE B',{exact:true}).count(),0);
+    await checkPreviewConsumers('signed-out-new-epoch');
+    // True browser foreground transition with a held provider probe. No synthetic
+    // visibility state overrides or dispatched visibilitychange events.
+    await writePreviewConsumers(3456,432,'before-native-background');
+    const prior=await epoch();
+    await page.evaluate(()=>{window.fixtureVisibility=[];document.addEventListener('visibilitychange',e=>window.fixtureVisibility.push({trusted:e.isTrusted,state:document.visibilityState}));});
+    const other=await context.newPage();
+    try{
+     await other.goto('about:blank');await other.bringToFront();
+     await page.waitForFunction(()=>document.visibilityState==='hidden'&&window.fixtureVisibility.some(e=>e.trusted&&e.state==='hidden'),null,{polling:100});
+     await lock.waitFor();assert.equal(await workspace.count(),0);
+     const resumeProbe=delay();mode.holdProbe=resumeProbe;
+     await cookie('fixture-a');await page.bringToFront();
+     await within(resumeProbe.arrived,'trusted foreground probe');
+     assert.equal(await page.evaluate(()=>document.visibilityState),'visible');
+     assert.ok(await page.evaluate(()=>window.fixtureVisibility.some(e=>e.trusted&&e.state==='visible')));
+     await lock.waitFor();assert.equal(await workspace.count(),0);await stage('native-foreground-held-probe');
+     resumeProbe.release();await transition(prior);await seeOwner('PRIVATE A');await stage('native-foreground-current-account');
+    }finally{mode.holdProbe?.release();mode.activeProbe?.release();await other.close();await page.bringToFront();}
+    old=await epoch();await cookie(null);assert.equal((await fetchFinance()).rejected,'AbortError');await transition(old);
+    await checkPreviewConsumers('after-native-resume-account-loss');
+    // A real fresh document reload discards newly saved preview records.
+    await writePreviewConsumers(4567,543,'before-fresh-reload');
+    await page.reload({waitUntil:'domcontentloaded'});await ready();await checkPreviewConsumers('fresh-reload');
     // Normal storage event, missing marker, denied ingress and explicit retry.
     old=await epoch();await page.evaluate(()=>dispatchEvent(new StorageEvent('storage',{key:'adp-auth-change'})));await transition(old);
     mode.omitMarker=true;assert.equal((await fetchFinance()).rejected,'AbortError');await lock.waitFor();mode.omitMarker=false;
@@ -233,6 +358,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     await within(page.evaluate(async()=>{await navigator.serviceWorker.ready;return true;}),'staged service worker ready');
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
     assert.deepEqual(await page.evaluate(async()=> (await caches.keys()).filter(k=>k.startsWith('adp-shell-'))),[]);
+    await writePreviewConsumers(5678,654,'before-offline-reload');
     await context.setOffline(true);
     try{
      await lock.waitFor();
@@ -240,7 +366,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
      await page.getByRole('heading',{name:'Private staging locked'}).waitFor();
      assert.equal(await page.locator('[data-screen]').count(),0);
     }finally{await context.setOffline(false);}
-    await page.reload({waitUntil:'domcontentloaded'});await ready();
+    await page.reload({waitUntil:'domcontentloaded'});await ready();await checkPreviewConsumers('offline-reconnect');
     console.log('PASS '+engine+' staged SSR/hydration, preview purge/memory, portal lock, cookie transitions, body cancellation, lifecycle and SW');
    }finally{mode.deny=false;mode.omitMarker=false;mode.holdProbe?.release();mode.activeProbe?.release();mode.holdProbe=null;mode.stream?.release();await context.close();await browser.close();}
   }
@@ -267,7 +393,31 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
    assert.equal(await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)).budget,financeKey),45600);
    assert.equal(await page.evaluate(k=>!!sessionStorage.getItem(k),financeKey),true);
    assert.match(await (await page.request.get(origin+'/sw.js')).text(),/cache\.addAll/);
-   await context.close();console.log('PASS ordinary built application: no staging gate, original preview and SW retained');
+   await context.close();
+   // Positive controls: each legacy/current fitness document is separately
+   // valid and actually restored by ordinary mounted consumers. The legacy
+   // active journal is also valid; the staged negative assertions are not
+   // satisfied merely by invalid fixture data.
+   for(const kind of ['legacy','current']){
+    const control=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},serviceWorkers:'block'});
+    try{
+     const values={...seed};
+     if(kind==='legacy')delete values['adp-preview-fitness-v3'];
+     await control.addInitScript(values=>{if(!sessionStorage.getItem('control-seeded')){for(const [k,v] of Object.entries(values))sessionStorage.setItem(k,v);sessionStorage.setItem('control-seeded','1');}},{...values});
+     const p=await control.newPage();await p.goto(origin+'/#training-history');
+     const expected=kind==='legacy'?'LEGACY WORKOUT':'CURRENT WORKOUT';
+     await p.locator('.history-list').getByText(expected,{exact:true}).waitFor();
+     await p.evaluate(()=>location.hash='training');
+     await p.locator('.fm-training-hero:visible').getByText('LEGACY ACTIVE DRAFT',{exact:true}).waitFor();
+     await p.evaluate(()=>location.hash='academic-courses');
+     await p.locator('.academic-directory').getByText('Fixture',{exact:true}).waitFor();
+     await p.evaluate(()=>location.hash='home');
+     await p.locator('.fm-home:visible').getByRole('button',{name:'Budget: 7891€',exact:true}).waitFor();
+     await p.locator('.fm-home:visible').getByText('Weekly course goals: 0 / 731 minutes',{exact:true}).waitFor();
+     console.log('PASS ordinary '+kind+' fixture: actual workout history/journal, course discovery and home preview restored');
+    }finally{await control.close();}
+   }
+   console.log('PASS ordinary built application: no staging gate, original preview and SW retained');
   }finally{await browser.close();}
   assert.deepEqual(mode.faults,[]);
  }finally{

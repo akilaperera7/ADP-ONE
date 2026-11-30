@@ -32,6 +32,7 @@ const modules = [main, ...(await readdir(root, { recursive: true }))
   .filter(file => /\.m?js$/.test(file) && file !== main)]
   .map(file => ({ type: 'ESModule', path: resolve(root, file) }));
 let unexpectedCalls = 0;
+const providerTrace=[];
 const worker = new Miniflare({
   host: '127.0.0.1', port: 0, cf: false, modules, modulesRoot: root,
   compatibilityDate: config.compatibility_date, compatibilityFlags: config.compatibility_flags,
@@ -48,6 +49,7 @@ const worker = new Miniflare({
   },
   outboundService: async request => {
     const url = new URL(request.url);
+    providerTrace.push({method:request.method,path:url.pathname});
     if (url.href === issuer + '/cdn-cgi/access/certs') {
       return Response.json({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'local' }] });
     }
@@ -165,7 +167,73 @@ try {
   assert.equal((await call(files,{owner:'fixture-a',body:{action:'delete',id,revision:1},extraHeaders:{'X-ADP-Expected-Account':'fixture-a'}})).status,503);
   assert.equal((await call(files,{owner:'fixture-a',body:{},extraHeaders:{'X-ADP-Expected-Account':'fixture-a'}})).status,503);
   assert.deepEqual((await db.prepare('SELECT * FROM course_uploads').all()).results,before.results);
-  await db.prepare('DELETE FROM course_uploads WHERE owner_id=? AND id=?').bind('fixture-a',id).run();
+  // Method-specific mismatch tests use otherwise valid actions, actual-cookie
+  // owner assertions (where required), a real ready file and both directions.
+  const tableNames=(await db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all()).results
+    .map(row=>row.name).filter(name=>/^[a-zA-Z][a-zA-Z0-9_]*$/.test(name)&&!name.startsWith('sqlite_')&&!name.startsWith('d1_'));
+  for(const name of ['course_uploads','finance_documents','course_documents','project_documents','hydration_entries','reminder_preferences','recovery_settings','push_subscriptions'])assert.ok(tableNames.includes(name),name);
+  const snapshot=async()=>Object.fromEntries((await db.batch(tableNames.map(name=>db.prepare('SELECT * FROM "'+name+'"')))).map((result,i)=>[tableNames[i],result.results.map(row=>JSON.stringify(row)).sort()]));
+  // Seed otherwise-deletable rows for both owners, then remove only these
+  // disposable fixtures before the existing browser journey.
+  for(const owner of ['fixture-a','fixture-b']){
+    await db.prepare('INSERT INTO todos(owner_id,id,text,completed,created_at) VALUES(?,?,?,?,?)').bind(owner,'mismatch-todo','Synthetic retained todo',0,1).run();
+    await db.prepare('INSERT INTO push_subscriptions(id,owner_id,subscription,created_at) VALUES(?,?,?,?)').bind('mismatch-sub-'+owner,owner,'{}',1).run();
+  }
+  await db.prepare('INSERT INTO course_uploads (owner_id,id,subject,object_key,original_name,content_type,size_bytes,sha256,state,created_at,revision) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind('fixture-b',id,'fixture','synthetic-only-b','fixture-b.pdf','application/pdf',8,'0'.repeat(64),'ready',1,1).run();
+  const stableDb=await snapshot();
+  const postCases=[
+    ['auth login','/api/auth',()=>({action:'login',email:'fixture-a@example.test',password:'fixture-password'})],
+    ['auth logout','/api/auth',()=>({action:'logout'})],
+    ['auth signup','/api/auth',()=>({action:'signup',email:'unused@example.test',password:'fixture-password'})],
+    ['fitness save','/api/fitness',()=>({action:'save',collection:'todos',value:{id:'mismatch-todo',text:'Synthetic mismatch',completed:false,createdAt:1}})],
+    ['fitness delete','/api/fitness',()=>({action:'delete',collection:'todos',id:'mismatch-todo'})],
+    ['finance document','/api/finance',()=>({revision:0,currency:'EUR',budget:999,accounts:[],transactions:[],recurring:[],goals:[]})],
+    ['course document','/api/courses',()=>({subject:'Mismatch fixture',revision:0,notes:'synthetic only',topics:[],resources:[]})],
+    ['projects save','/api/projects',owner=>({action:'save',expectedOwner:owner,value:{id:'10000000-0000-4000-8000-000000000002',revision:0,title:'Mismatch fixture',description:'synthetic',status:'planned',dueDate:null,milestones:[],cards:[],links:[]}})],
+    ['hydration save','/api/hydration',owner=>({action:'save',expectedOwner:owner,value:{id:'mismatch-water',date:'2026-10-07',amountMl:250}})],
+    ['hydration delete','/api/hydration',owner=>({action:'delete',expectedOwner:owner,value:{id:'mismatch-water',date:'2026-10-07'}})],
+    ['notifications unsubscribe','/api/notifications',()=>({action:'unsubscribe'})],
+    ['recovery schedule','/api/recovery',()=>({action:'schedule',enabled:true})],
+    ['recovery create','/api/recovery',()=>({action:'create'})],
+    ['file delete',files,()=>({action:'delete',id,revision:1})],
+  ];
+  const transitions=[['fixture-b','account:fixture-a'],['fixture-a','account:fixture-b'],['fixture-a','signed-out'],[undefined,'account:fixture-a']];
+  const assertMismatch=async(label,owner,expected,send)=>{
+    const traceStart=providerTrace.length;
+    const reply=await send();
+    assert.equal(reply.status,409,label);
+    assert.equal(reply.headers.get('X-ADP-Staging-Ingress'),'accepted',label);
+    assert.equal(reply.headers.get('X-ADP-Staging-Account'),'mismatch',label);
+    assert.deepEqual(await reply.json(),{error:'Your account changed. Verify staging access again.'},label);
+    assert.equal(reply.headers.get('Set-Cookie'),null,label);
+    const authCalls=providerTrace.slice(traceStart).filter(v=>v.path!=='/cdn-cgi/access/certs');
+    assert.deepEqual(authCalls,owner?[{method:'GET',path:'/auth/v1/user'}]:[],label+' no provider mutation or private REST work');
+    assert.deepEqual(await snapshot(),stableDb,label+' no application D1 row mutation');
+    console.log('PASS account mismatch '+label+' '+expected+' -> '+(owner??'signed-out'));
+  };
+  for(const [owner,expected] of transitions){
+    const headers={...proof(expected),'X-ADP-Document-Version':'2',...(owner?{'X-ADP-Expected-Account':owner}:{})};
+    for(const [label,path,body] of postCases)await assertMismatch('POST '+label,owner,expected,()=>call(path,{owner,body:body(owner??'fixture-a'),extraHeaders:headers}));
+    const readPaths=['/api/auth','/api/fitness','/api/finance','/api/courses?subject=fixture','/api/projects','/api/hydration?date=2026-10-07&expectedOwner='+(owner??'fixture-a'),'/api/notifications','/api/recovery',files];
+    for(const path of readPaths)await assertMismatch('GET '+path,owner,expected,()=>call(path,{owner,extraHeaders:headers}));
+    await assertMismatch('GET direct PDF download',owner,expected,()=>call(download,{owner,extraHeaders:headers}));
+    const form=new FormData();
+    form.set('id','10000000-0000-4000-8000-000000000003');form.set('subject','fixture');
+    form.set('file',new Blob(['%PDF-1.4\nsynthetic only'],{type:'application/pdf'}),'fixture.pdf');
+    // Encode the multipart body through the native Request, as in the
+    // existing ordinary private-file fixture, before Miniflare dispatch.
+    const multipart=new Request(origin+files,{method:'POST',body:form});
+    const bytes=await multipart.arrayBuffer();
+    await assertMismatch('POST multipart PDF upload',owner,expected,()=>worker.dispatchFetch(origin+files,{
+      method:'POST',headers:{...(config.vars.STAGING_INGRESS==='basic'?{Authorization:basicHeader}:{'Cf-Access-Jwt-Assertion':jwt}),...(owner?{Cookie:'adp_access='+owner}:{}),Origin:origin,...headers,'Content-Type':multipart.headers.get('content-type')},body:bytes
+    }));
+  }
+  console.log('PASS method-specific account mismatch matrix: '+(transitions.length*(postCases.length+11))+' requests; D1 unchanged, no provider mutation or private REST');
+  for(const owner of ['fixture-a','fixture-b']){
+    await db.prepare('DELETE FROM todos WHERE owner_id=? AND id=?').bind(owner,'mismatch-todo').run();
+    await db.prepare('DELETE FROM push_subscriptions WHERE owner_id=? AND id=?').bind(owner,'mismatch-sub-'+owner).run();
+    await db.prepare('DELETE FROM course_uploads WHERE owner_id=? AND id=?').bind(owner,id).run();
+  }
   if(process.env.ADP_STAGED_BROWSER==='1'){
     const {verifyStagedBrowsers}=await import('./staged-browser.mjs');
     await verifyStagedBrowsers({worker,config,db,basicHeader});

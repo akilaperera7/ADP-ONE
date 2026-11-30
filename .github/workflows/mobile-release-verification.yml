@@ -57,7 +57,8 @@ jobs:
         run: |
           set -o pipefail
           log="$RUNNER_TEMP/adp-evidence/regression.log"
-          node --test --test-reporter=tap tests/*.test.mjs | tee "$log"
+          node --test --test-reporter=tap --test-reporter-destination=stdout --test-reporter=./scripts/qa/regression-inventory.mjs --test-reporter-destination="$RUNNER_TEMP/adp-evidence/regression-events.jsonl" tests/*.test.mjs | tee "$log"
+          node scripts/qa/regression-inventory.mjs "$RUNNER_TEMP/adp-evidence/regression-events.jsonl" "$RUNNER_TEMP/adp-evidence/regression-inventory.json"
           grep -Ex '# fail 0' "$log"
           grep -Ex '# cancelled 0' "$log"
           grep -Ex '# skipped 0' "$log"
@@ -174,7 +175,18 @@ jobs:
           node scripts/prepare-r2-free-staging.mjs "$revision" basic 2>&1 | tee "$evidence/r2-free-build.log"
           test "$(cat dist/client/staging-revision.txt)" = "$revision"
           cmp infra/cloudflare/staging-sw.js dist/client/sw.js
-          ADP_STAGED_BROWSER=1 ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_ORDINARY_DIST="$RUNNER_TEMP/adp-ordinary-dist" node scripts/qa/test-r2-free-worker.mjs 2>&1 | tee "$evidence/r2-free-worker.log"
+          # Real background/foreground transitions require a headed browser display.
+          command -v xvfb-run
+          xvfb-run -a env ADP_STAGED_BROWSER=1 ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs" ADP_ORDINARY_DIST="$RUNNER_TEMP/adp-ordinary-dist" ADP_STAGED_EVIDENCE="$evidence/staged-browser" node scripts/qa/test-r2-free-worker.mjs 2>&1 | tee "$evidence/r2-free-worker.log"
+          grep -F 'PASS method-specific account mismatch matrix: 100 requests' "$evidence/r2-free-worker.log"
+          for engine in chromium webkit; do
+            for scenario in cold-current-seed-workout-history throwing-legacy-seed-workout-history throwing-legacy-seed-workout-draft cold-current-seed-course-discovery cold-current-seed-home-overview before-sign-in-memory-overview signed-in-no-preview-discovery signed-out-new-epoch-empty-accounts native-foreground-held-probe native-foreground-current-account fresh-reload-home-overview offline-reconnect-course-discovery offline-reconnect-empty-accounts; do
+              grep -Fx "PASS $engine scenario $scenario" "$evidence/r2-free-worker.log"
+              test -s "$evidence/staged-browser/$engine-$scenario.png"
+            done
+          done
+          grep -F 'PASS ordinary legacy fixture: actual workout history/journal, course discovery and home preview restored' "$evidence/r2-free-worker.log"
+          grep -F 'PASS ordinary current fixture: actual workout history/journal, course discovery and home preview restored' "$evidence/r2-free-worker.log"
           grep -F 'PASS chromium staged SSR/hydration' "$evidence/r2-free-worker.log"
           grep -F 'PASS webkit staged SSR/hydration' "$evidence/r2-free-worker.log"
           grep -F 'PASS ordinary built application' "$evidence/r2-free-worker.log"
