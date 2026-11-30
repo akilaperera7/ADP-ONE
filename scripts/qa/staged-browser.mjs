@@ -171,6 +171,16 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     await page.getByRole('button',{name:'‹ Financials',exact:true}).click();
     await ready();await noLegacy();
    };
+   const assertSeedPurged=async()=>{
+    const report=await page.evaluate(keys=>{
+     const remaining=[];
+     for(const [storageType,storage] of Object.entries({localStorage,sessionStorage})){
+      for(const key of keys)if(storage.getItem(key)!==null)remaining.push({storageType,key});
+     }
+     return {remaining,operations:remaining.length?window.fixturePurgeOperations??[]:[]};
+    },Object.keys(seed));
+    assert.deepEqual(report,{remaining:[],operations:[]},'seeded staging keys must be absent from both storage types');
+   };
    const writePreviewConsumers=async(amount,goal,name)=>{
     await budget(amount);await setCourseGoal(goal);
     await directory();await page.locator('.academic-directory').getByText(tempSubject,{exact:true}).waitFor();
@@ -188,6 +198,18 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     await page.bringToFront();
     await context.addInitScript(({seed})=>{
      if(!sessionStorage.getItem('adp-fixture-seeded')){
+      const proto=Storage.prototype;
+      const watched=new Set(Object.keys(seed));
+      const operations=[];
+      window.fixturePurgeOperations=operations;
+      for(const method of ['setItem','removeItem']){
+       const original=proto[method];
+       proto[method]=function(key,...args){
+        const result=original.call(this,key,...args);
+        if(watched.has(key))operations.push({method,key,storageType:this===localStorage?'localStorage':'sessionStorage'});
+        return result;
+       };
+      }
       for(const [key,value] of Object.entries(seed)){sessionStorage.setItem(key,value);localStorage.setItem(key,value);}
       sessionStorage.setItem('adp-fixture-seeded','1');localStorage.setItem('adp-solid','true');
      }
@@ -200,7 +222,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     assert.deepEqual(mode.requests.slice(start).map(v=>v.path),['/api/auth']);
     first.release();await ready();await noLegacy();
     await stage('ssr-hydration-probe');
-    assert.deepEqual(await page.evaluate(keys=>keys.flatMap(k=>[localStorage.getItem(k),sessionStorage.getItem(k)]).filter(v=>v!==null),Object.keys(seed)),[]);
+    await assertSeedPurged();
     assert.equal(await page.evaluate(()=>localStorage.getItem('adp-solid')),'true');
     await checkPreviewConsumers('cold-current-seed');
     // Finance edit is memory-only, but remains functional within the same generation.
@@ -267,7 +289,7 @@ export async function verifyStagedBrowsers({worker,config,db,basicHeader}){
     await page.evaluate(()=>location.hash='financials');await ready();
     storageEpoch=await epoch();await page.evaluate(()=>dispatchEvent(new Event('pagehide')));await lock.waitFor();
     await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));await transition(storageEpoch);
-    assert.deepEqual(await page.evaluate(keys=>keys.flatMap(k=>[localStorage.getItem(k),sessionStorage.getItem(k)]).filter(v=>v!==null),Object.keys(seed)),[]);
+    await assertSeedPurged();
     // Silent cookie switch: hold anonymous probe response, change actual browser HttpOnly cookie before first private read.
     await page.evaluate(()=>dispatchEvent(new Event('pagehide')));await lock.waitFor();
     const interposed=delay();mode.holdProbe=interposed;const from=mode.requests.length;

@@ -69,6 +69,21 @@ test('staging journal cleanup leaves unrelated preferences and removes every old
   clearStagingJournals({get length(){return data.size;},key:i=>Array.from(data.keys())[i],removeItem:key=>data.delete(key)});
   assert.deepEqual(Array.from(data.keys()),['adp-solid']);
 });
+test('staging journal cleanup survives storage reordering during deletion',()=>{
+  const keys=['adp-solid','adp-preview-focus-v1','adp-focus-v1:fixture-a','adp-hydration-pending-v1:fixture-a:today'];
+  const removed=[];
+  clearStagingJournals({
+    get length(){return keys.length;},
+    key:index=>keys[index]??null,
+    removeItem(key){
+      removed.push(key);
+      keys.splice(keys.indexOf(key),1);
+      keys.reverse();
+    },
+  });
+  assert.deepEqual([...removed].sort(),['adp-focus-v1:fixture-a','adp-hydration-pending-v1:fixture-a:today','adp-preview-focus-v1']);
+  assert.deepEqual(keys,['adp-solid']);
+});
 test('staging SW never writes cache or caches API; production SW is separate',()=>{
   const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
   const sw=read('infra/cloudflare/staging-sw.js');
