@@ -1,0 +1,50 @@
+name: Native visibility diagnostic
+
+on:
+  push:
+    branches:
+      - diagnostic/native-visibility-20261130
+    paths:
+      - '.github/workflows/native-visibility-diagnostic.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  native-visibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7d35e39ba29335cf2fdb09cf7cb93424630433a0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Install pinned browsers and X11 tools
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 7d35e39ba29335cf2fdb09cf7cb93424630433a0
+          npm install --prefix "$RUNNER_TEMP/adp-browser" --no-save --no-package-lock playwright-core@1.51.0
+          node "$RUNNER_TEMP/adp-browser/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
+          sudo apt-get install -y --no-install-recommends xvfb openbox xdotool
+      - name: Measure trusted hidden and visible events
+        run: |
+          set -euo pipefail
+          export ADP_PLAYWRIGHT="$RUNNER_TEMP/adp-browser/node_modules/playwright-core/index.mjs"
+          xvfb-run -a bash -c '
+            set -euo pipefail
+            openbox >"$RUNNER_TEMP/openbox.log" 2>&1 &
+            for attempt in {1..50}; do
+              if xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id #"; then break; fi
+              sleep 0.1
+            done
+            xprop -root _NET_SUPPORTING_WM_CHECK | grep "window id #"
+            result=0
+            node scripts/qa/probe-native-visibility.mjs >"$RUNNER_TEMP/visibility.log" 2>&1 || result=$?
+            cat "$RUNNER_TEMP/visibility.log"
+            echo "Probe exit: $result"
+            grep -q "^PASS chromium " "$RUNNER_TEMP/visibility.log"
+            grep -q "^PASS webkit " "$RUNNER_TEMP/visibility.log"
+          '
