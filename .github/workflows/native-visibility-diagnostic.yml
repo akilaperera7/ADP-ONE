@@ -28,7 +28,8 @@ jobs:
           test "$(git rev-parse HEAD)" = 7d35e39ba29335cf2fdb09cf7cb93424630433a0
           npm install --prefix "$RUNNER_TEMP/adp-browser" --no-save --no-package-lock playwright-core@1.51.0
           node "$RUNNER_TEMP/adp-browser/node_modules/playwright-core/cli.js" install --with-deps chromium webkit
-          sudo apt-get install -y --no-install-recommends xvfb openbox xdotool
+          sudo apt-get install -y --no-install-recommends xvfb openbox xdotool x11-utils
+          command -v xprop
       - name: Measure trusted hidden and visible events
         run: |
           set -euo pipefail
