@@ -1,0 +1,29 @@
+GEOMETRY {"name":"course-overview","width":320,"height":877,"viewport":320,"theme":"dark"}
+CAPTURE course-overview { width: 320, height: 877 }
+GEOMETRY {"name":"course-topics","width":320,"height":844,"viewport":320,"theme":"dark"}
+CAPTURE course-topics { width: 320, height: 844 }
+GEOMETRY {"name":"course-notes-collapsed","width":320,"height":844,"viewport":320,"theme":"dark"}
+CAPTURE course-notes-collapsed { width: 320, height: 844 }
+GEOMETRY {"name":"course-notes-editing","width":320,"height":844,"viewport":320,"theme":"dark"}
+CAPTURE course-notes-editing { width: 320, height: 844 }
+GEOMETRY {"name":"course-notes-legacy-editing","width":320,"height":844,"viewport":320,"theme":"dark"}
+CAPTURE course-notes-legacy-editing { width: 320, height: 844 }
+GEOMETRY {"name":"course-resources","width":320,"height":844,"viewport":320,"theme":"dark"}
+CAPTURE course-resources { width: 320, height: 844 }
+GEOMETRY {"name":"course-resources-expanded","width":320,"height":1006,"viewport":320,"theme":"dark"}
+CAPTURE course-resources-expanded { width: 320, height: 1006 }
+GEOMETRY {"name":"course-manual-study","width":320,"height":901,"viewport":320,"theme":"dark"}
+CAPTURE course-manual-study { width: 320, height: 901 }
+PASS four course tabs, topic progress, rejected dirty navigation, titled note, private scanner-disabled state, resource add, metadata and prefilled study log
+GEOMETRY {"name":"project-list","width":320,"height":844,"viewport":320,"theme":"dark"}
+CAPTURE project-list { width: 320, height: 844 }
+GEOMETRY {"name":"project-detail-top","width":320,"height":3153,"viewport":320,"theme":"dark"}
+CAPTURE project-detail-top { width: 320, height: 3153 }
+GEOMETRY {"name":"project-kanban","width":320,"height":3153,"viewport":320,"theme":"dark"}
+CAPTURE project-kanban { width: 320, height: 3153 }
+GEOMETRY {"name":"project-links","width":320,"height":3153,"viewport":320,"theme":"dark"}
+CAPTURE project-links { width: 320, height: 3153 }
+SAVE_GEOMETRY {"width":244,"height":44,"actionable":true,"bottom":600.640625,"viewport":844}
+GEOMETRY {"name":"project-detail-bottom","width":320,"height":3153,"viewport":320,"theme":"dark"}
+CAPTURE project-detail-bottom { width: 320, height: 3153 }
+PASS project list/detail, milestone completion, card move, create, remove card, archive, dirty guard, owner separation and Academics return
