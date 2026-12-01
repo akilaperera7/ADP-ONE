@@ -328,6 +328,9 @@ html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.part
 .habit-summary-link span:first-child{flex:1}
 .habit-summary-link progress{width:30%;height:5px;accent-color:#71d8cb}
 .project-editor fieldset,.project-item,.project-lane,.project-editor label{display:grid;gap:8px;min-width:0}.project-editor fieldset{border:0;padding:0;gap:14px}.project-editor input,.project-editor textarea,.project-editor select,.project-editor button{font:inherit;max-width:100%;min-height:44px}.project-item,.project-lane{padding:12px;border:1px solid #344353;border-radius:14px}.project-editor{padding-bottom:calc(110px + env(safe-area-inset-bottom))}.project-editor input[type=checkbox]{min-height:20px}
+html.light .one-root:is([data-screen="course"], [data-screen="projects"]) :is(h1, h2, h3) {
+  color: #132238 !important;
+}
 
 
 /* Academics dashboard: approved 7:345 / 14:1676 / 14:1618.
