@@ -1,0 +1,41 @@
+GEOMETRY {"name":"course-overview","width":402,"height":849,"viewport":402,"theme":"light"}
+CAPTURE course-overview { width: 402, height: 849 }
+CONTRAST course title {"fg":"rgb(19, 34, 56)","bg":"rgb(233, 239, 246)","bound":"rgb(157, 179, 190)","ratio":7.327316437316561}
+GEOMETRY {"name":"course-topics","width":402,"height":844,"viewport":402,"theme":"light"}
+CAPTURE course-topics { width: 402, height: 844 }
+CONTRAST Topics heading {"fg":"rgb(19, 34, 56)","bg":"rgb(255, 255, 255)","bound":"rgb(255, 255, 255)","ratio":15.986538979856798}
+CONTRAST Log study session {"fg":"rgb(244, 245, 253)","bg":"rgb(25, 70, 76)","bound":"rgb(64, 101, 106)","ratio":5.878453190933933}
+GEOMETRY {"name":"course-notes-collapsed","width":402,"height":844,"viewport":402,"theme":"light"}
+CAPTURE course-notes-collapsed { width: 402, height: 844 }
+GEOMETRY {"name":"course-notes-editing","width":402,"height":844,"viewport":402,"theme":"light"}
+CAPTURE course-notes-editing { width: 402, height: 844 }
+CONTRAST Save titled note {"fg":"rgb(244, 245, 253)","bg":"rgb(25, 70, 76)","bound":"rgb(64, 101, 106)","ratio":5.878453190933933}
+GEOMETRY {"name":"course-notes-legacy-editing","width":402,"height":844,"viewport":402,"theme":"light"}
+CAPTURE course-notes-legacy-editing { width: 402, height: 844 }
+GEOMETRY {"name":"course-resources","width":402,"height":844,"viewport":402,"theme":"light"}
+CAPTURE course-resources { width: 402, height: 844 }
+GEOMETRY {"name":"course-resources-expanded","width":402,"height":1006,"viewport":402,"theme":"light"}
+CAPTURE course-resources-expanded { width: 402, height: 1006 }
+DIALOG {"viewport":[402,844],"dialog":{"left":0,"top":0,"right":402,"bottom":844,"hit":true},"subject":{"left":20,"top":168.984375,"right":382,"bottom":212.984375,"hit":true},"save":{"left":20,"top":516.953125,"right":382,"bottom":560.953125,"hit":true}}
+GEOMETRY {"name":"course-manual-study","width":402,"height":873,"viewport":402,"theme":"light"}
+CAPTURE course-manual-study { width: 402, height: 873 }
+PASS manual study dialog position, pointer interaction, single persisted save and Escape from Topics
+PASS four course tabs, topic progress, rejected dirty navigation, titled note, private scanner-disabled state, resource add, metadata and prefilled study log
+GEOMETRY {"name":"project-list","width":402,"height":844,"viewport":402,"theme":"light"}
+CAPTURE project-list { width: 402, height: 844 }
+CONTRAST Projects heading {"fg":"rgb(19, 34, 56)","bg":"rgba(255, 255, 255, 0.9)","bound":"rgb(230, 235, 242)","ratio":13.34502387366546}
+GEOMETRY {"name":"project-detail-top","width":402,"height":3088,"viewport":402,"theme":"light"}
+CAPTURE project-detail-top { width: 402, height: 3088 }
+CONTRAST Solar instrumentation and field measurements {"fg":"rgb(19, 34, 56)","bg":"rgba(255, 255, 255, 0.9)","bound":"rgb(230, 235, 242)","ratio":13.34502387366546}
+CONTRAST Milestones {"fg":"rgb(19, 34, 56)","bg":"rgba(255, 255, 255, 0.9)","bound":"rgb(230, 235, 242)","ratio":13.34502387366546}
+CONTRAST Kanban board {"fg":"rgb(19, 34, 56)","bg":"rgba(255, 255, 255, 0.9)","bound":"rgb(230, 235, 242)","ratio":13.34502387366546}
+CONTRAST To do {"fg":"rgb(19, 34, 56)","bg":"rgba(255, 255, 255, 0.9)","bound":"rgb(230, 235, 242)","ratio":13.34502387366546}
+CONTRAST Links {"fg":"rgb(19, 34, 56)","bg":"rgba(255, 255, 255, 0.9)","bound":"rgb(230, 235, 242)","ratio":13.34502387366546}
+GEOMETRY {"name":"project-kanban","width":402,"height":3088,"viewport":402,"theme":"light"}
+CAPTURE project-kanban { width: 402, height: 3088 }
+GEOMETRY {"name":"project-links","width":402,"height":3088,"viewport":402,"theme":"light"}
+CAPTURE project-links { width: 402, height: 3088 }
+SAVE_GEOMETRY {"width":326,"height":44,"actionable":true,"bottom":601.265625,"viewport":844}
+GEOMETRY {"name":"project-detail-bottom","width":402,"height":3088,"viewport":402,"theme":"light"}
+CAPTURE project-detail-bottom { width: 402, height: 3088 }
+PASS project list/detail, milestone completion, card move, create, remove card, archive, dirty guard, owner separation and Academics return

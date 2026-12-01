@@ -1,0 +1,269 @@
+✔ 35-day diagram uses actual recorded values, all five states and eligible denominator (4.509379ms)
+✔ empty and partial periods are distinct, same denominator in diagram and Analytics (3.572844ms)
+✔ module source is wired to existing prefix route and has real write, not fake fill (0.470456ms)
+✔ habit-details shell route has one back action, no dock, and preserves Academics origin (0.460902ms)
+✔ four synthetic custom habits occupy a full four-card page with independent eligible histories (38.591205ms)
+✔ Settings routes use their own subscreen marker without replacing Habit Details navigation (1.110372ms)
+✔ food and recipe save, historical edit, meal movement, delete and totals using the actual UI calculation (2.510523ms)
+✔ account journal namespaces and recoverable workout selection do not expose another scope (0.299623ms)
+✔ new routine draft starts revision zero, owns distinct IDs and completed-only history (63.331186ms)
+✔ record count uses earlier baseline, ignores ties and future sessions, counts per exercise (0.989003ms)
+✔ unknown record and strength trend are not fabricated (0.59514ms)
+✔ strength change can increase, decrease or stay level (0.150252ms)
+✔ short adjacent events do not overlap at 37px/hour (3.505164ms)
+✔ midnight boundary and move/resize previews at 37px/hour (0.6018ms)
+✔ short adjacent events do not overlap at 60px/hour (0.215259ms)
+✔ midnight boundary and move/resize previews at 60px/hour (0.118886ms)
+✔ Calendar uses compact geometry and preserves the deep-link route (0.380382ms)
+✔ initial scroll leaves 06:00 fully below sticky header (37/16/12.1) (0.159206ms)
+✔ initial scroll leaves 06:00 fully below sticky header (37/35/7) (0.080229ms)
+✔ initial scroll leaves 06:00 fully below sticky header (60/32/10) (0.06713ms)
+✔ Calendar uses measured label clearance for initial mobile scroll (0.264972ms)
+✔ Mobile 24-hour timeline overrides the legacy Day minimum height (0.523083ms)
+✔ legacy finance: adding budget/goal/anchor fields and editing a transaction preserves all unrelated records and optional fields (16.854518ms)
+✔ legacy course: adding/editing new fields preserves original notes, topic IDs, link IDs and optional metadata (12.219563ms)
+✔ pre-merge route SQL rejects stale obsolete saves, but accepts current-revision obsolete payloads and loses new fields (66.558429ms)
+✔ version precondition rejects missing, obsolete and unknown future versions; current UI sends explicit v2 (90.763769ms)
+✔ proposed merged course revision-zero create and revisioned update SQL: no missing-row insert, no stale write, preserve fields (16.258045ms)
+✔ note dirty detection, cancel, discard, save-in-flight and hash navigation (0.526769ms)
+✔ same weekly aggregate for Home/desktop/mobile: per-course caps, no goal, no cross-week credit (0.685053ms)
+✔ proposed merged finance version and revision gates preserve newer document and reject obsolete or stale writers (19.785612ms)
+✔ insecure context takes precedence over all other conditions (0.996203ms)
+✔ iOS Safari explains Home Screen installation even without push APIs (0.136172ms)
+✔ installed app must actually expose each required API (0.129661ms)
+✔ permission changes are represented without claiming delivery (0.845731ms)
+✔ desktop browsers do not require installation (0.146257ms)
+✔ only supported permission states with backend and public key allow enabling (0.247195ms)
+✔ actual finance Zod schema preserves legacy and new optional fields across save roundtrip (11.099977ms)
+✔ actual course route Zod schema preserves all legacy/new fields and explicit goal clear (1.156691ms)
+▶ temporary user lookup failures preserve cookies and never authorize or refresh
+  ✔ 408 (186.769048ms)
+  ✔ 409 (14.74027ms)
+  ✔ 425 (0.690751ms)
+  ✔ 429 (13.224649ms)
+  ✔ 500 (0.800184ms)
+  ✔ 503 (0.529644ms)
+✔ temporary user lookup failures preserve cookies and never authorize or refresh (226.663781ms)
+▶ temporary refresh failures do not become anonymous sessions or clear cookies
+  ✔ 408 (3.896233ms)
+  ✔ 409 (4.811647ms)
+  ✔ 425 (0.672114ms)
+  ✔ 429 (0.963776ms)
+  ✔ 500 (0.384559ms)
+  ✔ 503 (0.36462ms)
+✔ temporary refresh failures do not become anonymous sessions or clear cookies (59.90637ms)
+✔ malformed successful provider response fails closed (0.458989ms)
+✔ expired access token rotates cookies and validates the account (7.632639ms)
+✔ definitively invalid refresh token clears both cookies (0.576142ms)
+✔ transport failure never authorizes a session (0.282508ms)
+✔ private file failure after refresh still returns both rotated cookies (8.229902ms)
+✔ hosted fixture headers and cookies cannot authenticate, even with local QA binding (0.652384ms)
+✔ historical hosted hostname uses real provider identity and ignores fixture cookies (0.541792ms)
+✔ local provider requires explicit QA opt-in and loopback request, never Host header alone (0.264512ms)
+✔ retired fixture helper and chooser are inert for hosted and local requests (23.514067ms)
+✔ page, auth action and nutrition routes no longer contain fixture overrides (0.450186ms)
+✔ the Chromium synthetic journey origin remains compatible with loopback-only QA authentication (4.805237ms)
+✔ staging stable account assertion is checked against provider before owner work, production unchanged (45.405163ms)
+✔ staging proof retains refreshed cookie headers and does not echo the asserted owner (0.945939ms)
+PASS hydration actual repository: empty, retry, collision, totals, invalid input, owner guard, deletion, delayed save, lost response
+PASS hydration restore includes tombstones and exact owner rows
+PASS strict recipe snapshot helper: quantities, portions, missing ingredients, duplicate IDs, invalid nutrients, snapshot math
+✔ tests/backend-cross-agent.test.mjs (490.47966ms)
+PASS actual D1 saveRecord and mocked Supabase saveNutritionLog: invalid recipe rejection and historical snapshots
+✔ tests/backend-recipe-routes.test.mjs (2840.771441ms)
+✔ valid weekly series and shifted end date (34.793239ms)
+✔ invalid dates, empty titles and self-overlapping series (33.814902ms)
+✔ DST gap and midnight (2.125174ms)
+✔ weekly collisions respect final date and touching endpoints (0.470366ms)
+✔ indefinite weekly recurrence skips future nonexistent endpoints and resumes (22.168307ms)
+✔ autumn ambiguity uses earlier instant; recurrence retains local time (1.60201ms)
+✔ cross-midnight occurrence skipped if end is in DST gap; valid night uses correct day segments (10.795927ms)
+✔ snoozed occurrence reappears with action ID and expires without reappearance (0.390588ms)
+✔ new cardio log requires actual duration and does not invent optional metrics (6.420907ms)
+✔ reject impossible dates, future dates, invalid or out-of-range metrics (2.391397ms)
+✔ edit preserves session identity and distinguishes zero from blank; discard does not mutate saved record (0.334975ms)
+✔ tab order and reload/back hash decoding preserve study-progress route (3.633104ms)
+✔ empty history has no fictitious task or habit percentages or focus (2.431286ms)
+✔ individual consistency excludes pre-creation dates and distinguishes partial, zero and missing (1.542451ms)
+✔ aggregate rates count active habit-days, exclude unknown/pre-start/future logs, and partial is not complete (0.676471ms)
+✔ task cohorts and study duration use date boundaries and account timezone (57.641361ms)
+✔ custom and three-month periods reject invalid and future dates and clamp month ends (0.388855ms)
+✔ active shell maps reloadable hash; original study and back paths remain wired (source assertions) (0.531386ms)
+PASS New accounts initialize with empty history and isolated exercise copies
+PASS Meal quantities compute server-side and ignore forged client nutrients
+PASS Historical nutrition stays unchanged after editing a product
+PASS Recipes calculate full and fractional portions without intermediate rounding
+PASS Cross-account references and deletes are rejected
+PASS Workouts round-trip as normalized exercises and sets
+PASS Completed sets count; incomplete sets never inflate volume or PRs
+PASS Stale device revision is rejected without changing saved sets
+PASS One active workout per account is enforced atomically
+PASS Data persists after closing and reopening the database
+PASS Comma-parsed decimal weights retain precision in the workout database
+PASS Repeated completion submissions return the existing workout without another revision
+PASS Deleting workout cascades its child records but preserves other records
+PASS Negative amounts and invalid dates are rejected
+PASS Account-owned plan import is atomic, idempotent and preserves later edits
+PASS New accounts and empty state have no pretend habits or tasks
+PASS Habit saves are per habit, canonical, reversible and account scoped
+PASS Habit validation rejects invalid dates, IDs, negative, fractional and non-binary values
+PASS To-dos trim text, round-trip, edit and toggle independently for each account
+PASS Habits and to-dos persist through a database restart
+PASS Habit and to-do deletes cannot remove another account records
+PASS Habit graphs preserve gaps, zero values, targets and streak boundaries
+PASS Academic tasks, recurring events and study sessions are owner scoped and round-trip
+PASS Retrying a completed study save cannot duplicate its session or totals
+PASS Academic validation rejects impossible dates, durations and overnight events
+PASS Weekly recurrence respects first date, end date and calendar days across DST
+PASS Study graphs total actual seconds, fill zero days, and handle year-boundary streaks
+PASS Timer derives elapsed time from timestamps, freezes pauses and caps background elapsed time
+PASS New accounts have empty academic history; new records persist after database reopen
+PASS Quote is saved per account and survives a database reopen
+PASS Treadmill defaults on routines, persists completion, and never adds strength volume
+PASS Micronutrients scale from labels, retain historical snapshots and preserve unknown values
+PASS Drag preserves duration, weekly history offset and bounds at midnight
+PASS Overlap layout allocates separate columns and reuses free columns
+PASS Calendar colours reject invalid payloads and default for existing records
+PASS Profile import fills the dashboard once, keeps nutrition targets and isolates accounts
+PASS Profile sync ignores invalid metadata and never invents or overwrites a weight measurement
+PASS Nutrition revisions apply after profile import and preserve subsequent dashboard edits
+PASS Extended calendar and treadmill fields persist and remain account scoped
+PASS Dark glass preferences and task status survive reload and preserve owners
+PASS Calendar event at midnight retains its duration after a move
+41 data integrity checks passed.
+✔ tests/data.test.mjs (3659.026153ms)
+✔ short session today does not erase yesterday’s qualifying streak (11.594909ms)
+✔ study totals retain exact seconds and exclude future and prior-week sessions (1.128308ms)
+✔ focus elapsed survives serialized running and paused drafts, excluding pauses (1.222919ms)
+✔ completed focus session has stable identity and completion time on retry (104.331917ms)
+✔ break and zero-length focus do not generate study records (0.401484ms)
+✔ empty and signed account balances use actual cent values (10.85862ms)
+✔ create and edit preserve IDs, finance revision, ledger and recurring references (0.722839ms)
+✔ discarded edit is not persisted; preview document round trip keeps account preference (0.573759ms)
+✔ period reconciles integer-cent ledger, excludes transfer and forecast, includes all recorded dated entries (4.170788ms)
+✔ previous month filter, leap days and unset goals (1.306453ms)
+✔ transaction editor preserves ID and recomputes insights after edit and delete (0.740315ms)
+✔ positive exact cents, invalid inputs and transfer identity/choice validation (37.600722ms)
+✔ monthly posting expected date, due/paused guard, duplicates, month-end anchor, no mutation (1.44002ms)
+✔ manual contribution and repayment do not alter ledger or balances; aggregate caps each goal (0.398219ms)
+✔ case-insensitive category usage and cumulative trend exclude transfers and future dates (0.516995ms)
+✔ legacy course roundtrip, fractional completion, titled note edit, categorized links and limits (1.080919ms)
+✔ preview course discovery includes only valid course documents, including no activity (1.086967ms)
+✔ frozen b16 finance/course CAS SQL in isolated SQLite: two-device stale update and owner separation (20.707046ms)
+✔ actual financeTotals implementation conserves transfers and adjusts balances on edit/delete (79.659027ms)
+✔ only active known habits count as logged (9.280447ms)
+✔ custom consistency excludes days before creation, retains zero, partial and missing logs (13.508859ms)
+✔ profile day keys differ at midnight; independent log sets stay independent (82.942724ms)
+✔ Home dynamic widgets retain narrow-screen containment rules (0.861664ms)
+✔ HTTP contract fixture: lost save response, reload, same UUID retry, delete, account and date isolation (283.615001ms)
+✔ late GET from old selection cannot update its disposed client or fresh account/day (18.01836ms)
+✔ synchronous double tap cannot generate a second UUID or request (36.362379ms)
+✔ late POST response cannot trigger old-account GET or clear its retry journal (23.983041ms)
+✔ GET failure does not show fabricated zero and can be retried (14.036199ms)
+✔ Strict Mode effect reactivation rejects stale result (12.529601ms)
+✔ POST success with failed follow-up GET retains retry; server total is authoritative (16.439033ms)
+✔ the local diary fixture preserves owner filters, row identity and history pagination (186.185727ms)
+PASS calendar boundary, genuine overlap and self-exclusion
+PASS overnight overlap, midnight exclusion and date changes preserving duration
+PASS future weekly series, weekday mismatch and recurrence end limits
+PASS reminder time zones, DST, malformed input and scheduling
+PASS nutrition storage routing and duplicate deletion protection
+✔ tests/mobile-finalization.test.mjs (1213.79831ms)
+✔ CI gate records successful capture and exits (367.381932ms)
+✔ CI gate records failed capture and exits (405.591465ms)
+✔ search ignores accents, whitespace and token order (3.152733ms)
+✔ recipe validates referenced foods and amounts (0.35839ms)
+✔ recipe rejects invalid portions and empty ingredients (0.161929ms)
+✔ new logs reject missing recipe ingredients, but preserve legacy diary snapshot editing (0.230051ms)
+✔ duplicate saves are blocked synchronously; failed save can retry with same entry ID (1.646665ms)
+✔ lost response freezes first attempted diary request even when source or portion changes (0.612115ms)
+PASS nutrition mapping, server-calculated edits, identity scoping, write payloads, pagination and failure handling
+✔ tests/nutrition-logs.test.mjs (1466.886059ms)
+PASS inclusive periods, date bounds, DST, coverage and partial nutrients
+✔ tests/nutrition-period.test.mjs (912.207829ms)
+✔ two independent accounts can log different portions from an identical recipe without mutating it (5.633402ms)
+PASS actual adapter: lost POST response, retry same ID after recipe change, historical edit, owner scoping, delete and totals (mock PostgREST)
+✔ tests/nutrition-retry-server.test.mjs (1683.294344ms)
+PASS separate document keys and preview restoration
+PASS invalid and cross-course documents rejected
+PASS resource URL validation
+PASS corrupt storage and storage failure handling
+PASS unknown course error response narrowing and fallback
+✔ tests/preview-documents.test.mjs (1045.259674ms)
+✔ private staging: exact clean revision stamps built assets (268.920661ms)
+✔ private staging: rejects malformed and mismatched SHAs before building (304.749797ms)
+✔ private staging: rejects dirty checkout and preexisting dist (369.677826ms)
+✔ private staging: refuses to stamp failure (416.456726ms)
+✔ private staging: refuses to stamp bad-icon (385.063205ms)
+✔ private staging: refuses to stamp missing-offline (154.252377ms)
+✔ every route requires a verified allowlisted assertion before assets or application access (157.680049ms)
+✔ Basic ingress challenges before bindings run and removes the credential before routing (8.626869ms)
+✔ Basic malformed credentials, rotation, invalid configuration and conditional requests fail closed (9.245604ms)
+PASS legacy finance documents and optional account spending preference
+PASS finance transfer conservation, recurring forecast/post separation, dates, validation, account ownership/CAS and snooze/cancellation
+✔ tests/redesign-v2.test.mjs (919.57682ms)
+(node:9792) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ concurrent profile + Training imports produce one receipt and child per owner, never shared records (185.134862ms)
+✔ failed provider after profile commit leaves receipts; retry does not overwrite intervening owner edit (50.038457ms)
+✔ later invalid import does not roll back an earlier valid import; retry preserves edit and completes only missing receipt (60.38492ms)
+✔ receipt insert failure rolls back target update; corrected retry applies once (34.336635ms)
+✔ file backup + separate restore preserves schema, ledger, owners, receipts and edits; missing receipt control demonstrates replay (94.311698ms)
+PASS 14 reminder and cross-midnight assertions (timezone, DST, quiet hours, edits, deletion, completion)
+PASS real Web Push encryption and VAPID payload generation (no device delivery)
+✔ tests/reminders.test.mjs (1159.398296ms)
+✔ reorder preserves exercise identity and saved order on cancel (1.63597ms)
+✔ weekly goal excludes earlier, future and active sessions; handles zero goal (0.240987ms)
+✔ plan links retain encoded identity and reject unrelated routes (0.332181ms)
+✔ draft validation blocks blank name, empty plans and unavailable exercises (0.255048ms)
+✔ cold launch locked; only valid marked online auth response opens; challenge is not parsed (6.71427ms)
+✔ application authorization error is not an ingress challenge; denial locks and aborts in-flight response (20.16204ms)
+✔ offline and foreground generation discard pending auth; reconnect needs fresh proof (1.360923ms)
+✔ accepted session loss and successful auth mutation discard prior state (1.950685ms)
+✔ staging journal cleanup leaves unrelated preferences and removes every old owner journal (1.71728ms)
+✔ staging journal cleanup survives storage reordering during deletion (0.234297ms)
+✔ staging SW never writes cache or caches API; production SW is separate (0.817519ms)
+✔ foreground probe deadline locks even if transport ignores abort (12.449573ms)
+✔ generation-local preview documents are revocable and cannot restore on remount (1.691582ms)
+✔ cookie identity changes without storage notifications reject private adoption and revalidate stable IDs (4.65845ms)
+✔ wrong or missing response proof and unexpected anonymous 401 never expose response (2.659474ms)
+✔ late body completion is rejected after generation withdrawal even when transport ignores abort (1.716579ms)
+✔ native fetch caller cancellation and generation withdrawal cancel response bodies and close the connection (76.691548ms)
+✔ old form owner assertion cannot be rebound to a different validated account (1.985937ms)
+(node:9846) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ staging PDF policy hides ready metadata and denies all writes/downloads without touching the database (101.375105ms)
+✔ staging service worker purges old shell cache and never serves cached private HTML or API data (2.753813ms)
+PASS study session timezone, DST, invalid dates, duration and future-time validation
+✔ tests/study-time.test.mjs (505.051092ms)
+✔ inclusive dates and completed sessions and sets only (1.678883ms)
+✔ zero completed sets do not create misleading categories (0.165916ms)
+✔ deleted exercises retain completed workload as Other (0.221557ms)
+✔ history excludes active workouts and preserves source order (1.621208ms)
+✔ routine identity distinguishes identical names (0.211052ms)
+✔ deleted routines remain searchable and missing filters return empty (0.217692ms)
+PASS English and Italian decimals keep precision without rounding
+PASS Empty, partial, invalid, mixed separators and out-of-range values are safe
+PASS Backspace and partial decimal strings survive acknowledgement and restart
+PASS Valid edits queue during an in-flight save and use the acknowledged revision
+PASS A lost response and reload retries the exact pending snapshot before newer edits
+PASS Server acknowledgement recovered on load never discards newer local edits
+PASS Offline finish preserves one ID and timestamp across retries and reload
+PASS Double finish taps share one flight and one completed record
+PASS Rest deadlines survive refresh; navigation does not reset them
+PASS Stale device writes block without replacing the local draft
+PASS Storage quota failure is visible; valid cloud save still works
+PASS Corrupt journal content is rejected and never sent
+PASS Previous performance only uses completed sets, and skips empty sessions
+PASS New workout first save lost, reload, resume and finish keeps one ID in history
+PASS Unacknowledged revision-zero draft survives a missing server record; mismatched journal pending ID is rejected
+15 workout reliability checks passed.
+✔ tests/workout.test.mjs (484.814086ms)
+ℹ tests 175
+ℹ suites 0
+ℹ pass 175
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51516.303191
