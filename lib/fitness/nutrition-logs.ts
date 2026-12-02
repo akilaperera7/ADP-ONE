@@ -10,7 +10,7 @@ export async function nutritionRequest(auth:AuthSession,query:URLSearchParams,me
   if(!config||!auth.user||!auth.accessToken)throw new AppError('Sign in to access nutrition.',401);
   query.set('user_id','eq.'+auth.user.id);
   const response=await fetch(config.url+'/rest/v1/nutrition_logs?'+query,{method,headers:{apikey:config.key,Authorization:'Bearer '+auth.accessToken,'Content-Type':'application/json',Prefer:'return=representation'},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(10000)});
-  if(!response.ok)throw new AppError(response.status===401?'Please sign in again.':'Nutrition could not be synced. Please retry.',response.status===401?401:503);
+  if(!response.ok)throw new AppError(response.status===401?'Please sign in again.':'Nutrition could not be synced. Please retry.',response.status===401?401:response.status===409?409:503);
   const rows=await response.json();
   if(!Array.isArray(rows))throw new AppError('Unexpected nutrition response. Please retry.',503);
   return rows;
@@ -48,10 +48,16 @@ export function calculateLog(input:unknown,data:FitnessState,old?:MealEntry):Mea
   return calculateRecipeEntry(v,recipe,data.foods);
 }
 
-export async function saveNutritionLog(auth:AuthSession,input:unknown,data:FitnessState):Promise<MealEntry> {
+export async function saveNutritionLog(auth:AuthSession,input:unknown,data:FitnessState,createOnly=false):Promise<MealEntry> {
   const v=entryInputSchema.parse(input);z.string().uuid().parse(v.id);
   const query=new URLSearchParams({id:'eq.'+v.id});
   const rows=await nutritionRequest(auth,query);
+  if(createOnly && rows[0]){
+    const existing=fromNutritionLog(rows[0]);
+    if(existing.date===v.date&&existing.meal===v.meal&&existing.foodId===v.foodId&&
+      existing.recipeId===v.recipeId&&existing.quantity===v.quantity)return existing;
+    throw new AppError('An existing nutrition entry conflicts with this draft.',409);
+  }
   const entry=calculateLog(v,data,rows[0]?fromNutritionLog(rows[0]):undefined);
   const body={micronutrients:entry.micronutrients??{},user_id:auth.user!.id,meal_date:entry.date,meal_type:entry.meal.toLowerCase(),food_name:entry.name,quantity_description:entry.quantityDescription||`${entry.quantity} ${entry.unit}`,calories:entry.calories,protein_g:entry.protein,carbs_g:entry.carbs,fat_g:entry.fat,is_estimate:entry.confidence==='Estimated',source:entry.source,food_id:entry.foodId,recipe_id:entry.recipeId,quantity:entry.quantity,unit:entry.unit,brand:entry.brand,fiber_g:entry.fiberUnknown?null:entry.fiber,sugar_g:entry.sugar,sodium_mg:entry.sodium,confidence:entry.confidence};
   const saved=await nutritionRequest(auth,rows.length?query:new URLSearchParams(),rows.length?'PATCH':'POST',rows.length?body:{...body,id:v.id});
