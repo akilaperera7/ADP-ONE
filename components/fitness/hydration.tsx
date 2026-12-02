@@ -6,13 +6,13 @@ import {HydrationClient,WATER_AMOUNTS} from '@/lib/fitness/hydration-client';
 import {useFitness} from './store';
 import styles from './hydration.module.css';
 function sessionJournal(){try{return typeof window==='undefined'?undefined:window.sessionStorage;}catch{return undefined;}}
-export default function Hydration({date}:{date:string}){
+export default function Hydration({date,inlineActions=false}:{date:string;inlineActions?:boolean}){
  const {account,demo,ready,online}=useFitness();
  if(!ready)return <section className={styles.card} aria-label="Hydration"><h2>Hydration</h2><p>Loading account…</p></section>;
  if(demo||!account)return <section className={styles.card} aria-label="Hydration"><h2>Hydration</h2><p>Preview · water logging is not available in preview.</p></section>;
- return <AccountHydration key={JSON.stringify([account.id,date])} owner={account.id} date={date} online={online}/>;
+ return <AccountHydration key={JSON.stringify([account.id,date])} owner={account.id} date={date} online={online} inlineActions={inlineActions}/>;
 }
-function AccountHydration({owner,date,online}:{owner:string;date:string;online:boolean}){
+function AccountHydration({owner,date,online,inlineActions}:{owner:string;date:string;online:boolean;inlineActions:boolean}){
  const staging=useStagingAccess();
  const [client]=useState(()=>new HydrationClient(owner,date,(input,init)=>fetch(input,init),staging?undefined:sessionJournal()));
  const state=useSyncExternalStore(client.subscribe,client.getSnapshot,client.getSnapshot);
@@ -25,6 +25,7 @@ function AccountHydration({owner,date,online}:{owner:string;date:string;online:b
   <Dialog open={open} onOpenChange={v=>{setOpen(v);setConfirm(null);}}>
    <div className={styles.heading}><h2>Hydration</h2><DialogTrigger className={styles.action}>Add water</DialogTrigger></div>
    <p className={styles.total} aria-live="polite" data-testid="hydration-total">{total}</p><p className={styles.note}>{date} · Daily goal not set{state.pending?' · Last confirmed total':''}</p>
+   {inlineActions&&!open&&<div className={`${styles.amounts} nutrition-water-quick`}>{WATER_AMOUNTS.map(amount=><button type="button" key={amount} aria-label={`Log ${amount} ml water`} disabled={locked} onClick={()=>void client.add(amount)}>+ {amount} ml</button>)}</div>}
    {!open&&(state.error||state.pending)&&<div role="status"><p>{state.error||'Water update awaiting confirmation.'}</p>{retry}</div>}
    <DialogContent className={styles.sheet} data-hydration-sheet="true" placement="responsive-sheet" showCloseButton={false}>
     <div className={styles.handle} aria-hidden="true" />
