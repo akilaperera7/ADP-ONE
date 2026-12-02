@@ -100,7 +100,7 @@ try {
    const cardBg=await home.locator('.fm-agenda').evaluate(e=>[getComputedStyle(e).backgroundImage,getComputedStyle(e).backgroundColor]);
    assert.deepEqual(cardBg,['none',theme==='dark'?'rgb(27, 38, 53)':'rgb(255, 255, 255)']);
    assert.equal(p.width,width,JSON.stringify(p));assert(p.bottom<=dock.y-5,JSON.stringify([p,dock]));
-   assert(p.buttons.length===4&&p.buttons.every(([w,h])=>w>=44&&h>=44),JSON.stringify(p));
+   assert(p.buttons.length===5&&p.buttons.every(([w,h])=>w>=44&&h>=44),JSON.stringify(p));
    assert(h.y<t.y&&t.y<m.y,[h.y,t.y,m.y]);
    if(width===390)await capture('home-agenda-'+theme);
    console.log(width,theme,p);
@@ -118,7 +118,7 @@ try {
  await page.getByRole('dialog').getByRole('heading',{name:/Edit calendar event/}).waitFor();
  await route('home');
  const habits=home.getByRole('region',{name:'Today’s habits',exact:false});
- await home.getByRole('button',{name:'Log habits',exact:true}).click();
+ await actions.getByRole('button',{name:'Log habits',exact:true}).click();
  assert.equal(await page.evaluate(()=>document.activeElement?.id),'fm-home-habits-title');
  const prayer=habits.getByRole('button',{name:'Morning prayer'});
  await prayer.click();

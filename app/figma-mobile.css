@@ -750,6 +750,6 @@ html.light :is(.adp-detail-surface,.finance-detail-screen) {
  .fm-day-plan button:focus-visible,.fm-home-habits :is(button,input):focus-visible{outline:2px solid var(--fm-cyan);outline-offset:-2px}
 }
 @media(max-width:767px){
- .one-root .fm-home .fm-today-title{flex-direction:row;align-items:center;justify-content:space-between}
+ .one-root[data-screen="home"] .fm-home-quick.fm-home-quick-five{grid-template-columns:repeat(5,minmax(0,1fr))}
  #fm-home-habits-title{scroll-margin-top:20px}
 }
