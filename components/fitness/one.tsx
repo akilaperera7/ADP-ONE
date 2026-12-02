@@ -1,4 +1,5 @@
 'use client';
+import {usePreviewDocumentStorage} from './staging-access-gate';
 import {NativeReminderSync} from './native-reminders';
 import CardioView from './cardio';
 import BodyWeightView from './body-weight';
@@ -103,8 +104,8 @@ export default function OneApp(){
  </div>{!habitDetails&&<nav className="one-tabbar" aria-label="Main navigation">{navigation.map(({id,label})=><button key={id} aria-label={label} className={`${tab===id?'is-current':''} ${id==='home'?'v2-home-tab':''}`} aria-current={tab===id?'page':undefined} onClick={()=>go(id)}><span aria-hidden="true"><i className="dock-glyph" style={{maskImage:`url(/assets/nav/${id}-neutral-currentcolor.svg)`}}/></span><small>{label}</small></button>)}</nav>}</div><NativeReminderSync/><ForegroundReminders/><AuthDialog/><WebMCP/><Toaster position="top-center" theme="dark"/></div>;
 }
 
-function OneHome({go,name}:{go:Navigate;name:string}){
- const {data,demo,account}=useFitness();const [finance,setFinance]=useState<FinanceState|null>(null);useEffect(()=>{let active=true;setFinance(null);const load=async()=>{if(demo){const saved=readPreviewDocument(sessionStorage,previewDocumentKey('finance'),raw=>{const parsed=financeSchema.safeParse(raw);return parsed.success?parsed.data:undefined;});if(active)setFinance(saved??null);return;}try{const r=await fetch('/api/finance',{cache:'no-store'});if(r.ok&&active)setFinance(await r.json() as FinanceState);}catch{}};void load();window.addEventListener('adp-finance-changed',load);return()=>{active=false;window.removeEventListener('adp-finance-changed',load);};},[demo,account?.id]);const today=useProfileDay(data.targets.timezone);
+function OneHome({go,name}:{go:Navigate;name:string}){const previewStorage=usePreviewDocumentStorage();
+ const {data,demo,account}=useFitness();const [finance,setFinance]=useState<FinanceState|null>(null);useEffect(()=>{let active=true;setFinance(null);const load=async()=>{if(demo){const saved=readPreviewDocument(previewStorage,previewDocumentKey('finance'),raw=>{const parsed=financeSchema.safeParse(raw);return parsed.success?parsed.data:undefined;});if(active)setFinance(saved??null);return;}try{const r=await fetch('/api/finance',{cache:'no-store'});if(r.ok&&active)setFinance(await r.json() as FinanceState);}catch{}};void load();window.addEventListener('adp-finance-changed',load);return()=>{active=false;window.removeEventListener('adp-finance-changed',load);};},[demo,account?.id]);const today=useProfileDay(data.targets.timezone);
  const overview=useCourseOverview(today);
  const week=monday(today),study=studyStats(data.studySessions,today),sessions=data.workouts.filter(w=>w.status==='completed'&&w.date>=week&&w.date<=today).length;
  const habits=habitProgress(data.habitLogs,today,data.customHabits);

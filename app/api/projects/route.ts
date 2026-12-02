@@ -1,5 +1,5 @@
 import {env} from 'cloudflare:workers';
-import {authenticate,changedAccount,checkOrigin,readBody,jsonResponse} from '@/lib/fitness/server-auth';
+import {authenticate,changedAccount,checkOrigin,readBody,jsonResponse,withStagingAccount} from '@/lib/fitness/server-auth';
 import {projectSchema} from '@/lib/fitness/project-document';
 import {AppError} from '@/lib/fitness/repository';
 export const dynamic='force-dynamic';
@@ -31,4 +31,4 @@ async function handle(req:Request){
   return result.meta.changes?reply(next):reply({error:'Project changed. Your edits are still here. Reopen the saved version to compare.'},409);
  }catch(e){return jsonResponse({error:e instanceof AppError?e.message:'Projects could not be loaded or saved.'},e instanceof AppError?e.status:503);}
 }
-export const GET=handle, POST=handle;
+export const GET=(request:Request)=>withStagingAccount(request,()=>handle(request)), POST=GET;

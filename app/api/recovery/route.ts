@@ -1,5 +1,5 @@
 import {env} from 'cloudflare:workers';
-import {authenticate,changedAccount,checkOrigin,readBody,jsonResponse} from '@/lib/fitness/server-auth';
+import {authenticate,changedAccount,checkOrigin,readBody,jsonResponse,withStagingAccount} from '@/lib/fitness/server-auth';
 import {AppError} from '@/lib/fitness/repository';
 import {recoveryList,restoreSnapshot,takeSnapshot} from '@/lib/fitness/recovery';
 
@@ -33,5 +33,5 @@ async function handle(request:Request,write:boolean) {
     return error instanceof AppError?jsonResponse({error:error.message},error.status,cookies):jsonResponse({error:'Recovery could not complete. Check storage availability and retry.'},503,cookies);
   }
 }
-export const GET=(request:Request)=>handle(request,false);
-export const POST=(request:Request)=>handle(request,true);
+export const GET=(request:Request)=>withStagingAccount(request,()=>handle(request,false));
+export const POST=(request:Request)=>withStagingAccount(request,()=>handle(request,true));

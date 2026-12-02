@@ -1,4 +1,5 @@
 'use client';
+import {useStagingAccess} from './staging-access-gate';
 import React,{useEffect,useState,useSyncExternalStore} from 'react';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogTrigger,DialogClose} from '@/components/ui/dialog';
 import {HydrationClient,WATER_AMOUNTS} from '@/lib/fitness/hydration-client';
@@ -12,7 +13,8 @@ export default function Hydration({date}:{date:string}){
  return <AccountHydration key={JSON.stringify([account.id,date])} owner={account.id} date={date} online={online}/>;
 }
 function AccountHydration({owner,date,online}:{owner:string;date:string;online:boolean}){
- const [client]=useState(()=>new HydrationClient(owner,date,(input,init)=>fetch(input,init),sessionJournal()));
+ const staging=useStagingAccess();
+ const [client]=useState(()=>new HydrationClient(owner,date,(input,init)=>fetch(input,init),staging?undefined:sessionJournal()));
  const state=useSyncExternalStore(client.subscribe,client.getSnapshot,client.getSnapshot);
  const [open,setOpen]=useState(false);const [confirm,setConfirm]=useState<string|null>(null);
  useEffect(()=>{client.activate();return ()=>client.deactivate();},[client]);

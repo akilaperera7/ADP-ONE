@@ -1,5 +1,5 @@
 import {env} from 'cloudflare:workers';
-import {authenticate,checkOrigin,readBody,jsonResponse} from '@/lib/fitness/server-auth';
+import {authenticate,checkOrigin,readBody,jsonResponse,withStagingAccount} from '@/lib/fitness/server-auth';
 import {AppError} from '@/lib/fitness/repository';
 import {HydrationError,assertHydrationOwner,loadHydrationDay,saveHydration,deleteHydration} from '@/lib/fitness/hydration';
 export const dynamic='force-dynamic';
@@ -18,5 +18,5 @@ async function handle(request:Request,write:boolean){
   throw new HydrationError('Invalid hydration action.');
  }catch(error){if(error instanceof HydrationError||error instanceof AppError)return jsonResponse({error:error.message},error.status,cookies);return jsonResponse({error:'Hydration could not be synced. Please retry.'},503,cookies);}
 }
-export const GET=(request:Request)=>handle(request,false);
-export const POST=(request:Request)=>handle(request,true);
+export const GET=(request:Request)=>withStagingAccount(request,()=>handle(request,false));
+export const POST=(request:Request)=>withStagingAccount(request,()=>handle(request,true));

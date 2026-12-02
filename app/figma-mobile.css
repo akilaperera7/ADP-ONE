@@ -229,7 +229,7 @@ html.light .finance-account-assets > small { color:#17636a; }
 .finance-account-row strong { color:var(--account-accent); flex-shrink:0; }
 .finance-account-form { display:flex; flex-direction:column; gap:10px; }
 .one-root .finance-account-form .field { display:flex; flex-direction:column; gap:4px; margin:0; color:var(--account-muted); font-size:12px; }
-.one-root .finance-account-form .field input,.one-root .finance-account-form .field select { width:100%; min-height:44px; border-radius:12px; border:1px solid var(--account-edge); background:var(--account-input); color:var(--account-text); padding:10px 12px; font-size:16px; }
+.one-root .finance-account-form .field input,.one-root .finance-account-form .field select { width:100%; min-height:44px; border-radius:12px; border:1px solid var(--account-edge); background:var(--account-input)!important; color:var(--account-text)!important; padding:10px 12px; font-size:16px; }
 .finance-account-toggle { flex-direction:row; align-items:center; justify-content:space-between; min-height:74px; }
 .finance-account-toggle span { display:flex; flex-direction:column; gap:4px; font-size:14px; }
 .one-root .finance-account-toggle input { width:24px; height:24px; accent-color:#8268c6; flex:none; }
@@ -328,6 +328,9 @@ html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.part
 .habit-summary-link span:first-child{flex:1}
 .habit-summary-link progress{width:30%;height:5px;accent-color:#71d8cb}
 .project-editor fieldset,.project-item,.project-lane,.project-editor label{display:grid;gap:8px;min-width:0}.project-editor fieldset{border:0;padding:0;gap:14px}.project-editor input,.project-editor textarea,.project-editor select,.project-editor button{font:inherit;max-width:100%;min-height:44px}.project-item,.project-lane{padding:12px;border:1px solid #344353;border-radius:14px}.project-editor{padding-bottom:calc(110px + env(safe-area-inset-bottom))}.project-editor input[type=checkbox]{min-height:20px}
+html.light .one-root:is([data-screen="course"], [data-screen="projects"]) :is(h1, h2, h3) {
+  color: #132238 !important;
+}
 
 
 /* Academics dashboard: approved 7:345 / 14:1676 / 14:1618.
@@ -640,4 +643,33 @@ html.light :is(.adp-detail-surface,.finance-detail-screen) {
  .one-root .finance-detail-screen .finance-account-heading img{width:36px;height:36px}
  .one-root .finance-detail-screen .finance-account-heading strong{font-size:18px}
  .one-root .finance-detail-screen .finance-account-heading button{min-height:44px}
+}
+
+/* Agent 01: keep Home's dynamic values within their own card at narrow widths. */
+@media (max-width:767px) {
+ .one-root[data-screen="home"] .fm-home .fm-weight>span { min-width:0; overflow-wrap:anywhere; }
+ .one-root[data-screen="home"] .fm-home .fm-weight>svg { flex:0 1 130px; min-width:0; max-width:42%; }
+ .one-root[data-screen="home"] .fm-home .fm-micros small { overflow-wrap:anywhere; }
+ .one-root[data-screen="home"] .fm-home .fm-context { gap:8px; }
+ .one-root[data-screen="home"] .fm-home .fm-context>span { min-width:0; overflow-wrap:anywhere; }
+ .one-root[data-screen="home"] .fm-home .fm-context>button { flex:none; }
+}
+
+/* Agent 01 V1: contain the Home nutrition chart itself, not just the page.
+   Explicit grid tracks avoid the intrinsic width of a flex item in a button. */
+@media (max-width:767px) {
+ .one-root[data-screen="home"] .fm-home .fm-nutrition>.fm-macro-body {
+   display:grid; grid-template-columns:auto minmax(0,204px); justify-content:start;
+   width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+ }
+ .one-root[data-screen="home"] .fm-home .fm-macros {
+   width:100%; max-width:100%; min-width:0;
+ }
+ .one-root[data-screen="home"] .fm-home .fm-macro-row { width:100%; min-width:0; }
+ .one-root[data-screen="home"] .fm-home .fm-track { min-width:0; max-width:100%; }
+ .one-root[data-screen="home"] .fm-home .fm-macros>strong { overflow-wrap:anywhere; }
+ .one-root[data-screen="home"] .v2-brandbar>div button[aria-label="Settings"] { position:relative; }
+ html.dark .one-root[data-screen="home"] .v2-brandbar>div button[aria-label="Settings"]::after {
+   top:50%; left:50%; transform:translate(-50%,-50%);
+ }
 }

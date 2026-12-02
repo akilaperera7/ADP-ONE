@@ -349,6 +349,10 @@
  body:has(.one-root) .fitness-modal[data-mobile-detail] input[name="amount"]{font-size:28px!important;font-variant-numeric:tabular-nums;font-weight:600}
  body:has(.one-root) .fitness-modal[data-mobile-detail] :is(.form-actions,.modal-actions){display:flex;flex-wrap:wrap;gap:8px;min-width:0}
  body:has(.one-root) .fitness-modal[data-mobile-detail] :is(.form-actions,.modal-actions)>.btn{flex:1 1 130px;min-width:0}
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .planner-editor-actions{
+   position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;box-sizing:border-box;
+ }
+ body:has(.one-root) .fitness-modal[data-mobile-detail] .planner-editor-actions>.btn{width:100%;margin:0}
  body:has(.one-root) .fitness-modal[data-mobile-detail] .btn{min-height:44px;border-radius:22px!important;white-space:normal}
  body:has(.one-root) .fitness-modal[data-mobile-detail] .btn.primary{background:linear-gradient(180deg,#ffffff2b,#ffffff0a 28%,#ffffff00 72%,#ffffff0f),var(--editor-action)!important;border:1px solid var(--editor-edge)!important;color:var(--editor-text)!important;font-weight:600}
  body:has(.one-root) .fitness-modal[data-mobile-detail] .btn.secondary{background:var(--editor-card)!important;border:1px solid var(--editor-edge)!important;color:var(--editor-accent)!important}
@@ -403,3 +407,48 @@
 
 /* Preserve the return action when a secondary Training page is opened on desktop. */
 @media(min-width:768px){.training-detail-brand{display:flex;justify-content:flex-end;--detail-accent:#c5b4ff}.training-detail-brand>img,.training-detail-brand>strong,.training-detail-brand>a:not(.training-detail-back){display:none}html.light .training-detail-brand{--detail-accent:#6552a0}}
+
+@media (max-width: 767px) {
+  body:has(.one-root) [data-slot="dialog-content"].fitness-modal-fixed-actions[data-mobile-detail] {
+    --modal-top: env(safe-area-inset-top);
+    --modal-right: env(safe-area-inset-right);
+    --modal-bottom: env(safe-area-inset-bottom);
+    --modal-left: env(safe-area-inset-left);
+    --viewport-top: var(--fitness-viewport-top, 0px);
+    --viewport-left: var(--fitness-viewport-left, 0px);
+    top: var(--viewport-top) !important;
+    left: var(--viewport-left) !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: var(--fitness-viewport-width, 100%) !important;
+    height: var(--fitness-viewport-height, 100dvh) !important;
+    max-height: none !important;
+    padding: max(8px, var(--modal-top)) max(16px, var(--modal-right))
+      max(8px, var(--modal-bottom)) max(16px, var(--modal-left)) !important;
+    overflow: hidden !important;
+  }
+  body:has(.one-root) .fitness-modal-fixed-actions[data-mobile-detail] .fitness-modal-form {
+    min-height: 0;
+    flex: 1;
+  }
+  .fitness-modal-fixed-actions .fitness-modal-fields {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 8px;
+  }
+  .fitness-modal-fixed-actions .fitness-modal-fields input:focus-visible { outline-offset: -2px; }
+  body:has(.one-root) .fitness-modal-fixed-actions[data-mobile-detail] .form-actions {
+    position: static;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 8px 0 0;
+    background: var(--editor-bg);
+    border-color: var(--editor-edge);
+  }
+  body:has(.one-root) .fitness-modal-fixed-actions[data-mobile-detail] .form-actions > .btn {
+    flex-basis: 110px;
+    padding-inline: 8px;
+  }
+}

@@ -1,7 +1,92 @@
 'use client';
 import React,{useState} from 'react';
-import {ShieldCheck,Mail} from 'lucide-react';
+import {ShieldCheck} from 'lucide-react';
 import {useFitness} from './store';
 import {Modal,Button,Field} from './common';
 import {Tabs,TabsList,TabsTrigger} from '@/components/ui/tabs';
-export default function AuthDialog(){const {authOpen,setAuthOpen,authConfigured,refresh}=useFitness();const [mode,setMode]=useState('login');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [pending,setPending]=useState(false);const [message,setMessage]=useState('');const [failed,setFailed]=useState(false);return <Modal detail="standard" figmaNode={authConfigured&&mode==='login'?'68:2637':undefined} parentLabel="Workspace" open={authOpen} onClose={()=>{if(!pending)setAuthOpen(false);}} title="Your personal ADP account" description="Keep your studies, workouts, nutrition and habits together across devices.">{!authConfigured?<div className="auth-pending"><ShieldCheck size={32}/><h3>Email accounts are not connected yet</h3><p className="muted">This is the interactive design preview. Account creation and saving personal records will be enabled after the account service is connected.</p><p className="notice">Use sample data to explore the screens. Do not enter personal records yet.</p><Button secondary onClick={()=>setAuthOpen(false)}>Continue exploring</Button></div>:<><Tabs value={mode} onValueChange={v=>{setMode(v);setMessage('');}}><TabsList className="view-tabs"><TabsTrigger value="login">Sign in</TabsTrigger><TabsTrigger value="signup">Create account</TabsTrigger></TabsList></Tabs><form onSubmit={async e=>{e.preventDefault();setPending(true);setMessage('');try{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:mode,email,password})});const b:any=await r.json();if(!r.ok)throw Error(b.error||'Unable to sign in.');if(b.confirmationRequired){setMessage('Check your email to confirm your account, then return here to sign in.');setFailed(false);}else {try{localStorage.setItem('adp-auth-change',crypto.randomUUID());}catch{}location.reload();}}catch(e){setFailed(true);setMessage((e as Error).message);}finally{setPending(false);}}}><Field label="Email"><input type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" maxLength={254}/></Field><Field label="Password" hint={mode==='signup'?'Use at least 12 characters.':undefined}><input type="password" required autoComplete={mode==='signup'?'new-password':'current-password'} minLength={mode==='signup'?12:1} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/></Field>{message&&<p role="status" className={failed?'form-error':'notice'}>{message}</p>}<Button type="submit" disabled={pending}>{pending?'Please wait…':mode==='signup'?'Create account':'Sign in'}</Button></form></>}</Modal>;}
+export default function AuthDialog() {
+  const {authOpen, setAuthOpen, authConfigured} = useFitness();
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState('');
+  const [failed, setFailed] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setMessage('');
+    try {
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: mode, email, password}),
+      });
+      const result = await response.json() as {error?: string; confirmationRequired?: boolean};
+      if (!response.ok) throw Error(result.error || 'Unable to sign in.');
+      if (result.confirmationRequired) {
+        setMessage('Check your email to confirm your account, then return here to sign in.');
+        setFailed(false);
+      } else {
+        try { localStorage.setItem('adp-auth-change', crypto.randomUUID()); } catch {}
+        location.reload();
+      }
+    } catch (error) {
+      setFailed(true);
+      setMessage((error as Error).message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <Modal
+      fixedActions={authConfigured}
+      placement="responsive-sheet"
+      detail="standard"
+      figmaNode={authConfigured && mode === 'login' ? '68:2637' : undefined}
+      parentLabel="Workspace"
+      open={authOpen}
+      onClose={() => { if (!pending) setAuthOpen(false); }}
+      title="Your personal ADP account"
+      description="Keep your studies, workouts, nutrition and habits together across devices."
+    >
+      {authConfigured ? (
+        <form className="fitness-modal-form" onSubmit={submit}>
+          <div className="fitness-modal-fields">
+            <Tabs value={mode} onValueChange={value => { setMode(value); setMessage(''); }}>
+              <TabsList className="view-tabs">
+                <TabsTrigger value="login">Sign in</TabsTrigger>
+                <TabsTrigger value="signup">Create account</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Field label="Email">
+              <input type="email" required autoComplete="email" value={email}
+                onChange={event => setEmail(event.target.value)} placeholder="you@example.com" maxLength={254}/>
+            </Field>
+            <Field label="Password" hint={mode === 'signup' ? 'Use at least 12 characters.' : undefined}>
+              <input type="password" required autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                minLength={mode === 'signup' ? 12 : 1} maxLength={128} value={password}
+                onChange={event => setPassword(event.target.value)}/>
+            </Field>
+            {message && <p role="status" className={failed ? 'form-error' : 'notice'}>{message}</p>}
+          </div>
+          <div className="form-actions">
+            <Button type="submit" disabled={pending}>
+              {pending ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="auth-pending">
+          <ShieldCheck size={32}/>
+          <h3>Email accounts are not connected yet</h3>
+          <p className="muted">This is the interactive design preview. Account creation and saving personal records will be enabled after the account service is connected.</p>
+          <p className="notice">Use sample data to explore the screens. Do not enter personal records yet.</p>
+          <Button secondary onClick={() => setAuthOpen(false)}>Continue exploring</Button>
+        </div>
+      )}
+    </Modal>
+  );
+}

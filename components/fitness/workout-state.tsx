@@ -1,6 +1,7 @@
 'use client';
 import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {useFitness} from './store';
+import {useStagingAccess} from './staging-access-gate';
 import {recoverableWorkout,createWorkoutDraft,workoutJournalKey} from '@/lib/fitness/workout-journey';
 import type {Routine} from '@/lib/fitness/model';
 import {toast} from 'sonner';
@@ -15,20 +16,21 @@ export function WorkoutProvider({children}:{children:React.ReactNode}){
 }
 function SessionScope({storageKey,children}:{storageKey:string;children:React.ReactNode}){
  const fitness=useFitness(),latest=useRef(fitness);latest.current=fitness;
+ const staging=useStagingAccess();
  const [tick,render]=useState(0);
  const alive=useRef(true);
  const [session]=useState(()=>new WorkoutSession(v=>{
-   if(!alive.current)return;
+   if(!alive.current||staging)return;
    const storage=storageKey.endsWith(':preview')?sessionStorage:localStorage;
    if(v)storage.setItem(storageKey,JSON.stringify(v));else storage.removeItem(storageKey);
  },w=>alive.current?latest.current.persistWorkout(w):Promise.resolve({error:'Account changed. Sign in again to continue.'}),()=>{if(alive.current)render(v=>v+1);}));
  const [loaded,setLoaded]=useState(false);
  useEffect(()=>{
    alive.current=true;
-   try{const storage=storageKey.endsWith(':preview')?sessionStorage:localStorage;const saved=readJournal(storage.getItem(storageKey));if(saved)session.restore(saved);}catch{session.storageError=true;}
+   if(!staging)try{const storage=storageKey.endsWith(':preview')?sessionStorage:localStorage;const saved=readJournal(storage.getItem(storageKey));if(saved)session.restore(saved);}catch{session.storageError=true;}
    setLoaded(true);
    return()=>{alive.current=false;};
- },[session,storageKey]);
+ },[session,storageKey,staging]);
  useEffect(()=>{
    if(!loaded)return;
    const active=fitness.data.workouts.find(w=>w.status==='active');
@@ -42,12 +44,12 @@ function SessionScope({storageKey,children}:{storageKey:string;children:React.Re
    return()=>clearTimeout(timer);
  },[tick,loaded,fitness.online,fitness.busy,session]);
  useEffect(()=>{
-   const flush=()=>{if(latest.current.online)void session.flush();};
-   const storage=(event:StorageEvent)=>{if(event.key===storageKey&&session.value&&event.newValue!==JSON.stringify(session.value))session.markConflict('This workout is open in another tab. Your current copy is kept. Reload the saved version to continue in this tab.');};
+   const flush=()=>{if(!staging&&latest.current.online)void session.flush();};
+   const storage=(event:StorageEvent)=>{if(!staging&&event.key===storageKey&&session.value&&event.newValue!==JSON.stringify(session.value))session.markConflict('This workout is open in another tab. Your current copy is kept. Reload the saved version to continue in this tab.');};
    const before=(e:BeforeUnloadEvent)=>{if(session.storageError&&(session.value?.dirty||session.value?.pending)){e.preventDefault();e.returnValue='';}};
    window.addEventListener('online',flush);window.addEventListener('pagehide',flush);window.addEventListener('beforeunload',before);window.addEventListener('storage',storage);document.addEventListener('visibilitychange',flush);
    return()=>{window.removeEventListener('online',flush);window.removeEventListener('pagehide',flush);window.removeEventListener('beforeunload',before);window.removeEventListener('storage',storage);document.removeEventListener('visibilitychange',flush);};
- },[session,storageKey]);
+ },[session,storageKey,staging]);
  return <Context.Provider value={{session,tick,loaded}}>{children}</Context.Provider>;
 }
 

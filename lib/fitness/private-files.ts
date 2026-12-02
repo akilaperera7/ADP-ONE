@@ -15,11 +15,18 @@ async function boundedForm(req:Request){
  return new Response(new Blob(chunks),{headers:{'Content-Type':req.headers.get('content-type')??''}}).formData();
 }
 export async function files(req:Request,download?:string){
+ let cookies:string[]=[];
  try{
-  const auth=await authenticate(req);if(!auth.user)return jsonResponse({error:'Sign in to access course files.'},401,auth.cookies);
+  const auth=await authenticate(req);cookies=auth.cookies;if(!auth.user)return jsonResponse({error:'Sign in to access course files.'},401,auth.cookies);
   const mismatch=changedAccount(req,auth);if(mismatch)return mismatch;
   const owner=auth.user.id,db=env.DB,bucket=env.BUCKET;
   const reply=(v:unknown,status=200)=>jsonResponse(v,status,auth.cookies);
+  // Staging is explicitly PDF-free, even when old ready metadata exists.
+  if((env as typeof env & {ADP_STAGING_INVITE_ONLY?:string}).ADP_STAGING_INVITE_ONLY==='1'){
+   if(download!==undefined)return reply({error:'File not found.'},404);
+   if(req.method==='GET')return reply({enabled:false,files:[]});
+   return reply({error:'Private file storage is unavailable.'},503);
+  }
   if(!db)return reply({error:'File records unavailable.'},503);
   const lookup=(id:string)=>db.prepare('SELECT * FROM course_uploads WHERE owner_id=? AND id=?').bind(owner,id).first<Row>();
   if(download!==undefined){
@@ -69,5 +76,5 @@ export async function files(req:Request,download?:string){
   await db.prepare("UPDATE course_uploads SET state='ready' WHERE owner_id=? AND id=? AND state='pending'").bind(owner,id).run();
   if((await lookup(id))?.state!=='ready'){await bucket.delete(key);return reply({error:'File was removed.'},409);}
   return reply({id});
- }catch(e){return jsonResponse({error:e instanceof AppError?e.message:'File operation failed. Retry when connected.'},e instanceof AppError?e.status:503);}
+ }catch(e){return jsonResponse({error:e instanceof AppError?e.message:'File operation failed. Retry when connected.'},e instanceof AppError?e.status:503,cookies);}
 }
