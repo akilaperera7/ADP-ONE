@@ -501,3 +501,42 @@ html:is(.dark,.light) .one-root[data-screen="training"] .fm-training.training-re
 @media(max-width:360px){.one-root[data-screen="training"] .fm-training.training-refined .fm-training-analytics{gap:6px}.one-root[data-screen="training"] .fm-training.training-refined .fm-training-analytics b{font-size:15px!important}.one-root[data-screen="training"] .fm-training.training-refined .fm-training-hero .fm-primary{font-size:12px}}
 html.light .one-root[data-screen="training"] .fm-training.training-refined .fm-training-hero img{mix-blend-mode:normal;mask-image:linear-gradient(to right,transparent,#000 22%,#000 92%,transparent)}
 html:is(.dark,.light) .one-root[data-screen="training"] .fm-training.training-refined .fm-training-actions button{box-shadow:0 3px 7px #00000014!important}
+
+/* Nutrition 133:4234 + 139:4420, reconciled with the owner-approved quieter
+   Training palette. Existing account data, detail routes and period semantics stay intact. */
+@media(max-width:767px){
+ .one-root[data-screen="nutrition"] .one-food-page:not([data-diary-view="true"]):not([data-library-view="true"]):not([data-micros-view="true"]){--nutrition-surface:#1a1f27;--nutrition-border:#303742;--nutrition-ink:#f2f5f8;--nutrition-muted:#a4aebc;--nutrition-accent:#7adbd5;--nutrition-primary-ink:#102624;--fm-muted:var(--nutrition-muted);--fm-cyan:var(--nutrition-accent);gap:8px}
+ html.light .one-root[data-screen="nutrition"] .one-food-page{--nutrition-surface:#fff;--nutrition-border:#d8dfe6;--nutrition-ink:#18232e;--nutrition-muted:#536171;--nutrition-accent:#176c68;--nutrition-primary-ink:#fff}
+ html.dark .one-root[data-screen="nutrition"]:has(.nutrition-energy-card):not(:has(.one-food-page:is([data-diary-view="true"],[data-library-view="true"],[data-micros-view="true"]))){background:#101318!important}
+ html.dark .one-root[data-screen="nutrition"] .one-food-page:not([data-diary-view="true"]):not([data-library-view="true"]):not([data-micros-view="true"]) :is(.fm-card,section[aria-label="Hydration"],.one-food-details),.one-root[data-screen="nutrition"] .one-food-page:not([data-diary-view="true"]):not([data-library-view="true"]):not([data-micros-view="true"]) :is(.fm-card,section[aria-label="Hydration"],.one-food-details){background:var(--nutrition-surface)!important;border:1px solid var(--nutrition-border)!important;border-radius:16px!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--nutrition-ink)!important}
+ .one-root[data-screen="nutrition"] .fm-nutrition-dashboard{gap:8px}
+ .one-root[data-screen="nutrition"] .fm-nutrition-dashboard .fm-card{padding:10px 12px!important;margin:0!important;gap:6px}
+ .one-root[data-screen="nutrition"] .nutrition-energy-card .fm-card-heading>small:first-child{color:var(--nutrition-muted);font-size:12px}
+ .one-root[data-screen="nutrition"] .nutrition-energy-card .nutrition-fidelity-energy>b{font-size:23px}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-macros[data-has-ring=false]{grid-template-columns:minmax(0,1fr);gap:0}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-macros[data-has-ring=true]{grid-template-columns:minmax(65px,90px) minmax(0,1fr);gap:10px}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-bars>div>div{font-size:12px}
+ .one-root[data-screen="nutrition"] .nutrition-fidelity-summary .fm-track,.one-root[data-screen="nutrition"] .nutrition-micro-preview .fm-track{background:var(--nutrition-border);height:5px}
+ .one-root[data-screen="nutrition"] .nutrition-diary-preview .fm-text-link,.one-root[data-screen="nutrition"] .nutrition-micro-preview .fm-text-link{color:var(--nutrition-accent);min-height:44px}
+ html.dark .one-root[data-screen="nutrition"] .fm-nutrition-dashboard .fm-actions>button,.one-root[data-screen="nutrition"] .fm-nutrition-dashboard .fm-actions>button{background:var(--nutrition-accent)!important;color:var(--nutrition-primary-ink)!important;border:1px solid transparent!important;box-shadow:none!important;border-radius:12px!important;min-height:44px;font-size:13px;font-weight:650;padding:6px!important}
+ html.dark .one-root[data-screen="nutrition"] .fm-nutrition-dashboard .fm-actions>button+button,.one-root[data-screen="nutrition"] .fm-nutrition-dashboard .fm-actions>button+button{background:var(--nutrition-surface)!important;color:var(--nutrition-ink)!important;border:1px solid var(--nutrition-border)!important}
+ .one-root[data-screen="nutrition"] .nutrition-water-quick>button{font-size:12px;padding:4px!important;min-height:44px;background:var(--nutrition-surface);border:1px solid var(--nutrition-border);color:var(--nutrition-accent);border-radius:10px}
+ .one-root[data-screen="nutrition"] .one-food-coverage-note{font-size:11px!important;line-height:1.35;color:var(--nutrition-muted)!important}
+ .one-root[data-screen="nutrition"] .one-food-page:not([data-diary-view="true"]):not([data-library-view="true"]):not([data-micros-view="true"])>.fm-text-link{min-height:32px;text-align:left;color:var(--nutrition-accent)}
+ .one-root[data-screen="nutrition"] .one-food-page .one-food-trust{font-size:10px;line-height:1.4}
+}
+@media(max-width:767px){
+ .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true]{--nutrition-chip:#222a35}
+ html.light .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true]{--nutrition-chip:#edf2f6}
+ html:is(.dark,.light) .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true] :is(.fm-card,section[aria-label="Hydration"]){background:var(--nutrition-surface)!important;border-color:var(--nutrition-border)!important;color:var(--nutrition-ink)!important}
+ html:is(.dark,.light) .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true] .fm-nutrition-title h1{color:var(--nutrition-ink)!important}
+ html:is(.dark,.light) .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true] :is(.fm-nutrition-title p,.nutrition-fidelity-bars small){color:var(--nutrition-muted)!important}
+ html:is(.dark,.light) .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true]>.fm-text-link{display:flex;align-items:center;gap:6px;min-height:38px;color:var(--nutrition-accent)!important}
+ html:is(.dark,.light) .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true] .fm-actions>button{display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.15}
+ .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true] .fm-actions>button>svg{flex:none}
+ html:is(.dark,.light) .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true] :is(.nutrition-fidelity-summary,.nutrition-diary-preview,.nutrition-micro-preview) .fm-card-heading{min-height:26px}
+ .one-root[data-screen="nutrition"] [data-nutrition-dashboard=true] .nutrition-fidelity-ring{width:min(100%,90px);height:auto;aspect-ratio:1}
+}
+@media(max-width:767px){
+ html.light .one-root[data-screen="nutrition"] .one-food-page[data-nutrition-dashboard=true]:not([data-diary-view="true"]):not([data-library-view="true"]):not([data-micros-view="true"]){--nutrition-surface:#fff;--nutrition-border:#d8dfe6;--nutrition-ink:#18232e;--nutrition-muted:#536171;--nutrition-accent:#176c68;--nutrition-primary-ink:#fff}
+}

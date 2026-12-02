@@ -29,3 +29,5 @@
  .sheet[data-hydration-sheet][data-slot='dialog-content']{position:fixed!important;top:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;transform:none!important;translate:none!important;max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;padding:12px 12px 2px!important;gap:14px!important;animation:none!important}
 }
 @media (min-width:350px) and (max-width:767px){.heading{flex-wrap:wrap}}
+.headingLabel{display:inline-flex;align-items:center;gap:6px}
+.headingLabel svg{color:var(--nutrition-accent,var(--fm-cyan,currentColor));flex:none}
