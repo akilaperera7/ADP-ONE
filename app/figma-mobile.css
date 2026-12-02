@@ -708,3 +708,48 @@ html.light :is(.adp-detail-surface,.finance-detail-screen) {
  .one-root[data-screen="home"] .fm-home-daily .fm-nutrition{min-height:0}
  .fm-home-nutrition-empty{color:var(--fm-muted);line-height:1.35}
 }
+
+@media(max-width:767px){
+ .one-root[data-screen="home"] .fm-home-daily .fm-day-plan,
+ .one-root[data-screen="home"] .fm-home-daily .fm-home-habits{display:block;padding:0 12px 3px!important;text-align:left;min-height:0}
+ .fm-plan-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:48px}
+ .one-root .fm-home-daily .fm-plan-heading h2{margin:0;color:var(--fm-text)!important;font-size:15px;font-weight:700;line-height:1.2}
+ .fm-plan-heading h2 small{color:var(--fm-muted);font-size:12px;font-variant-numeric:tabular-nums}
+ .one-root .fm-section-link,.one-root .fm-plan-more{min-height:44px;background:transparent;color:var(--fm-cyan);border:0;font-size:12px;font-weight:650;display:inline-flex;align-items:center;gap:3px;padding:0}
+ .fm-week-label,.fm-plan-day{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--fm-text)}
+ .fm-week-label small,.fm-plan-day small{font-size:12px;color:var(--fm-muted);font-weight:500}
+ .fm-week-plan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:6px 0 10px}
+ .one-root .fm-week-plan button{display:grid;gap:3px;justify-items:center;align-content:center;min-height:90px;min-width:0;padding:3px 0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--fm-muted);font-size:11px;font-variant-numeric:tabular-nums;line-height:1.1}
+ .one-root .fm-week-plan button[aria-pressed="true"]{background:var(--fm-chip);border-color:var(--dock-border);color:var(--fm-text)}
+ .fm-week-plan button strong{color:var(--fm-text);font-size:14px}
+ .fm-week-plan button[aria-current="date"] strong{color:var(--fm-cyan)}
+ .fm-week-plan button small{font-size:11px}
+ .fm-week-bar{height:25px;width:9px;display:flex;align-items:end;justify-content:center;border-bottom:1px solid var(--dock-border)}
+ .fm-week-bar i{width:100%;min-height:3px;background:var(--fm-cyan);opacity:.66;border-radius:3px 3px 0 0}
+ .fm-week-plan button[aria-pressed="true"] .fm-week-bar i{opacity:1}
+ .one-root .fm-home-daily .fm-plan-day{color:var(--fm-text)!important;margin:0;padding:8px 0;border-top:1px solid var(--dock-border);font-size:13px;font-weight:700}
+ .fm-plan-empty{color:var(--fm-muted);font-size:13px;margin:0;padding:5px 0 10px}
+ .fm-plan-list{list-style:none;padding:0;margin:0}
+ .fm-plan-list>li+li{border-top:1px solid var(--dock-border)}
+ .one-root .fm-plan-event,.one-root .fm-habit-line{display:flex;align-items:center;text-align:left;width:100%;gap:8px;border:0;background:transparent;color:var(--fm-text);min-height:44px;padding:5px 0}
+ .fm-plan-event b,.fm-plan-event small{display:block}
+ .fm-plan-time{flex:0 0 40px;font-variant-numeric:tabular-nums;font-size:12px}
+ .fm-plan-time small,.fm-plan-event-copy small,.fm-habit-line small{color:var(--fm-muted);font-size:11px}
+ .fm-plan-mark{width:3px;height:26px;flex:none;border-radius:4px}
+ .fm-plan-event-copy{flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere}
+ .fm-plan-event svg,.fm-habit-line>svg{flex:none;color:var(--fm-muted)}
+ .one-root .fm-habit-line{font-size:13px}
+ .fm-habit-line>small{margin-left:auto}
+ .fm-habit-tick{width:20px;height:20px;display:grid;place-items:center;flex:none;border:1px solid var(--dock-border);border-radius:5px}
+ .fm-habit-line[aria-pressed="true"] .fm-habit-tick{color:var(--fm-cyan);border-color:var(--fm-cyan)}
+ .fm-habit-value{display:flex;gap:8px;padding:3px 0 8px}
+ .fm-habit-value input,.fm-habit-value button{min-height:44px;border:1px solid var(--dock-border);border-radius:8px;background:var(--fm-chip);color:var(--fm-text);padding:4px 11px}
+ .fm-habit-value input{min-width:0;flex:1;font-size:16px}
+ .fm-habit-value button:disabled,.fm-habit-line:disabled{opacity:.55}
+ .fm-habit-feedback{color:var(--fm-muted);font-size:12px;margin:0 0 5px}
+ .fm-day-plan button:focus-visible,.fm-home-habits :is(button,input):focus-visible{outline:2px solid var(--fm-cyan);outline-offset:-2px}
+}
+@media(max-width:767px){
+ .one-root .fm-home .fm-today-title{flex-direction:row;align-items:center;justify-content:space-between}
+ #fm-home-habits-title{scroll-margin-top:20px}
+}

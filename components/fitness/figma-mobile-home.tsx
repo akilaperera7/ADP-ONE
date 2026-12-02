@@ -1,14 +1,14 @@
 'use client';
 import React from 'react';
-import {CalendarDays,ChevronRight,Droplets,Dumbbell,ListChecks,Scale,Utensils} from 'lucide-react';
+import {ChevronRight,Droplets,Dumbbell,ListChecks,Scale,Utensils} from 'lucide-react';
 import Hydration from './hydration';
 import {WeightDialog} from './settings';
 import {useTrainingJourney} from './workout-state';
 import type {CourseOverview} from './use-course-overview';
 import {useFitness} from './store';
 import {useProfileDay} from './use-profile-day';
-import {DEFAULT_QUOTE,monday,habitProgress,sumNutrients} from '@/lib/fitness/model';
-import {eventDaySegment} from '@/lib/fitness/calendar';
+import {DEFAULT_QUOTE,monday,sumNutrients} from '@/lib/fitness/model';
+import {HomeAgenda,HomeHabits} from './home-day-plan';
 import {studyStats} from '@/lib/fitness/academics';
 import {financeTotals,type FinanceState} from '@/lib/fitness/finance';
 import {recordedNutrient} from '@/lib/fitness/nutrition-period';
@@ -26,10 +26,9 @@ export default function FigmaMobileHome({go,finance,overview}:{overview:CourseOv
  const {active,start}=useTrainingJourney();
  const [showWeight,setShowWeight]=React.useState(false);
  const weightTrigger=React.useRef<HTMLButtonElement>(null);
- const today=useProfileDay(data.targets.timezone),week=monday(today),stats=studyStats(data.studySessions,today),habits=habitProgress(data.habitLogs,today,data.customHabits);
+ const today=useProfileDay(data.targets.timezone),week=monday(today),stats=studyStats(data.studySessions,today);
  const sessions=data.workouts.filter(w=>w.status==='completed'&&w.date>=week&&w.date<=today).length;
  const balance=finance&&finance.budget?financeTotals(finance,today):null;
- const events=data.studyEvents.flatMap(e=>{const segment=eventDaySegment(e,today,data.targets.timezone);return segment?[segment]:[];}).sort((a,b)=>a.startTime.localeCompare(b.startTime));
  const entries=data.entries.filter(e=>e.date===today),total=sumNutrients(entries);
  const macros=[{key:'protein',label:'Protein',color:'#65dfdb'},{key:'carbs',label:'Carbs',color:'#b19af5'},{key:'fat',label:'Fat',color:amber}] as const;
  const weights=data.measurements.filter(m=>m.weight!==null&&m.date<=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(-14);
@@ -44,18 +43,18 @@ export default function FigmaMobileHome({go,finance,overview}:{overview:CourseOv
  const widgets=(data.targets.homeWidgets??'nutrition,weight,habits').split(',');
  const micro=(key:'fiber'|'sodium'|'potassium'|'iron',unit:string)=>{const {value,partial}=key==='fiber'?{value:entries.length&&entries.some(e=>!e.fiberUnknown)?entries.filter(e=>!e.fiberUnknown).reduce((n,e)=>n+e.fiber,0):null,partial:entries.some(e=>e.fiberUnknown)&&entries.some(e=>!e.fiberUnknown)}:recordedNutrient(entries,key);return value===null?'—':`${Number(value.toFixed(1))}${unit}${partial?'*':''}`;};
  return <div className="fm-home fm-home-daily" data-figma-node="10:664">
-  <header className="fm-title"><h1>Today</h1></header>
+  <header className="fm-title fm-today-title"><h1>Today</h1>{widgets.includes('habits')&&<button type="button" className="fm-section-link" onClick={()=>{const target=document.getElementById('fm-home-habits-title');target?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});}}><ListChecks size={16} aria-hidden="true"/> Log habits</button>}</header>
   {demo?<div className="fm-context"><span>DEMO · sample workspace</span><button onClick={openAuth}>Sign in ›</button></div>:<p className="fm-context">{new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(today+'T12:00:00Z'))}</p>}
-  <button className="fm-card fm-agenda" onClick={()=>go('calendar')}><span className="fm-card-heading"><b className="fm-home-icon-label"><CalendarDays size={16} aria-hidden="true"/>Today’s agenda</b><small>{events.length>2?`Calendar +${events.length-2} ›`:'Calendar ›'}</small></span>{events.length?events.slice(0,2).map(e=><span className="fm-agenda-row" key={e.id}><strong>{e.startTime}–{e.endTime} · {e.title}</strong><small className={e.kind==='Gym'?'fm-violet':''}>{e.kind==='Gym'?'Training':e.kind}</small></span>):<span className="fm-agenda-row">No events scheduled today.</span>}</button>
+  <HomeAgenda key={today} today={today} go={go}/>
   <section aria-label="Tasks" className="fm-card fm-home-tasks">
-   <button type="button" className="fm-home-task-link" onClick={()=>go('my-tasks')}><span className="fm-home-icon-label"><ListChecks size={16} aria-hidden="true"/><b>Tasks &amp; habits</b></span><span>{openTodos>0?`${openTodos} open`:'View all'} <ChevronRight size={14} aria-hidden="true"/></span></button>
+   <button type="button" className="fm-home-task-link" onClick={()=>go('my-tasks')}><span className="fm-home-icon-label"><ListChecks size={16} aria-hidden="true"/><b>Tasks</b></span><span>{openTodos>0?`${openTodos} open`:'View all'} <ChevronRight size={14} aria-hidden="true"/></span></button>
    {dueTasks.length>0&&<button type="button" className="fm-home-task-link" onClick={()=>go('academic-tasks')}><span>{dueTasks[0].title}</span><span>{dueTasks.length} due or overdue <ChevronRight size={14} aria-hidden="true"/></span></button>}
   </section>
+  {widgets.includes('habits')&&<HomeHabits key={today} today={today} go={go}/>}
   <div className="fm-metrics">
    <Metric label="Study" value={`${(stats.week/3600).toFixed(1)}h`} ratio={overview.ratio} color={mint} onClick={()=>go('academics')}/>
    <Metric label="Budget" value={balance&&finance?`${Math.round(balance.safe/100)}€`:'—'} ratio={balance&&finance?balance.spent/finance.budget:0} color={lavender} onClick={()=>go('financials')}/>
    <Metric label="Workout" value={`${sessions}/${data.targets.weeklyWorkouts}`} ratio={sessions/data.targets.weeklyWorkouts} color={mint} onClick={()=>go('training')}/>
-   {widgets.includes('habits')&&<Metric label="Habits" value={`${habits.completed}/${habits.total}`} ratio={habits.percent/100} color={lavender} onClick={()=>go('my-tasks-habits')}/>}
   </div>
   {overview.goal>0&&<p>Weekly course goals: {Math.floor(overview.credited)} / {overview.goal} minutes</p>}
 
