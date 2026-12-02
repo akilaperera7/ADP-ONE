@@ -1,1 +1,92 @@
-J3VzZSBjbGllbnQnOwppbXBvcnQgUmVhY3Qse3VzZVN0YXRlfSBmcm9tICdyZWFjdCc7CmltcG9ydCB7U2hpZWxkQ2hlY2t9IGZyb20gJ2x1Y2lkZS1yZWFjdCc7CmltcG9ydCB7dXNlRml0bmVzc30gZnJvbSAnLi9zdG9yZSc7CmltcG9ydCB7TW9kYWwsQnV0dG9uLEZpZWxkfSBmcm9tICcuL2NvbW1vbic7CmltcG9ydCB7VGFicyxUYWJzTGlzdCxUYWJzVHJpZ2dlcn0gZnJvbSAnQC9jb21wb25lbnRzL3VpL3RhYnMnOwpleHBvcnQgZGVmYXVsdCBmdW5jdGlvbiBBdXRoRGlhbG9nKCkgewogIGNvbnN0IHthdXRoT3Blbiwgc2V0QXV0aE9wZW4sIGF1dGhDb25maWd1cmVkfSA9IHVzZUZpdG5lc3MoKTsKICBjb25zdCBbbW9kZSwgc2V0TW9kZV0gPSB1c2VTdGF0ZSgnbG9naW4nKTsKICBjb25zdCBbZW1haWwsIHNldEVtYWlsXSA9IHVzZVN0YXRlKCcnKTsKICBjb25zdCBbcGFzc3dvcmQsIHNldFBhc3N3b3JkXSA9IHVzZVN0YXRlKCcnKTsKICBjb25zdCBbcGVuZGluZywgc2V0UGVuZGluZ10gPSB1c2VTdGF0ZShmYWxzZSk7CiAgY29uc3QgW21lc3NhZ2UsIHNldE1lc3NhZ2VdID0gdXNlU3RhdGUoJycpOwogIGNvbnN0IFtmYWlsZWQsIHNldEZhaWxlZF0gPSB1c2VTdGF0ZShmYWxzZSk7CgogIGFzeW5jIGZ1bmN0aW9uIHN1Ym1pdChldmVudDogUmVhY3QuRm9ybUV2ZW50PEhUTUxGb3JtRWxlbWVudD4pIHsKICAgIGV2ZW50LnByZXZlbnREZWZhdWx0KCk7CiAgICBzZXRQZW5kaW5nKHRydWUpOwogICAgc2V0TWVzc2FnZSgnJyk7CiAgICB0cnkgewogICAgICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGZldGNoKCcvYXBpL2F1dGgnLCB7CiAgICAgICAgbWV0aG9kOiAnUE9TVCcsCiAgICAgICAgaGVhZGVyczogeydDb250ZW50LVR5cGUnOiAnYXBwbGljYXRpb24vanNvbid9LAogICAgICAgIGJvZHk6IEpTT04uc3RyaW5naWZ5KHthY3Rpb246IG1vZGUsIGVtYWlsLCBwYXNzd29yZH0pLAogICAgICB9KTsKICAgICAgY29uc3QgcmVzdWx0ID0gYXdhaXQgcmVzcG9uc2UuanNvbigpOwogICAgICBpZiAoIXJlc3BvbnNlLm9rKSB0aHJvdyBFcnJvcihyZXN1bHQuZXJyb3IgfHwgJ1VuYWJsZSB0byBzaWduIGluLicpOwogICAgICBpZiAocmVzdWx0LmNvbmZpcm1hdGlvblJlcXVpcmVkKSB7CiAgICAgICAgc2V0TWVzc2FnZSgnQ2hlY2sgeW91ciBlbWFpbCB0byBjb25maXJtIHlvdXIgYWNjb3VudCwgdGhlbiByZXR1cm4gaGVyZSB0byBzaWduIGluLicpOwogICAgICAgIHNldEZhaWxlZChmYWxzZSk7CiAgICAgIH0gZWxzZSB7CiAgICAgICAgdHJ5IHsgbG9jYWxTdG9yYWdlLnNldEl0ZW0oJ2FkcC1hdXRoLWNoYW5nZScsIGNyeXB0by5yYW5kb21VVUlEKCkpOyB9IGNhdGNoIHt9CiAgICAgICAgbG9jYXRpb24ucmVsb2FkKCk7CiAgICAgIH0KICAgIH0gY2F0Y2ggKGVycm9yKSB7CiAgICAgIHNldEZhaWxlZCh0cnVlKTsKICAgICAgc2V0TWVzc2FnZSgoZXJyb3IgYXMgRXJyb3IpLm1lc3NhZ2UpOwogICAgfSBmaW5hbGx5IHsKICAgICAgc2V0UGVuZGluZyhmYWxzZSk7CiAgICB9CiAgfQoKICByZXR1cm4gKAogICAgPE1vZGFsCiAgICAgIGZpeGVkQWN0aW9ucz17YXV0aENvbmZpZ3VyZWR9CiAgICAgIHBsYWNlbWVudD0icmVzcG9uc2l2ZS1zaGVldCIKICAgICAgZGV0YWlsPSJzdGFuZGFyZCIKICAgICAgZmlnbWFOb2RlPXthdXRoQ29uZmlndXJlZCAmJiBtb2RlID09PSAnbG9naW4nID8gJzY4OjI2MzcnIDogdW5kZWZpbmVkfQogICAgICBwYXJlbnRMYWJlbD0iV29ya3NwYWNlIgogICAgICBvcGVuPXthdXRoT3Blbn0KICAgICAgb25DbG9zZT17KCkgPT4geyBpZiAoIXBlbmRpbmcpIHNldEF1dGhPcGVuKGZhbHNlKTsgfX0KICAgICAgdGl0bGU9IllvdXIgcGVyc29uYWwgQURQIGFjY291bnQiCiAgICAgIGRlc2NyaXB0aW9uPSJLZWVwIHlvdXIgc3R1ZGllcywgd29ya291dHMsIG51dHJpdGlvbiBhbmQgaGFiaXRzIHRvZ2V0aGVyIGFjcm9zcyBkZXZpY2VzLiIKICAgID4KICAgICAge2F1dGhDb25maWd1cmVkID8gKAogICAgICAgIDxmb3JtIGNsYXNzTmFtZT0iZml0bmVzcy1tb2RhbC1mb3JtIiBvblN1Ym1pdD17c3VibWl0fT4KICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJmaXRuZXNzLW1vZGFsLWZpZWxkcyI+CiAgICAgICAgICAgIDxUYWJzIHZhbHVlPXttb2RlfSBvblZhbHVlQ2hhbmdlPXt2YWx1ZSA9PiB7IHNldE1vZGUodmFsdWUpOyBzZXRNZXNzYWdlKCcnKTsgfX0+CiAgICAgICAgICAgICAgPFRhYnNMaXN0IGNsYXNzTmFtZT0idmlldy10YWJzIj4KICAgICAgICAgICAgICAgIDxUYWJzVHJpZ2dlciB2YWx1ZT0ibG9naW4iPlNpZ24gaW48L1RhYnNUcmlnZ2VyPgogICAgICAgICAgICAgICAgPFRhYnNUcmlnZ2VyIHZhbHVlPSJzaWdudXAiPkNyZWF0ZSBhY2NvdW50PC9UYWJzVHJpZ2dlcj4KICAgICAgICAgICAgICA8L1RhYnNMaXN0PgogICAgICAgICAgICA8L1RhYnM+CiAgICAgICAgICAgIDxGaWVsZCBsYWJlbD0iRW1haWwiPgogICAgICAgICAgICAgIDxpbnB1dCB0eXBlPSJlbWFpbCIgcmVxdWlyZWQgYXV0b0NvbXBsZXRlPSJlbWFpbCIgdmFsdWU9e2VtYWlsfQogICAgICAgICAgICAgICAgb25DaGFuZ2U9e2V2ZW50ID0+IHNldEVtYWlsKGV2ZW50LnRhcmdldC52YWx1ZSl9IHBsYWNlaG9sZGVyPSJ5b3VAZXhhbXBsZS5jb20iIG1heExlbmd0aD17MjU0fS8+CiAgICAgICAgICAgIDwvRmllbGQ+CiAgICAgICAgICAgIDxGaWVsZCBsYWJlbD0iUGFzc3dvcmQiIGhpbnQ9e21vZGUgPT09ICdzaWdudXAnID8gJ1VzZSBhdCBsZWFzdCAxMiBjaGFyYWN0ZXJzLicgOiB1bmRlZmluZWR9PgogICAgICAgICAgICAgIDxpbnB1dCB0eXBlPSJwYXNzd29yZCIgcmVxdWlyZWQgYXV0b0NvbXBsZXRlPXttb2RlID09PSAnc2lnbnVwJyA/ICduZXctcGFzc3dvcmQnIDogJ2N1cnJlbnQtcGFzc3dvcmQnfQogICAgICAgICAgICAgICAgbWluTGVuZ3RoPXttb2RlID09PSAnc2lnbnVwJyA/IDEyIDogMX0gbWF4TGVuZ3RoPXsxMjh9IHZhbHVlPXtwYXNzd29yZH0KICAgICAgICAgICAgICAgIG9uQ2hhbmdlPXtldmVudCA9PiBzZXRQYXNzd29yZChldmVudC50YXJnZXQudmFsdWUpfS8+CiAgICAgICAgICAgIDwvRmllbGQ+CiAgICAgICAgICAgIHttZXNzYWdlICYmIDxwIHJvbGU9InN0YXR1cyIgY2xhc3NOYW1lPXtmYWlsZWQgPyAnZm9ybS1lcnJvcicgOiAnbm90aWNlJ30+e21lc3NhZ2V9PC9wPn0KICAgICAgICAgIDwvZGl2PgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZvcm0tYWN0aW9ucyI+CiAgICAgICAgICAgIDxCdXR0b24gdHlwZT0ic3VibWl0IiBkaXNhYmxlZD17cGVuZGluZ30+CiAgICAgICAgICAgICAge3BlbmRpbmcgPyAnUGxlYXNlIHdhaXTigKYnIDogbW9kZSA9PT0gJ3NpZ251cCcgPyAnQ3JlYXRlIGFjY291bnQnIDogJ1NpZ24gaW4nfQogICAgICAgICAgICA8L0J1dHRvbj4KICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZm9ybT4KICAgICAgKSA6ICgKICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iYXV0aC1wZW5kaW5nIj4KICAgICAgICAgIDxTaGllbGRDaGVjayBzaXplPXszMn0vPgogICAgICAgICAgPGgzPkVtYWlsIGFjY291bnRzIGFyZSBub3QgY29ubmVjdGVkIHlldDwvaDM+CiAgICAgICAgICA8cCBjbGFzc05hbWU9Im11dGVkIj5UaGlzIGlzIHRoZSBpbnRlcmFjdGl2ZSBkZXNpZ24gcHJldmlldy4gQWNjb3VudCBjcmVhdGlvbiBhbmQgc2F2aW5nIHBlcnNvbmFsIHJlY29yZHMgd2lsbCBiZSBlbmFibGVkIGFmdGVyIHRoZSBhY2NvdW50IHNlcnZpY2UgaXMgY29ubmVjdGVkLjwvcD4KICAgICAgICAgIDxwIGNsYXNzTmFtZT0ibm90aWNlIj5Vc2Ugc2FtcGxlIGRhdGEgdG8gZXhwbG9yZSB0aGUgc2NyZWVucy4gRG8gbm90IGVudGVyIHBlcnNvbmFsIHJlY29yZHMgeWV0LjwvcD4KICAgICAgICAgIDxCdXR0b24gc2Vjb25kYXJ5IG9uQ2xpY2s9eygpID0+IHNldEF1dGhPcGVuKGZhbHNlKX0+Q29udGludWUgZXhwbG9yaW5nPC9CdXR0b24+CiAgICAgICAgPC9kaXY+CiAgICAgICl9CiAgICA8L01vZGFsPgogICk7Cn0K
+'use client';
+import React,{useState} from 'react';
+import {ShieldCheck} from 'lucide-react';
+import {useFitness} from './store';
+import {Modal,Button,Field} from './common';
+import {Tabs,TabsList,TabsTrigger} from '@/components/ui/tabs';
+export default function AuthDialog() {
+  const {authOpen, setAuthOpen, authConfigured} = useFitness();
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState('');
+  const [failed, setFailed] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setMessage('');
+    try {
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: mode, email, password}),
+      });
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error || 'Unable to sign in.');
+      if (result.confirmationRequired) {
+        setMessage('Check your email to confirm your account, then return here to sign in.');
+        setFailed(false);
+      } else {
+        try { localStorage.setItem('adp-auth-change', crypto.randomUUID()); } catch {}
+        location.reload();
+      }
+    } catch (error) {
+      setFailed(true);
+      setMessage((error as Error).message);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <Modal
+      fixedActions={authConfigured}
+      placement="responsive-sheet"
+      detail="standard"
+      figmaNode={authConfigured && mode === 'login' ? '68:2637' : undefined}
+      parentLabel="Workspace"
+      open={authOpen}
+      onClose={() => { if (!pending) setAuthOpen(false); }}
+      title="Your personal ADP account"
+      description="Keep your studies, workouts, nutrition and habits together across devices."
+    >
+      {authConfigured ? (
+        <form className="fitness-modal-form" onSubmit={submit}>
+          <div className="fitness-modal-fields">
+            <Tabs value={mode} onValueChange={value => { setMode(value); setMessage(''); }}>
+              <TabsList className="view-tabs">
+                <TabsTrigger value="login">Sign in</TabsTrigger>
+                <TabsTrigger value="signup">Create account</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Field label="Email">
+              <input type="email" required autoComplete="email" value={email}
+                onChange={event => setEmail(event.target.value)} placeholder="you@example.com" maxLength={254}/>
+            </Field>
+            <Field label="Password" hint={mode === 'signup' ? 'Use at least 12 characters.' : undefined}>
+              <input type="password" required autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                minLength={mode === 'signup' ? 12 : 1} maxLength={128} value={password}
+                onChange={event => setPassword(event.target.value)}/>
+            </Field>
+            {message && <p role="status" className={failed ? 'form-error' : 'notice'}>{message}</p>}
+          </div>
+          <div className="form-actions">
+            <Button type="submit" disabled={pending}>
+              {pending ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="auth-pending">
+          <ShieldCheck size={32}/>
+          <h3>Email accounts are not connected yet</h3>
+          <p className="muted">This is the interactive design preview. Account creation and saving personal records will be enabled after the account service is connected.</p>
+          <p className="notice">Use sample data to explore the screens. Do not enter personal records yet.</p>
+          <Button secondary onClick={() => setAuthOpen(false)}>Continue exploring</Button>
+        </div>
+      )}
+    </Modal>
+  );
+}
