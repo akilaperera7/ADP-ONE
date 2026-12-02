@@ -198,11 +198,58 @@ html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.fill
    descendant selector. Keep existing modal semantics and real form fields. */
 @media (max-width: 767px) {
   .fitness-modal[data-slot="dialog-content"] {
-    box-sizing: border-box; width: calc(100% - 32px) !important;
-    max-width: 430px !important; max-height: calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) !important;
+    --modal-top: max(16px, env(safe-area-inset-top));
+    --modal-right: max(16px, env(safe-area-inset-right));
+    --modal-bottom: max(16px, env(safe-area-inset-bottom));
+    --modal-left: max(16px, env(safe-area-inset-left));
+    --modal-viewport-height: var(--fitness-viewport-height, 100dvh);
+    --modal-viewport-width: var(--fitness-viewport-width, 100%);
+    --modal-surface: #1c2130;
+    --modal-border: #363b50;
+    --modal-input: #262c3d;
+    --modal-text: #f4f5fd;
+    --modal-muted: #a4adbf;
+    --modal-action: #205d64;
+    --modal-action-text: #f4f5fd;
+    --modal-secondary: #c5b4ff;
+    --modal-secondary-border: #536579;
+    --modal-invalid: #f2a2ae;
+    --modal-focus: #7fe2e5;
+    color-scheme: dark;
+    /* Center between the safe edges of the visible viewport without a CSS translation. */
+    top: calc(var(--fitness-viewport-top, 0px) + var(--modal-top));
+    bottom: calc(100% - var(--fitness-viewport-top, 0px) - var(--modal-viewport-height) + var(--modal-bottom));
+    left: calc(var(--fitness-viewport-left, 0px) + var(--modal-left));
+    right: calc(100% - var(--fitness-viewport-left, 0px) - var(--modal-viewport-width) + var(--modal-right));
+    margin: auto;
+    translate: none;
+    box-sizing: border-box;
+    width: calc(var(--modal-viewport-width) - var(--modal-left) - var(--modal-right)) !important;
+    max-width: 430px !important;
+    height: max-content;
+    max-height: calc(var(--modal-viewport-height) - var(--modal-top) - var(--modal-bottom)) !important;
     overflow-y: auto !important; overflow-x: hidden; overscroll-behavior: contain;
     border-radius: 20px !important; padding: 16px !important; gap: 12px !important;
     scroll-padding-block: 16px; -webkit-overflow-scrolling: touch;
+  }
+  html.light .fitness-modal[data-slot="dialog-content"] {
+    --modal-surface: #fff;
+    --modal-border: #cfdae4;
+    --modal-input: #e9eff6;
+    --modal-text: #132238;
+    --modal-muted: #465a73;
+    --modal-action: #c5ede9;
+    --modal-action-text: #134d54;
+    --modal-secondary: #6552a0;
+    --modal-secondary-border: #b6a9d8;
+    --modal-invalid: #a83046;
+    --modal-focus: #17636a;
+    color-scheme: light;
+  }
+  html .fitness-modal[data-slot="dialog-content"] {
+    background: var(--modal-surface) !important;
+    color: var(--modal-text) !important;
+    border-color: var(--modal-border) !important;
   }
   .fitness-modal [data-slot="dialog-header"] { text-align: left; padding-right: 32px; gap: 5px; }
   .fitness-modal [data-slot="dialog-title"] { font-size: 22px !important; line-height: 1.2; padding-right: 0 !important; }
@@ -217,16 +264,53 @@ html.dark .one-root[data-screen="my-tasks"] .v2-habit-grid .v2-heatmap span.fill
   .fitness-modal form > .btn, .fitness-modal .transaction-confirmation > .btn {
     width: 100%; min-height: 44px; margin: 8px 0 0 !important; border-radius: 14px !important; white-space: normal;
   }
-  .fitness-modal :is(button,input,select,textarea):focus-visible { outline: 2px solid #7fe2e5 !important; outline-offset: 2px; }
-  html.dark .fitness-modal[data-slot="dialog-content"] { background: #1c2130 !important; color: #f4f5fd !important; border-color: #363b50 !important; }
-  html.dark .fitness-modal :is([data-slot="dialog-title"],.field input,.field select,.field textarea,.pick) { color: #f4f5fd !important; }
-  html.dark .fitness-modal :is([data-slot="dialog-description"],.field > span,.field > small) { color: #a4adbf !important; }
-  html.dark .fitness-modal .field :is(input:not([type=checkbox]):not([type=radio]),select,textarea), html.dark .fitness-modal .pick, html.dark .fitness-modal .unit-input { background: #262c3d !important; border-color: #363b50 !important; color-scheme: dark; }
-  html.dark .fitness-modal .unit-input input { background: transparent !important; }
-  html.dark .fitness-modal .field :is(input,select,textarea)[aria-invalid="true"] { border-color: #f2a2ae !important; }
-  html.dark .fitness-modal .btn.primary { background: #205d64 !important; color: #f4f5fd !important; border-color: #75c8c944 !important; }
-  html.dark .fitness-modal .btn.secondary { background: transparent !important; color: #c5b4ff !important; border: 1px solid #536579 !important; }
-  html.dark .fitness-modal [role="alert"] { color: #f2a2ae !important; }
-  html.dark .fitness-modal .btn:disabled { opacity: .55; }
+  .fitness-modal :is(button,input,select,textarea):focus-visible { outline: 2px solid var(--modal-focus) !important; outline-offset: 2px; }
+  html .fitness-modal[data-slot="dialog-content"] [data-slot="dialog-title"] { color: var(--modal-text) !important; }
+  html .fitness-modal[data-slot="dialog-content"] :is([data-slot="dialog-description"],.field > span,.field > small,.unit-input > span) { color: var(--modal-muted) !important; }
+  html .fitness-modal[data-slot="dialog-content"] :is(.field input:not([type=checkbox]):not([type=radio]),.field select,.field textarea,.pick,.unit-input) {
+    background: var(--modal-input) !important;
+    border-color: var(--modal-border) !important;
+    color: var(--modal-text) !important;
+    color-scheme: inherit;
+  }
+  html .fitness-modal[data-slot="dialog-content"] .field .unit-input input[inputmode] { background: transparent !important; border-color: transparent !important; }
+  html .fitness-modal[data-slot="dialog-content"] .field :is(input,select,textarea)[aria-invalid="true"],
+  html .fitness-modal[data-slot="dialog-content"] .field .unit-input input[aria-invalid="true"] {
+    border-color: var(--modal-invalid) !important;
+  }
+  html .fitness-modal[data-slot="dialog-content"] .btn.primary { background: var(--modal-action) !important; color: var(--modal-action-text) !important; border-color: var(--modal-border) !important; }
+  html .fitness-modal[data-slot="dialog-content"] .btn.secondary { background: transparent !important; color: var(--modal-secondary) !important; border: 1px solid var(--modal-secondary-border) !important; }
+  .fitness-modal [role="alert"] { color: var(--modal-invalid) !important; }
+  .fitness-modal .btn:disabled { opacity: .55; }
+  .fitness-modal :is(.form-actions,.modal-actions) {
+    bottom: -16px;
+    background: var(--modal-surface);
+    border-color: var(--modal-border);
+  }
+  .fitness-modal[data-slot="dialog-content"].fitness-modal-fixed-actions {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden !important;
+  }
+  .fitness-modal-fixed-actions [data-slot="dialog-header"],
+  .fitness-modal-fixed-actions .form-actions { flex: none; }
+  .fitness-modal-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .fitness-modal-fields {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 8px;
+  }
+  .fitness-modal .fitness-modal-fields input:focus-visible { outline-offset: -2px; }
+  .fitness-modal-fixed-actions .form-actions {
+    position: static;
+    margin: 0;
+    padding: 12px 0 0;
+  }
+  .fitness-modal-fixed-actions .form-actions .btn { min-height: 44px; padding-inline: 12px; }
   .fitness-modal .transaction-confirmation { display: grid; gap: 8px; }
 }

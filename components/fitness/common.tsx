@@ -13,7 +13,60 @@ export function IconButton({children,label,...props}:React.ButtonHTMLAttributes<
 export function Panel({children,className=''}:{children:React.ReactNode;className?:string}){return <section className={`panel ${className}`}>{children}</section>;}
 export function PanelHead({title,kicker,action}:{title:string;kicker?:string;action?:React.ReactNode}){return <div className="panel-head"><div>{kicker&&<p className="eyebrow">{kicker}</p>}<h2>{title}</h2></div>{action}</div>;}
 export function Pick({value,onChange,options,label,className=''}:{value:string;onChange:(v:string)=>void;options:{value:string;label:string}[];label:string;className?:string}){return <Select value={value} onValueChange={onChange}><SelectTrigger aria-label={label} className={`pick ${className}`}><SelectValue/></SelectTrigger><SelectContent>{options.map(o=><SelectItem value={o.value} key={o.value}>{o.label}</SelectItem>)}</SelectContent></Select>;}
-export function Modal({open,onClose,title,description,children,wide=false}:{open:boolean;onClose:()=>void;title:string;description?:string;children:React.ReactNode;wide?:boolean}){return <Dialog open={open} onOpenChange={v=>{if(!v)onClose();}}><DialogContent className={`fitness-modal ${wide?'wide':''}`}><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{description||'Enter the details below.'}</DialogDescription></DialogHeader>{children}</DialogContent></Dialog>;}
+
+function trackModalViewport(node: HTMLDivElement | null) {
+  const viewport = window.visualViewport;
+  if (!node || !viewport) return;
+
+  // iOS can resize and pan the visual viewport while the layout viewport stays fixed.
+  let height = viewport.height;
+  const update = () => {
+    const shrinking = viewport.height < height;
+    height = viewport.height;
+    node.style.setProperty('--fitness-viewport-top', `${viewport.offsetTop}px`);
+    node.style.setProperty('--fitness-viewport-left', `${viewport.offsetLeft}px`);
+    node.style.setProperty('--fitness-viewport-width', `${viewport.width}px`);
+    node.style.setProperty('--fitness-viewport-height', `${height}px`);
+
+    // Keep the focused field in the inner scroller as the keyboard covers the page.
+    const focused = document.activeElement;
+    if (!shrinking || !focused || !node.contains(focused)) return;
+    const fields = focused.closest('.fitness-modal-fields');
+    if (!fields) return;
+    const field = focused.getBoundingClientRect();
+    const visible = fields.getBoundingClientRect();
+    if (field.bottom > visible.bottom) fields.scrollTop += field.bottom - visible.bottom + 8;
+    else if (field.top < visible.top) fields.scrollTop += field.top - visible.top - 8;
+  };
+  update();
+  viewport.addEventListener('resize', update);
+  viewport.addEventListener('scroll', update);
+  return () => {
+    viewport.removeEventListener('resize', update);
+    viewport.removeEventListener('scroll', update);
+  };
+}
+
+export function Modal({open, onClose, title, description, children, wide = false, fixedActions = false}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  wide?: boolean;
+  fixedActions?: boolean;
+}) {
+  const className = ['fitness-modal', wide && 'wide', fixedActions && 'fitness-modal-fixed-actions'].filter(Boolean).join(' ');
+  return <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
+    <DialogContent ref={trackModalViewport} className={className}>
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{description || 'Enter the details below.'}</DialogDescription>
+      </DialogHeader>
+      {children}
+    </DialogContent>
+  </Dialog>;
+}
 export function Field({label,children,hint}:{label:string;children:React.ReactNode;hint?:string}){return <label className="field"><span>{label}</span>{children}{hint&&<small>{hint}</small>}</label>;}
 export function NumericInput({value,onChange,min=0,max=99999,optional=false,integer=false,...props}:{value:number|null;onChange:(n:number|null)=>void;min?:number;max?:number;optional?:boolean;integer?:boolean}&Omit<React.InputHTMLAttributes<HTMLInputElement>,'value'|'onChange'|'min'|'max'>){
  const [draft,setDraft]=React.useState(value===null?'':String(value));
