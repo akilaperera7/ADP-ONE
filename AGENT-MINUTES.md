@@ -43,3 +43,10 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Data and security: Existing save and validation path preserved. Testing used disposable local accounts and D1. No production data changes or new paid services.
 - Deployment: NOT DEPLOYED. No changes to main.
 - Next action: Review #47, verify the existing private HTTPS staging bindings, deploy the reviewed commit there and run the physical iPhone keyboard, safe-area and persistence checks with synthetic data.
+
+### 2026-12-02 — Codex / staging deployment
+- Status: BLOCKED on identifying the exact source revision of the active staging Worker.
+- Cloudflare confirmed `adp-one-staging` in the matching workers.dev account, with the documented isolated staging database and authentication provider. The endpoint challenged unauthenticated requests.
+- Active Worker version `04e5d17a-c389-4a63-957c-d008d7915a06` reports a secret update and carries no Git SHA. The protected revision marker requires a staging login.
+- The fix is verified on the `develop` base in [draft PR #47](https://github.com/akilaperera7/ADP-ONE/pull/47). Obtain the active marker SHA, apply the fix to that source, and verify the resulting staging artifact before publishing.
+- Deployment: NOT DEPLOYED. No changes to Worker settings, main or data.
