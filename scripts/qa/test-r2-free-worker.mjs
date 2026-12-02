@@ -13,6 +13,7 @@ assert.equal(config.workers_dev, false);
 assert.equal(config.preview_urls, false);
 assert.deepEqual(config.routes, []);
 assert.ok(!config.r2_buckets);
+const applicationOnly = config.vars.STAGING_INGRESS === 'application';
 const issuer = 'https://staging-test.cloudflareaccess.com';
 const audience = 'b'.repeat(64);
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -56,10 +57,20 @@ const worker = new Miniflare({
     if (url.origin === config.vars.SUPABASE_URL && url.pathname === '/auth/v1/token' &&
         url.searchParams.get('grant_type') === 'password' && request.method === 'POST') {
       const body=await request.json();
+      if (body.email === 'rate-limit@example.test') return Response.json({}, { status: 429 });
       const id=body.email==='fixture-b@example.test'?'fixture-b':'fixture-a';
       return Response.json({ access_token:id, refresh_token:'refresh-'+id, expires_in:3600 });
     }
     const token = request.headers.get('Authorization')?.replace(/^Bearer /, '');
+    if (url.origin === config.vars.SUPABASE_URL && url.pathname === '/auth/v1/user' &&
+        ['expired-fixture', 'invalid-fixture'].includes(token)) {
+      return Response.json({}, { status: 401 });
+    }
+    if (url.origin === config.vars.SUPABASE_URL && url.pathname === '/auth/v1/recover') {
+      assert.equal(url.searchParams.get('redirect_to'), config.vars.APP_ORIGIN + '/auth/password');
+      const body = await request.json();
+      return Response.json({}, { status: body.email === 'rate-limit@example.test' ? 429 : 200 });
+    }
     if (url.origin === config.vars.SUPABASE_URL && url.pathname === '/auth/v1/user' && ['fixture-a', 'fixture-b'].includes(token)) {
       return Response.json({ id: token, email: 'fixture-a@example.test' });
     }
@@ -92,27 +103,30 @@ try {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
 
-  for (const path of ['/', '/staging-revision.txt', '/sw.js', '/api/auth']) {
-    const blocked = await call(path, { access: null });
-    assert.equal(blocked.status, config.vars.STAGING_INGRESS === 'basic' ? 401 : 403, path);
-    if (config.vars.STAGING_INGRESS === 'basic') assert.match(blocked.headers.get('WWW-Authenticate'), /^Basic /);
-  }
-  if(config.vars.STAGING_INGRESS==='basic'){
-    assert.equal((await call('/staging-revision.txt',{basicAuth:secondHeader})).status,200);
-    for(const bad of ['Basic A','Bearer wrong','Basic '+Buffer.from('tester1:'+'C'.repeat(43)).toString('base64')]){
-      const denied=await call('/api/auth',{basicAuth:bad});assert.equal(denied.status,401);assert.equal(denied.headers.get('X-ADP-Staging-Ingress'),'denied');
+  if (!applicationOnly) {
+    for (const path of ['/', '/staging-revision.txt', '/sw.js', '/api/auth']) {
+      const blocked = await call(path, { access: null });
+      assert.equal(blocked.status, config.vars.STAGING_INGRESS === 'basic' ? 401 : 403, path);
+      if (config.vars.STAGING_INGRESS === 'basic') assert.match(blocked.headers.get('WWW-Authenticate'), /^Basic /);
     }
+    if(config.vars.STAGING_INGRESS==='basic'){
+      assert.equal((await call('/staging-revision.txt',{basicAuth:secondHeader})).status,200);
+      for(const bad of ['Basic A','Bearer wrong','Basic '+Buffer.from('tester1:'+'C'.repeat(43)).toString('base64')]){
+        const denied=await call('/api/auth',{basicAuth:bad});assert.equal(denied.status,401);assert.equal(denied.headers.get('X-ADP-Staging-Ingress'),'denied');
+      }
+    }
+    for(const path of ['/manifest.webmanifest','/icon-192.png','/favicon.svg','/api/course-uploads'])for(const method of ['GET','HEAD','OPTIONS']){
+      const denied=await call(path,{access:null,method,extraHeaders:{'If-None-Match':'*',Range:'bytes=0-5'}});
+      assert.equal(denied.status,config.vars.STAGING_INGRESS==='basic'?401:403);assert.equal(denied.headers.get('X-ADP-Staging-Ingress'),'denied');
+    }
+    assert.equal((await call('/api/auth',{access:null,body:{action:'logout'}})).status,config.vars.STAGING_INGRESS==='basic'?401:403);
   }
-  for(const path of ['/manifest.webmanifest','/icon-192.png','/favicon.svg','/api/course-uploads'])for(const method of ['GET','HEAD','OPTIONS']){
-    const denied=await call(path,{access:null,method,extraHeaders:{'If-None-Match':'*',Range:'bytes=0-5'}});
-    assert.equal(denied.status,config.vars.STAGING_INGRESS==='basic'?401:403);assert.equal(denied.headers.get('X-ADP-Staging-Ingress'),'denied');
-  }
-  assert.equal((await call('/api/auth',{access:null,body:{action:'logout'}})).status,config.vars.STAGING_INGRESS==='basic'?401:403);
-  const marker = await call('/staging-revision.txt');
+  const marker = await call('/staging-revision.txt', applicationOnly ? { access: null } : {});
   assert.equal(marker.status, 200);
   assert.equal(marker.headers.get('Cache-Control'), 'private, no-store');
   assert.equal(await marker.text(), await readFile('dist/client/staging-revision.txt', 'utf8'));
-  const stagedRoot=await call('/');
+  const stagedRoot=await call('/', applicationOnly ? { access: null } : {});
+  assert.equal(stagedRoot.headers.get('WWW-Authenticate'), null);
   assert.equal(stagedRoot.status,200);
   assert.equal(stagedRoot.headers.get('X-ADP-Staging-Ingress'),'accepted');
   assert.equal(stagedRoot.headers.get('Cache-Control'),'private, no-store');
@@ -180,6 +194,18 @@ try {
     await db.prepare('INSERT INTO push_subscriptions(id,owner_id,subscription,created_at) VALUES(?,?,?,?)').bind('mismatch-sub-'+owner,owner,'{}',1).run();
   }
   await db.prepare('INSERT INTO course_uploads (owner_id,id,subject,object_key,original_name,content_type,size_bytes,sha256,state,created_at,revision) VALUES (?,?,?,?,?,?,?,?,?,?,?)').bind('fixture-b',id,'fixture','synthetic-only-b','fixture-b.pdf','application/pdf',8,'0'.repeat(64),'ready',1,1).run();
+  if (applicationOnly) {
+    await db.prepare('UPDATE todos SET text=? WHERE owner_id=? AND id=?')
+      .bind('Synthetic record unique to A', 'fixture-a', 'mismatch-todo').run();
+    for (const owner of ['fixture-a', 'fixture-b']) {
+      const response = await call('/api/fitness', { access: null, owner });
+      assert.equal(response.status, 200);
+      const text = await response.text();
+      assert.equal(text.includes('Synthetic record unique to A'), owner === 'fixture-a');
+    }
+    await db.prepare('UPDATE todos SET text=? WHERE owner_id=? AND id=?')
+      .bind('Synthetic retained todo', 'fixture-a', 'mismatch-todo').run();
+  }
   const stableDb=await snapshot();
   const postCases=[
     ['auth login','/api/auth',()=>({action:'login',email:'fixture-a@example.test',password:'fixture-password'})],
@@ -197,6 +223,51 @@ try {
     ['recovery create','/api/recovery',()=>({action:'create'})],
     ['file delete',files,()=>({action:'delete',id,revision:1})],
   ];
+  if (applicationOnly) {
+    const start = providerTrace.length;
+    const privateReads = ['/api/fitness', '/api/finance', '/api/courses', '/api/projects', '/api/hydration',
+      '/api/notifications', '/api/recovery', files, download];
+    for (const path of privateReads) {
+      const response = await call(path, { access: null });
+      assert.equal(response.status, 401, path);
+      assert.equal(response.headers.get('WWW-Authenticate'), null, path);
+      assert.equal(response.headers.get('Cache-Control'), 'private, no-store', path);
+    }
+    for (const [label, path, body] of postCases.slice(3)) {
+      const response = await call(path, { access: null, body: body('fixture-a') });
+      assert.equal(response.status, 401, label);
+    }
+    assert.equal((await call('/api/reminders', { access: null, body: {} })).status, 401);
+    for (const method of ['GET', 'POST']) {
+      assert.equal((await call('/api/staging', { access: null, method })).status, 404);
+    }
+    const crossOrigin = await call('/api/auth', {
+      access: null, body: { action: 'login' }, extraHeaders: { Origin: 'https://other.example.test' }
+    });
+    assert.equal(crossOrigin.status, 403);
+    assert.deepEqual(providerTrace.slice(start), []);
+    for (const owner of ['invalid-fixture', 'expired-fixture']) {
+      const response = await call('/api/fitness', { access: null, owner });
+      assert.equal(response.status, 401);
+      assert.equal((await response.json()).user, null);
+      assert.ok(response.headers.getSetCookie().every(cookie => cookie.includes('Max-Age=0')));
+    }
+    const limited = await call('/api/auth', {
+      access: null, body: { action: 'login', email: 'rate-limit@example.test', password: 'fixture-password' },
+    });
+    assert.equal(limited.status, 429);
+    for (const [email, status] of [['fixture-a@example.test', 200], ['rate-limit@example.test', 429]]) {
+      const response = await call('/api/auth/password', { access: null, body: { action: 'forgot', email } });
+      assert.equal(response.status, status);
+      assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+    }
+    const unauthorizedPasswordChange = await call('/api/auth/password', {
+      access: null, body: { action: 'update', nonce: crypto.randomUUID(),
+        password: 'fixture-password', confirmation: 'fixture-password' },
+    });
+    assert.equal(unauthorizedPasswordChange.status, 400);
+    assert.deepEqual(await snapshot(), stableDb);
+  }
   const transitions=[['fixture-b','account:fixture-a'],['fixture-a','account:fixture-b'],['fixture-a','signed-out'],[undefined,'account:fixture-a']];
   const assertMismatch=async(label,owner,expected,send)=>{
     const traceStart=providerTrace.length;

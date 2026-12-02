@@ -112,7 +112,9 @@ export function protectStaging(application) {
           const headers = new Headers(request.headers);
           headers.delete('Authorization');
           request = new Request(request, { headers });
-        } else if (env.STAGING_INGRESS !== 'access' || !await verifiedAccess(request, env)) {
+        } else if (env.STAGING_INGRESS === 'access') {
+          if (!await verifiedAccess(request, env)) return denied();
+        } else if (env.STAGING_INGRESS !== 'application') {
           return denied();
         }
       } catch {

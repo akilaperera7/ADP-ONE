@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 process.chdir(root);
 const [revision, mode = "basic", ...extra] = process.argv.slice(2);
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-if (!/^[0-9a-f]{40}$/.test(revision ?? '') || extra.length || !['basic', 'access'].includes(mode) ||
+if (!/^[0-9a-f]{40}$/.test(revision ?? '') || extra.length || !['basic', 'access', 'application'].includes(mode) ||
     git('rev-parse', 'HEAD') !== revision || git('status', '--porcelain') ||
     readFileSync('dist/client/staging-revision.txt', 'utf8') !== revision + '\n') {
   throw new Error('Use a clean, revision-stamped checkout of the requested full Git SHA.');

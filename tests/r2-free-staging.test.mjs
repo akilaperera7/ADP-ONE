@@ -128,3 +128,35 @@ test('Basic malformed credentials, rotation, invalid configuration and condition
   const ordinary=await call('/api/auth',header(b),rotated);
   assert.equal(ordinary.status,403);assert.equal(ordinary.headers.get('X-ADP-Staging-Ingress'),'accepted');
 });
+
+test('application ingress is explicit, validates the environment, and defers API authorization', async () => {
+  const origin = 'https://adp-one-staging.fixture.workers.dev';
+  const env = {
+    APP_ORIGIN: origin, STAGING_INGRESS: 'application', ADP_STAGING_INVITE_ONLY: '1',
+    SUPABASE_URL: 'https://zixwcuzqwgekdhsgrqpx.supabase.co', SUPABASE_PUBLISHABLE_KEY: 'fixture-only',
+    DB: {}, ASSETS: { fetch: () => new Response('asset') },
+  };
+  const worker = protectStaging({ fetch: () => new Response('Sign in required', {
+    status: 401, headers: { 'X-ADP-Staging-Account': 'signed-out' },
+  }) });
+  const call = (path, bindings = env, host = origin) => worker.fetch(new Request(host + path), bindings);
+
+  for (const bindings of [
+    { ...env, STAGING_INGRESS: undefined },
+    { ...env, STAGING_INGRESS: 'unknown' },
+    { ...env, ADP_STAGING_INVITE_ONLY: '0' },
+    { ...env, SUPABASE_PUBLISHABLE_KEY: '' },
+  ]) assert.equal((await call('/', bindings)).status, 403);
+  assert.equal((await call('/', env, 'https://preview.fixture.workers.dev')).status, 403);
+
+  const asset = await call('/sw.js');
+  assert.equal(await asset.text(), 'asset');
+  const api = await call('/api/fitness');
+  assert.equal(api.status, 401);
+  assert.equal(api.headers.get('X-ADP-Staging-Account'), 'signed-out');
+  for (const response of [asset, api]) {
+    assert.equal(response.headers.get('WWW-Authenticate'), null);
+    assert.equal(response.headers.get('X-ADP-Staging-Ingress'), 'accepted');
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+  }
+});
