@@ -43,7 +43,7 @@ with sync_playwright() as p:
     page.goto(BASE+'/#progress');progress=page.locator('[data-figma-node="10:1211"]');expect(progress).to_be_visible()
     page.evaluate('window.scrollTo(0,0)');page.evaluate('document.fonts.ready');
     volume=progress.locator('[data-progress-volume]');strength=progress.get_by_role('button',name='Strength trend, estimated one-rep maximum change; view details');muscle=progress.locator('.muscle-panel')
-    expect(volume).to_contain_text('0.9');expect(strength).to_contain_text('+25');expect(muscle).to_contain_text('Chest');
+    expect(volume).to_contain_text('900 kg');expect(strength).to_contain_text('+25');expect(muscle).to_contain_text('Chest');
     assert visible_top(volume)<visible_top(strength)<visible_top(muscle), 'Incorrect overview order'
     capture(page,'10-1211-progress');strength.click();expect(progress.locator('.strength-panel')).to_be_in_viewport();
     page.goto(BASE+'/#nutrition');meals=page.get_by_role('button',name=re.compile('^Open food diary for '));expect(meals).to_be_visible();meals.click()

@@ -4,13 +4,11 @@
 .active .finishAction{width:100%;min-height:44px;margin:12px 0 20px}
 .completion>header{margin:0 0 12px}.completion>header p{font-size:13px;color:#c6b7db;margin-top:5px}.completion :global(.training-totals){display:grid;grid-template-columns:1fr;gap:0;padding:0;margin:16px 0}.completion :global(.training-totals)>div{flex-direction:row-reverse;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid #5b427d66;padding:8px 0}.completion :global(.training-totals)>div:last-child{border-bottom:0}.completion :global(.training-totals) small{text-transform:capitalize;font-size:13px}.completion :global(.training-totals) b{font-size:18px}
 .historyOverview{display:grid;gap:8px;padding:15px 17px;border-radius:20px;border:1px solid #5b427d;background:linear-gradient(145deg,#332247,#22192e);margin-bottom:12px;color:#f4f5fd}.historyOverview>div{display:flex;justify-content:space-between;align-items:center}.historyOverview>strong{font-size:28px}.historyOverview small,.historyOverview p{font-size:12px;color:#c6b7db}.historyLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.historyLinks button{min-height:44px;white-space:normal}
-.muscle :global(.v2-muscle-figure){width:100%;max-width:300px;margin:0 auto}.muscle :global(.v2-muscle-figure)>div{aspect-ratio:1353/1162}.muscle :global(.v2-muscle-figure) img{display:block;width:100%;height:100%;object-fit:contain}.muscle :global(.v2-muscle-figure) svg{pointer-events:none}.muscle :global(.muscle-bars){min-width:0}
 @media(max-width:767px){
  .active :global(.workout-title){gap:10px;align-items:flex-start;margin-bottom:8px}.active :global(.workout-title) h1{font-size:28px;line-height:1.2}.active :global(.workout-toolbar){padding:8px 12px;border-radius:16px;border:1px solid #5b427d;gap:8px}.active :global(.training-exercise-card){padding:15px 16px;min-width:0}.active :global(.training-set-head),.active :global(.training-set-row){grid-template-columns:24px minmax(38px,.9fr) minmax(44px,1fr) minmax(44px,.85fr) 44px;gap:6px}.active :global(.training-add-set){min-height:44px;width:100%}.active :global(.training-exercise-context){flex-wrap:wrap}
  .history :global(.page-title){margin-bottom:12px;gap:8px}.history :global(.page-title) h1{font-size:28px}.historyPanel{padding:15px 17px!important}.historyPanel :global(.history-list)>button{min-height:48px;padding:8px 0}
  .plan :global(.fm-routine-exercise){min-height:48px}.plan :global(.fm-routine-exercises){padding:10px 15px;gap:3px}.plan :global(.fm-routine-goal){min-height:94px}.plan :global(.btn){min-height:44px}
  .progress :global(.page-title){display:grid;gap:12px;margin-bottom:10px}.progress :global(.progress-metrics){grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.progress :global(.progress-metrics)>div{padding:9px 6px;min-width:0}.progress :global(.progress-metrics) svg{display:none}.progress :global(.progress-metrics) strong{font-size:19px;white-space:normal}.progress :global(.progress-metrics) small{font-size:10px;line-height:1.3}.progress :global(.progress-metrics) p{font-size:11px;white-space:normal}.progress :global(.heatmap-panel){padding:13px 15px}
- .muscle :global(.muscle-content){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px}.muscle :global(.muscle-bars){width:100%}
 }
 
 /* 10:1211 — compact mobile overview precedes detailed controls. */
@@ -33,7 +31,7 @@
  .overviewTrends{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:7px}
  .overviewTrends button{min-width:0;min-height:109px;padding:11px 13px;text-align:left;display:grid;align-content:start;gap:5px;border:1px solid #8b70b355;border-radius:16px;color:#c4adfa;background:linear-gradient(145deg,#302140,#21182e)}
  .overviewTrends span{font-size:12px;line-height:1.3;color:#d0c4df}.overviewTrends strong{font-size:19px;line-height:1.2;color:#f5edff;font-variant-numeric:tabular-nums}.overviewTrends svg{width:100%;height:34px}.noTrend{display:block;min-height:34px;padding-top:5px}
- .progress .muscle{padding:12px 14px!important;min-width:0}.progress .muscle :global(.muscle-content){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start;gap:9px}.progress .muscle :global(.v2-muscle-figure){max-width:160px}.progress .muscle :global(.v2-muscle-figure) figcaption{font-size:9px;line-height:1.25}.progress .muscle :global(.muscle-bars){max-height:145px;overflow:auto}.progress .muscle :global(.method-note){font-size:10px;line-height:1.3;margin-top:5px}
+ .progress .muscle{padding:12px 14px!important;min-width:0}
 }
 
 /* Figma 25:2679 inside Training Progress 10:1211.
@@ -48,8 +46,8 @@
     padding: 8px 9px !important;
     margin-bottom: 0 !important;
     border-radius: 12px !important;
-    border-color: #594074 !important;
-    background: linear-gradient(145deg, #32233e, #251b31) !important;
+    border-color: var(--progress-edge) !important;
+    background: var(--progress-panel) !important;
     box-shadow: none !important;
   }
 
@@ -66,13 +64,10 @@
 
 
 /* Mobile Progress, Figma 10:1211 / 25:2668 / 25:2679 / 10:1238 /
-   10:1313 / 10:1326. Scope the measured violet treatment to this view.
-   Preserve real date ranges, 7-day heatmap semantics and live muscle art. */
+   10:1313 / 10:1326. Preserve the layout with the shared ADP One palette. */
 @media(max-width:767px){
  .progress[data-figma-node="10:1211"]{
    font-family:var(--adp-mobile-font,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);
-   --progress-violet-glass:linear-gradient(149deg,rgba(182,123,255,.435) 10.236%,rgba(77,36,127,.12) 37.795%,rgba(35,19,53,.03) 66.929%,rgba(151,82,232,.375) 88.976%),linear-gradient(#20152f,#20152f);
-   --progress-violet-edge:linear-gradient(149deg,rgba(196,154,255,.82),rgba(107,77,154,.52) 50%,rgba(166,109,243,.82));
  }
  .progress[data-figma-node="10:1211"] :global(.page-title){gap:7px;margin:0 0 7px!important}
  .progress[data-figma-node="10:1211"] :global(.page-title)>div:first-child{display:flex;flex-direction:column;gap:5px}
@@ -84,13 +79,13 @@
    padding:0!important;box-shadow:none!important;width:100%;
  }
  :global(html.dark .one-root[data-screen="progress"]) .progress :global(.period-tabs button){
-   background:#261d36!important;border:0!important;border-radius:12px!important;
+   background:var(--progress-chip)!important;border:0!important;border-radius:12px!important;
    color:#f4f5fd!important;font-size:11px!important;font-weight:600;
    min-height:44px;padding:0 2px!important;box-shadow:none!important;min-width:0;
  }
  :global(html.dark .one-root[data-screen="progress"]) .progress :global(.period-tabs button[data-state="active"]),
  :global(html.dark .one-root[data-screen="progress"]) .progress :global(.period-tabs button[aria-selected="true"]){
-   background:#7442a8!important;
+   background:var(--progress-action)!important;
  }
  .progress[data-figma-node="10:1211"] :global(.progress-metrics){
    grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;
@@ -98,8 +93,8 @@
  }
  :global(html.dark .one-root[data-screen="progress"]) .progress :global(.progress-metrics)>div{
    width:100%!important;max-width:none!important;min-height:59px!important;
-   border:1px solid rgba(157,100,213,.36)!important;
-   background:linear-gradient(108.943deg,#3d2654,#21182e)!important;
+   border:1px solid var(--progress-edge)!important;
+   background:var(--progress-panel)!important;
    border-radius:12px!important;box-shadow:none!important;
    padding:8px 9px!important;gap:6px;
  }
@@ -113,33 +108,30 @@
  :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heatmap-panel),
  :global(html.dark .one-root[data-screen="progress"]) .progress .muscle,
  :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button{
-   background:var(--progress-violet-glass)!important;
-   border:1px solid #a98bc5a6!important;box-shadow:0 4px 12px #00000038!important;backdrop-filter:none!important;
+   background:var(--progress-panel)!important;
+   border:1px solid var(--progress-edge)!important;box-shadow:0 4px 12px #00000038!important;backdrop-filter:none!important;
  }
  .progress[data-figma-node="10:1211"] :global(.heatmap-panel),
  .progress[data-figma-node="10:1211"] .muscle{border-radius:24px!important;padding:12px 14px!important}
  .progress[data-figma-node="10:1211"] :global(.heatmap-panel .panel-head h2),
  .progress[data-figma-node="10:1211"] .muscle :global(.panel-head h2){font-size:16px!important;font-weight:600;line-height:1.2}
  .progress[data-figma-node="10:1211"] :global(.heatmap){grid-template-rows:repeat(7,6px)!important;gap:2px!important}
- :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l0){background:#30233d!important}
- :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l1){background:#493069!important}
- :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l2){background:#6a3b97!important}
- :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l3){background:#a15de2!important}
- :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l4){background:#cc97ff!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l0){background:var(--progress-heat0)!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l1){background:var(--progress-heat1)!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l2){background:var(--progress-heat2)!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l3){background:var(--progress-heat3)!important}
+ :global(html.dark .one-root[data-screen="progress"]) .progress :global(.heat-cell.l4){background:var(--progress-heat4)!important}
  .overviewTrends{gap:12px;margin-bottom:7px}
  .overviewTrends button{border-radius:16px;min-height:109px;padding:10px;gap:7px}
  .overviewTrends span{font-size:11px;line-height:1.25}
  .overviewTrends strong{font-size:20px;line-height:1.2;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;font-weight:600}
- :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button:first-child{color:#c48dff}
- :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button:first-child strong{color:#c5b4ff}
- :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button:last-child{color:#69d4cc}
+ :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button:first-child{color:var(--progress-accent)}
+ :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button:first-child strong{color:var(--progress-text)}
+ :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends button:last-child{color:var(--progress-accent)}
  :global(html.dark .one-root[data-screen="progress"]) .progress .overviewTrends span{color:#a4adbf}
  .progress[data-figma-node="10:1211"] :global(.progress-grid)>.muscle{order:-3}
  .progress[data-figma-node="10:1211"] :global(.progress-grid)>:global(.strength-panel){order:-2}
  .progress[data-figma-node="10:1211"] :global(.progress-grid)>:global(.body-progress){order:-1}
- .progress[data-figma-node="10:1211"] .muscle :global(.muscle-content){align-items:center;grid-template-columns:minmax(0,156px) minmax(0,1fr)!important;gap:10px}
- .progress[data-figma-node="10:1211"] .muscle :global(.v2-muscle-figure)>div{border-radius:12px;overflow:hidden}
- :global(html.dark .one-root[data-screen="progress"]) .progress .muscle :global(.v2-muscle-figure)>div{background:#231338}
 }
 
 
@@ -149,12 +141,6 @@
  .progress[data-figma-node="10:1211"] :global(.heatmap){grid-template-rows:repeat(7,8px)!important;grid-auto-rows:8px;gap:3px!important;overflow-x:auto!important;overflow-y:hidden!important;min-width:0;max-width:100%;padding:2px!important;scrollbar-width:thin}
  .progress[data-figma-node="10:1211"] :global(.heatmap .heat-cell){min-height:0!important;height:8px!important;max-height:8px!important;aspect-ratio:auto!important;border-width:0!important;border-radius:2px;box-sizing:border-box}
  .progress[data-figma-node="10:1211"] :global(.heatmap-day-labels){height:74px;min-width:23px}
- .progress[data-figma-node="10:1211"] .muscle :global(.muscle-content){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start;gap:10px}
- .progress[data-figma-node="10:1211"] .muscle :global(.muscle-bars){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%;min-width:0!important;max-height:none!important;overflow:visible!important}
- .progress[data-figma-node="10:1211"] .muscle :global(.muscle-bars)>div{min-width:0!important;width:100%!important;margin:0!important}
- .progress[data-figma-node="10:1211"] .muscle :global(.muscle-bars)>div>div:first-child{display:flex!important;flex-wrap:wrap;gap:2px 6px;font-size:11px!important;line-height:1.2;margin-bottom:3px}
- .progress[data-figma-node="10:1211"] .muscle :global(.muscle-bars .mono){font-size:10px!important;white-space:nowrap}
- .progress[data-figma-node="10:1211"] .muscle :global(.muscle-track){min-width:0;width:100%}
  .progress[data-figma-node="10:1211"] :global(.period-tabs){max-width:none!important;justify-content:stretch}
  .progress[data-figma-node="10:1211"] :global(.period-tabs)>button{width:100%;max-width:none!important}
 }
@@ -163,4 +149,73 @@
  .progress[data-figma-node="10:1211"] :global(.heatmap[data-heatmap-density="fit"]){overflow-x:hidden!important;gap:2px!important}
  .progress[data-figma-node="10:1211"] :global(.heatmap[data-heatmap-density="scroll"]){overflow-x:auto!important}
  .progress[data-figma-node="10:1211"] :global(.heatmap .heat-cell.today){outline-offset:-1px}
+}
+
+/* Shared Training theme and full-width workload chart. */
+.progress {
+ --progress-panel:var(--fm-card,#fff);--progress-edge:var(--fm-edge,#cfdae4);
+ --progress-text:var(--fm-text,#132238);--progress-muted:var(--fm-muted,#465a73);
+ --progress-accent:var(--fm-cyan,#17636a);--progress-chip:var(--fm-chip,#e9eff6);
+ --progress-action:var(--fm-action,#c5ede9);
+ --progress-heat0:#e3eaf0;--progress-heat1:#c5e8e4;--progress-heat2:#8cd2ca;--progress-heat3:#4baa9e;--progress-heat4:#22766f;
+ --chart-1:var(--progress-accent);
+}
+:global(html.dark) .progress{
+ --progress-panel:var(--fm-card,linear-gradient(133deg,#273b49,#1b2635));--progress-edge:var(--fm-edge,#547d8e);
+ --progress-text:var(--fm-text,#f4f5fd);--progress-muted:var(--fm-muted,#a4adbf);
+ --progress-accent:var(--fm-cyan,#7fe2e5);--progress-chip:var(--fm-chip,#262c3d);
+ --progress-action:var(--fm-action,#205d64);
+ --progress-heat0:#283644;--progress-heat1:#2e5660;--progress-heat2:#3e7d86;--progress-heat3:#57adb2;--progress-heat4:#7fe2e5;
+}
+:global(html.dark .one-root[data-screen="progress"]){background:radial-gradient(ellipse 300px 235px at 96% 2%,#193b42 0%,transparent 100%),#10121b!important}
+:global(.one-root[data-screen="progress"] .one-ambient){display:none}
+:global(.one-root[data-screen="progress"]) .progress :is(.muscle,:global(.heatmap-panel,.strength-panel,.body-progress,.period-summary)),
+:global(.one-root[data-screen="progress"]) .progress .overviewTrends button,
+:global(.one-root[data-screen="progress"]) .progress :global(.progress-metrics)>div{
+ background:var(--progress-panel)!important;border-color:var(--progress-edge)!important;color:var(--progress-text)!important;
+}
+:global(.one-root[data-screen="progress"]) .progress .overviewTrends :is(span,strong){color:var(--progress-text)!important}
+:global(.one-root[data-screen="progress"]) .progress .overviewTrends :is(svg,.noTrend){color:var(--progress-accent)}
+:global(.one-root[data-screen="progress"]) .progress :global(.progress-metrics)>div>p{color:var(--progress-muted)!important}
+:global(.one-root[data-screen="progress"]) .progress :global(.progress-metrics strong),
+:global(.one-root[data-screen="progress"]) .progress :global(.progress-metrics strong>span){color:var(--progress-text)!important}
+:global(.one-root[data-screen="progress"]) .progress :global(.heat-cell.l0){background:var(--progress-heat0)!important}
+:global(.one-root[data-screen="progress"]) .progress :global(.heat-cell.l1){background:var(--progress-heat1)!important}
+:global(.one-root[data-screen="progress"]) .progress :global(.heat-cell.l2){background:var(--progress-heat2)!important}
+:global(.one-root[data-screen="progress"]) .progress :global(.heat-cell.l3){background:var(--progress-heat3)!important}
+:global(.one-root[data-screen="progress"]) .progress :global(.heat-cell.l4){background:var(--progress-heat4)!important}
+.muscleRanking{list-style:none;padding:0;margin:13px 0 0;display:grid;gap:12px}
+.muscleRanking li{min-width:0}
+.muscleRanking li>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:var(--progress-text);font-size:13px;line-height:1.3}
+.muscleRanking li>div:first-child span{overflow-wrap:anywhere}
+.muscleRanking b{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650}
+.muscleBar{height:6px;border-radius:20px;margin-top:5px;background:var(--progress-heat0)}
+.muscleBar>span{display:block;height:100%;border-radius:inherit;background:var(--progress-accent)}
+.muscleNote,.muscleEmpty{color:var(--progress-muted);line-height:1.45;font-size:12px;margin:12px 0 0}
+.setTotal{display:inline-block;background:var(--progress-chip);color:var(--progress-text);padding:4px 8px;border-radius:999px;white-space:nowrap;font-size:11px;font-weight:600}
+@media(max-width:767px){
+ :global(.one-root[data-screen="progress"]) .progress :global(.period-tabs){display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px!important;width:100%;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+ :global(.one-root[data-screen="progress"]) .progress :global(.period-tabs button){background:var(--progress-chip)!important;color:var(--progress-text)!important;min-height:44px;padding:0 2px!important;border-radius:12px!important;font-size:11px!important;min-width:0}
+ :global(.one-root[data-screen="progress"]) .progress :global(.period-tabs button[aria-selected="true"]){background:var(--progress-action)!important;color:var(--progress-text)!important}
+ :global(.one-root[data-screen="progress"]) .progress :global(.strength-stats){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+}
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.page-title h1),
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.panel-head h2),
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.big-number),
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.strength-stats b),
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.summary-rows b){color:var(--progress-text)!important}
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.eyebrow),
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.heatmap-day-labels),
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.heatmap-foot),
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.method-note),
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.chart-headline .muted){color:var(--progress-muted)!important}
+:global(html.light .one-root[data-screen="progress"] .one-back),
+:global(html.light .one-root[data-screen="progress"] .v2-brandbar button[aria-label]){color:#17636a!important}
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.heatmap-panel .tag){background:var(--progress-chip)!important;color:var(--progress-text)!important}
+:global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.heat-cell.today){outline-color:var(--progress-accent)!important}
+@media(max-width:767px){
+ :global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.page-title [data-slot="tabs"]){width:100%;min-width:0}
+ :global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.page-title .period-tabs){width:100%!important;max-width:none!important}
+ :global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.page-title .period-tabs button){background:var(--progress-chip)!important;color:var(--progress-text)!important}
+ :global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.page-title .period-tabs button[aria-selected="true"]){background:var(--progress-action)!important}
 }
