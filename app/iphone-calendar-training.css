@@ -452,3 +452,60 @@
     padding-inline: 8px;
   }
 }
+
+/* Training overview refinement: quiet, matte surfaces and clear action hierarchy.
+   Scoped to this overview; do not recolour workout, history, or other modules. */
+.one-root[data-screen="training"]:has(.training-refined){background:var(--training-page,#101318)!important}
+html.light .one-root[data-screen="training"]:has(.training-refined){--training-page:#f3f5f7}
+.one-root[data-screen="training"] .training-refined{--training-panel:#1a1f27;--training-line:#303742;--training-muted:#a4aebc;--training-text:#f2f5f8;--training-accent:#7adbd5;--training-primary-ink:#102624;--fm-text:var(--training-text);--fm-muted:var(--training-muted);--fm-card:var(--training-panel);--fm-edge:var(--training-line);--fm-cyan:var(--training-accent);color:var(--training-text);gap:12px!important;font-family:var(--adp-mobile-font,Inter,system-ui,sans-serif)}
+html.light .one-root[data-screen="training"] .training-refined{--training-panel:#fff;--training-line:#d8dfe6;--training-muted:#536171;--training-text:#18232e;--training-accent:#176c68;--training-primary-ink:#fff}
+.one-root[data-screen="training"] .training-refined .training-refined-title h1{font-size:30px!important;font-weight:650;letter-spacing:-.7px;line-height:1.15}
+.one-root[data-screen="training"] .training-refined .training-refined-title p{color:var(--training-muted);font-size:13px;margin:3px 0 0}
+html.dark .one-root[data-screen="training"] .training-refined :is(.fm-card,.fm-training-analytics button,.fm-training-actions button),.one-root[data-screen="training"] .training-refined :is(.fm-card,.fm-training-analytics button,.fm-training-actions button){background:var(--training-panel)!important;border:1px solid var(--training-line)!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--training-text)!important;border-radius:16px!important;min-width:0}
+.one-root[data-screen="training"] .training-refined .fm-card{padding:14px!important;margin:0!important;gap:10px}
+.one-root[data-screen="training"] .training-refined .training-feature{min-height:0!important;display:block}
+.one-root[data-screen="training"] .training-refined .training-feature-content{display:flex;flex-direction:column;gap:8px;width:100%!important}
+.one-root[data-screen="training"] .training-refined .training-feature-top,.one-root[data-screen="training"] .training-refined .training-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.one-root[data-screen="training"] .training-refined .training-feature-top svg,.one-root[data-screen="training"] .training-refined .training-kicker{color:var(--training-accent)}
+.one-root[data-screen="training"] .training-refined .training-kicker{font-size:10px;font-weight:650;letter-spacing:.6px}
+.one-root[data-screen="training"] .training-refined .fm-workout-name{font-size:23px!important;line-height:1.2;font-weight:650;text-align:left;min-height:44px;color:inherit;max-width:100%;overflow-wrap:anywhere}
+.one-root[data-screen="training"] .training-refined .training-feature p{color:var(--training-muted);font-size:12px;margin:0}
+html.dark .one-root[data-screen="training"] .training-refined .training-feature .fm-primary,.one-root[data-screen="training"] .training-refined .training-feature .fm-primary{background:var(--training-accent)!important;color:var(--training-primary-ink)!important;border:0!important;border-radius:12px!important;box-shadow:none!important;width:100%;max-width:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:10px 12px!important;font-size:14px;font-weight:650}
+.one-root[data-screen="training"] .training-refined .training-section-head h2{font-size:15px!important;font-weight:650;line-height:1.3;margin:0}
+.one-root[data-screen="training"] .training-refined .training-section-head>span{font-size:11px;color:var(--training-muted)}
+.one-root[data-screen="training"] .training-refined .training-section-head>span>b{color:var(--training-text);font-weight:650}
+.one-root[data-screen="training"] .training-refined .fm-training-week{gap:4px;padding-bottom:10px;border-bottom:1px solid var(--training-line)}
+.one-root[data-screen="training"] .training-refined .fm-training-week button{min-height:44px;gap:5px;border-radius:10px}
+.one-root[data-screen="training"] .training-refined .fm-training-week button small{font-size:11px;color:var(--training-muted)}
+.one-root[data-screen="training"] .training-refined .fm-training-week button>span{background:transparent!important;color:var(--training-muted);border:1px solid var(--training-line);width:26px;height:26px;border-radius:9px}
+.one-root[data-screen="training"] .training-refined .fm-training-week button>span.scheduled{border-color:var(--training-accent);color:var(--training-accent)}
+.one-root[data-screen="training"] .training-refined .fm-training-week button>span.done{background:var(--training-accent)!important;color:var(--training-primary-ink);border-color:var(--training-accent)}
+.one-root[data-screen="training"] .training-refined .fm-training-week button[data-today=true] small{font-weight:700;color:var(--training-accent)}
+.one-root[data-screen="training"] .training-refined .fm-training-analytics{gap:0;align-items:stretch}
+html.dark .one-root[data-screen="training"] .training-refined .fm-training-analytics button,.one-root[data-screen="training"] .training-refined .fm-training-analytics button{border:0!important;border-radius:0!important;background:transparent!important;gap:4px;min-height:76px;padding:4px 8px!important;justify-content:flex-start}
+.one-root[data-screen="training"] .training-refined .fm-training-analytics button+button{border-left:1px solid var(--training-line)!important}
+.one-root[data-screen="training"] .training-refined .fm-training-analytics button:first-child{padding-left:0!important}
+.one-root[data-screen="training"] .training-refined .fm-training-analytics button:last-child{padding-right:0!important}
+.one-root[data-screen="training"] .training-refined .fm-training-analytics small{font-size:10px;line-height:1.3;color:var(--training-muted)}
+.one-root[data-screen="training"] .training-refined .fm-training-analytics b{font:650 clamp(15px,4.7vw,20px)/1.25 var(--adp-mobile-font,Inter,system-ui,sans-serif)!important;white-space:nowrap;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.one-root[data-screen="training"] .training-refined .fm-training-analytics b span{font-size:11px;font-weight:500;letter-spacing:0}
+.one-root[data-screen="training"] .training-refined .training-lift-label{overflow-wrap:anywhere}
+.one-root[data-screen="training"] .training-refined .fm-training-actions{display:grid;grid-template-columns:1fr;gap:0;margin:0!important;border-top:1px solid var(--training-line)}
+html.dark .one-root[data-screen="training"] .training-refined .fm-training-actions button,.one-root[data-screen="training"] .training-refined .fm-training-actions button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 0!important;font-size:13px;font-weight:550;text-align:left}
+.one-root[data-screen="training"] .training-refined .fm-training-actions button+button{border-top:1px solid var(--training-line)!important}
+.one-root[data-screen="training"] .training-refined .fm-training-actions button svg:first-child,.one-root[data-screen="training"] .training-refined .training-detail-row>svg:first-child,.one-root[data-screen="training"] .training-refined .training-icon-label svg{color:var(--training-accent);flex:none}
+.one-root[data-screen="training"] .training-refined .fm-training-actions button svg:last-child{margin-left:auto;color:var(--training-muted)}
+.one-root[data-screen="training"] .training-refined .training-detail-row{display:flex;flex-direction:row;align-items:center;text-align:left;min-height:64px;gap:10px}
+.one-root[data-screen="training"] .training-refined .training-detail-row>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+.one-root[data-screen="training"] .training-refined .training-detail-row strong{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.one-root[data-screen="training"] .training-refined .training-detail-row small,.one-root[data-screen="training"] .training-refined .training-detail-end{color:var(--training-muted);font-size:11px}
+.one-root[data-screen="training"] .training-refined .training-detail-end,.one-root[data-screen="training"] .training-refined .training-icon-label{display:flex;align-items:center;gap:5px;flex:none}
+.one-root[data-screen="training"] .training-refined .training-nutrition-card{display:flex;text-align:left;flex-direction:column}
+.one-root[data-screen="training"] .training-refined .training-nutrition-card .training-icon-label b{font-size:14px;color:var(--training-text)}
+.one-root[data-screen="training"] .training-refined .training-calorie-value b{font-size:25px;letter-spacing:-.6px;font-weight:650}
+.one-root[data-screen="training"] .training-refined .training-calorie-value small,.one-root[data-screen="training"] .training-refined .fm-training-macros small{color:var(--training-muted);font-size:11px}
+.one-root[data-screen="training"] .training-refined .fm-track{background:var(--training-line);height:5px}
+.one-root[data-screen="training"] .training-refined .fm-track i{background:var(--training-accent)!important}
+.one-root[data-screen="training"] .training-refined .fm-training-routines{display:flex;align-items:center;gap:3px;color:var(--training-accent);font-size:12px;min-height:44px;padding:0}
+@media(max-width:767px){.one-root[data-screen="training"]:has(.training-refined) .one-content{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}}
+@media(max-width:360px){.one-root[data-screen="training"] .training-refined .fm-card{padding:11px!important}.one-root[data-screen="training"] .training-refined .fm-training-analytics b{font-size:15px!important}.one-root[data-screen="training"] .training-refined .training-detail-row{gap:7px}.one-root[data-screen="training"] .training-refined .fm-training-macros small{font-size:10px}}
