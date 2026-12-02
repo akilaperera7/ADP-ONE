@@ -26,3 +26,43 @@
 :global(.one-root[data-screen="my-tasks"][data-subscreen="habit-details"] .v2-brandbar>div .one-habit-details-back){background:none!important;color:#bca2ff;border:0;min-height:44px;padding:0 3px!important;font-size:12px;font-weight:500;white-space:nowrap}
 :global(html.light .one-root[data-screen="my-tasks"][data-subscreen="habit-details"] .v2-brandbar>div .one-habit-details-back){color:#6552a0}
 .details :global(.fm-primary){border-radius:24px;background:linear-gradient(155deg,#32565f,#1b434b);border:1px solid #527983;color:#f4f5fd;min-height:44px;width:100%}
+
+/* Tasks & Habits overview only: compact reference layout, real user records. */
+.overview{display:grid;gap:8px;min-width:0;--hub-accent:#77d7d5;--hub-muted:#aab6c8;--hub-panel:#1b2130;--hub-tile:#263440;--hub-border:#455c68;--hub-streak:#bca2ff}
+.overview :global(.one-panel){margin:0!important;min-width:0}
+.overview :global(.hub-date){display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center}
+.overview :global(.hub-date button){min-height:44px;display:grid;place-items:center;background:transparent;border:0;color:var(--hub-accent);padding:0}
+.overview :global(.hub-date button:disabled){opacity:.3}
+.overview :global(.hub-date .hub-date-label){color:inherit;font-size:14px;font-weight:600}
+.overview :global(.hub-history-note){margin:0;font-size:11px;color:var(--hub-muted)}
+.overview :global(.hub-progress){grid-template-columns:minmax(65px,82px) minmax(0,1fr);gap:12px;padding:12px!important;background:var(--hub-panel)!important;border-color:var(--hub-border)!important}
+.overview :global(.hub-progress-copy h2){font-size:15px!important;margin:0 0 5px}
+.overview :global(.hub-progress-copy p){display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:3px 0;font-size:12px;line-height:1.35}
+.overview :global(.hub-progress-copy strong){color:var(--hub-accent);white-space:nowrap;font-weight:600}
+.overview :global(.hub-progress-copy .hub-streak){color:var(--hub-streak)}
+.overview :global(.hub-focus),.overview :global(.hub-habits){background:var(--hub-panel)!important;border-color:var(--hub-border)!important;padding:12px!important}
+.overview :global(.hub-focus .fm-card-heading button),.overview :global(.hub-habit-heading button){min-height:44px;color:var(--hub-accent);white-space:nowrap}
+.overview :global(.hub-focus-row){display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:3px;border-radius:10px;background:var(--hub-tile);margin:4px 0}
+.overview :global(.hub-focus-row .v2-check){width:44px;height:44px;min-width:44px;min-height:44px;background:transparent;border:none}
+.overview :global(.hub-focus-row .v2-check:not(.checked)::after){content:'';width:18px;height:18px;border:1.5px solid var(--hub-streak);border-radius:5px}
+.overview :global(.hub-focus-copy){display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:2px;text-align:left;align-items:center;min-height:48px;color:inherit;background:transparent;border:none;padding:5px 5px 5px 0;overflow-wrap:anywhere}
+.overview :global(.hub-focus-copy strong){font-size:13px;font-weight:600}
+.overview :global(.hub-focus-copy small){grid-row:2;color:var(--hub-muted);font-size:11px}
+.overview :global(.hub-focus-copy svg){grid-row:1/3;grid-column:2}
+.overview :global(.hub-habits.overview-habits){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:start}
+.overview :global(.hub-habit-heading){grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:5px}
+.overview :global(.hub-habit-heading h2){margin:0;font-size:15px!important}
+.overview :global(.overview-habits .hub-habit-tile.v2-linkrow){display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:3px;min-width:0;min-height:44px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:center;color:inherit}
+.overview :global(.hub-habit-symbol){display:grid;place-items:center;align-content:center;gap:2px;width:100%;height:48px;border:1px solid var(--hub-border);background:var(--hub-tile);border-radius:10px;color:var(--hub-muted)}
+.overview :global(.hub-habit-tile[data-completed=true] .hub-habit-symbol){color:var(--hub-accent);border-color:var(--hub-accent)}
+.overview :global(.hub-habit-state){height:14px;font-size:10px;display:grid;place-items:center;line-height:1}
+.overview :global(.hub-habit-name){font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.overview :global(.hub-habit-tile small){font-size:10px;line-height:1.15;color:var(--hub-muted);overflow-wrap:anywhere}
+.overview :global(.hub-habit-tile:disabled){opacity:1}
+.overview :global(.hub-actions){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.overview :global(.hub-actions > .fm-primary){width:100%;min-height:44px;border-radius:24px;padding:8px 4px;font-size:13px}
+.overview button:focus-visible{outline:2px solid var(--hub-accent);outline-offset:2px}
+:global(html.light) .overview{--hub-accent:#176c67;--hub-muted:#465a73;--hub-panel:#fff;--hub-tile:#eaf1f4;--hub-border:#c9d8e5;--hub-streak:#6552a0}
+:global(html.light) .overview :global(.overview-dial:before){background:#eaf1f4}
+:global(html.light) .overview :global(.overview-dial b){color:#203045}
+@media(max-width:360px){.overview :global(.hub-habits.overview-habits){gap:4px}.overview :global(.hub-habit-name){font-size:10px}.overview :global(.hub-progress-copy p){font-size:11px}}
