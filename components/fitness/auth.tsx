@@ -23,7 +23,7 @@ export default function AuthDialog() {
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({action: mode, email, password}),
       });
-      const result = await response.json();
+      const result = await response.json() as {error?: string; confirmationRequired?: boolean};
       if (!response.ok) throw Error(result.error || 'Unable to sign in.');
       if (result.confirmationRequired) {
         setMessage('Check your email to confirm your account, then return here to sign in.');
