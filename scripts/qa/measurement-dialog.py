@@ -198,7 +198,7 @@ def verify_measurements(page, width, browser_name, output):
     assert records(page) == {**before, row["id"]: expected}
 
 
-SAFE_AREA = """.fitness-modal[data-slot="dialog-content"].fitness-modal-fixed-actions[data-mobile-detail] {
+SAFE_AREA = """body:has(.one-root) .fitness-modal[data-slot="dialog-content"].fitness-modal-fixed-actions[data-mobile-detail] {
     --modal-top: 28px;
     --modal-right: 23px;
     --modal-bottom: 34px;
