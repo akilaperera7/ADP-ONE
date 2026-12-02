@@ -6,7 +6,7 @@ import {useTrainingJourney} from './workout-state';
 import {routinePlanHash} from '@/lib/fitness/routine-plan';
 import {dayKey,monday,shiftDay,sumNutrients,workoutVolume,strengthSeries,shortDate} from '@/lib/fitness/model';
 const bounded=(x:number)=>Math.max(0,Math.min(1,Number.isFinite(x)?x:0));
-function Trend({values,label,color='#7adbd5'}:{values:number[];label:string;color?:string}){const min=Math.min(...values),max=Math.max(...values);return values.length>1&&min!==max?<svg width="80" height="18" viewBox="0 0 80 18" role="img" aria-label={label}><polyline points={values.map((v,i)=>`${i*80/(values.length-1)},${min===max?9:16-14*(v-min)/(max-min)}`).join(' ')} stroke={color} strokeWidth="1.7" fill="none"/></svg>:null}
+function Trend({values,label}:{values:number[];label:string}){const min=Math.min(...values),max=Math.max(...values);return values.length>1&&min!==max?<svg width="80" height="18" viewBox="0 0 80 18" role="img" aria-label={label}><polyline points={values.map((v,i)=>`${i*80/(values.length-1)},${min===max?9:16-14*(v-min)/(max-min)}`).join(' ')} stroke="var(--training-accent)" strokeWidth="1.7" fill="none"/></svg>:null}
 export default function FigmaMobileTraining({go}:{go:(id:string)=>void}){
  const {data,busy,demo,openAuth}=useFitness();const today=dayKey(new Date(),data.targets.timezone),week=monday(today),days=Array.from({length:7},(_,i)=>shiftDay(week,i));
  const completed=data.workouts.filter(w=>w.status==='completed');const {active}=useTrainingJourney();
