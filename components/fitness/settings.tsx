@@ -6,7 +6,7 @@ import {toast} from 'sonner';
 import {useFitness} from './store';
 import {Panel,PanelHead,Button,Modal,Field,NumberField,Pick} from './common';
 import {Measurement,Targets,dayKey,uid,DEFAULT_QUOTE} from '@/lib/fitness/model';
-export function WeightDialog({open, onClose, record}: {open: boolean; onClose: () => void; record?: Measurement}) {
+export function WeightDialog({open, onClose, record, parentLabel='Body weight'}: {open: boolean; onClose: () => void; record?: Measurement; parentLabel?:string}) {
   const {data, save, busy, demo} = useFitness();
   const timezone = data.targets.timezone;
   const today = dayKey(new Date(), timezone);
@@ -23,7 +23,7 @@ export function WeightDialog({open, onClose, record}: {open: boolean; onClose: (
   }
 
   return <Modal open={open} onClose={() => { if (!busy) onClose(); }} fixedActions
-    detail="standard" figmaNode="19:1702" parentLabel="Body weight"
+    detail="standard" figmaNode="19:1702" parentLabel={parentLabel}
     title={record ? 'Edit measurement' : 'Log weight'}
     description="Use consistent conditions to make your trend easier to compare.">
     {form && <form className="fitness-modal-form" onSubmit={async event => {

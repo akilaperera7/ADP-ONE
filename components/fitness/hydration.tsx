@@ -6,26 +6,30 @@ import {HydrationClient,WATER_AMOUNTS} from '@/lib/fitness/hydration-client';
 import {useFitness} from './store';
 import styles from './hydration.module.css';
 function sessionJournal(){try{return typeof window==='undefined'?undefined:window.sessionStorage;}catch{return undefined;}}
-export default function Hydration({date}:{date:string}){
- const {account,demo,ready,online}=useFitness();
+export default function Hydration({date,quickTrigger}:{date:string;quickTrigger?:React.ReactElement<{onClick?:React.MouseEventHandler<HTMLButtonElement>}>}){
+ const {account,demo,ready,online,openAuth}=useFitness();
+ if(quickTrigger&&(!ready||demo||!account))return React.cloneElement(quickTrigger,{onClick:()=>openAuth()});
  if(!ready)return <section className={styles.card} aria-label="Hydration"><h2>Hydration</h2><p>Loading account…</p></section>;
  if(demo||!account)return <section className={styles.card} aria-label="Hydration"><h2>Hydration</h2><p>Preview · water logging is not available in preview.</p></section>;
- return <AccountHydration key={JSON.stringify([account.id,date])} owner={account.id} date={date} online={online}/>;
+ return <AccountHydration key={JSON.stringify([account.id,date])} owner={account.id} date={date} online={online} quickTrigger={quickTrigger}/>;
 }
-function AccountHydration({owner,date,online}:{owner:string;date:string;online:boolean}){
+function AccountHydration({owner,date,online,quickTrigger}:{owner:string;date:string;online:boolean;quickTrigger?:React.ReactElement}){
  const staging=useStagingAccess();
  const [client]=useState(()=>new HydrationClient(owner,date,(input,init)=>fetch(input,init),staging?undefined:sessionJournal()));
  const state=useSyncExternalStore(client.subscribe,client.getSnapshot,client.getSnapshot);
  const [open,setOpen]=useState(false);const [confirm,setConfirm]=useState<string|null>(null);
- useEffect(()=>{client.activate();return ()=>client.deactivate();},[client]);
+ const [activated,setActivated]=useState(!quickTrigger);
+ useEffect(()=>{if(!activated)return;client.activate();return ()=>client.deactivate();},[client,activated]);
  const total=state.day?`${state.day.totalMl.toLocaleString('en-US')} ml`:'— ml';
  const locked=state.busy||!online||!!state.pending||!state.day;
  const retry=state.pending?<button type="button" disabled={state.busy||!online} onClick={()=>void client.retry()}>Retry water update</button>:state.error?<button type="button" disabled={state.busy||!online} onClick={()=>void client.load()}>Retry loading water</button>:null;
- return <section className={styles.card} aria-label="Hydration" data-figma-node="142:4411">
-  <Dialog open={open} onOpenChange={v=>{setOpen(v);setConfirm(null);}}>
+ return <section className={quickTrigger?'fm-home-quick-water':styles.card} aria-label={quickTrigger?undefined:'Hydration'} data-figma-node={quickTrigger?undefined:'142:4411'}>
+  <Dialog open={open} onOpenChange={v=>{setOpen(v);if(v)setActivated(true);setConfirm(null);}}>
+   {quickTrigger?<DialogTrigger asChild>{quickTrigger}</DialogTrigger>:<>
    <div className={styles.heading}><h2>Hydration</h2><DialogTrigger className={styles.action}>Add water</DialogTrigger></div>
    <p className={styles.total} aria-live="polite" data-testid="hydration-total">{total}</p><p className={styles.note}>{date} · Daily goal not set{state.pending?' · Last confirmed total':''}</p>
    {!open&&(state.error||state.pending)&&<div role="status"><p>{state.error||'Water update awaiting confirmation.'}</p>{retry}</div>}
+   </>}
    <DialogContent className={styles.sheet} data-hydration-sheet="true" placement="responsive-sheet" showCloseButton={false}>
     <div className={styles.handle} aria-hidden="true" />
     <DialogClose className={styles.close}>Close</DialogClose>

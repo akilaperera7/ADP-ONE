@@ -673,3 +673,38 @@ html.light :is(.adp-detail-surface,.finance-detail-screen) {
    top:50%; left:50%; transform:translate(-50%,-50%);
  }
 }
+
+/* Home daily actions and summary. The shared five-tab dock remains navigation only. */
+@media(max-width:767px){
+ .one-root[data-screen="home"]:has(.fm-home-daily) .one-content{padding-bottom:calc(max(20px,env(safe-area-inset-bottom)) + 148px)!important}
+ .one-root[data-screen="home"] .fm-home-daily{gap:9px}
+ .one-root[data-screen="home"] .fm-home-daily .fm-agenda{min-height:0}
+ .one-root[data-screen="home"] .fm-home-daily :is(.fm-home-tasks,.fm-agenda,.fm-nutrition,.fm-weight){box-shadow:none!important}
+ .fm-home-icon-label{display:flex;align-items:center;gap:7px;min-width:0}
+ .fm-home-icon-label svg{color:var(--fm-cyan);flex:none}
+ .one-root[data-screen="home"] .fm-home-daily .fm-home-tasks{padding:0 12px!important;gap:0;min-height:0}
+ .one-root .fm-home-task-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;width:100%;padding:5px 0;border:0;background:transparent;color:var(--fm-text);text-align:left}
+ .fm-home-task-link+button{border-top:1px solid var(--fm-edge)}
+ .fm-home-task-link>span:first-child{min-width:0;overflow-wrap:anywhere}
+ .fm-home-task-link>span:last-child{display:flex;align-items:center;gap:2px;color:var(--fm-muted);font-size:11px;flex:none}
+ .one-root[data-screen="home"] .fm-home-daily .fm-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:7px}
+ .one-root[data-screen="home"] .fm-home-daily .fm-metric{display:flex;align-items:flex-start;justify-content:flex-start;gap:5px;width:100%;max-width:none;min-height:64px;background:var(--fm-chip)!important;color:var(--fm-text)!important;border:1px solid var(--dock-border)!important;border-radius:12px;padding:8px!important;text-align:left;overflow-wrap:anywhere}
+ .one-root[data-screen="home"] .fm-home-daily .fm-metric b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.15}
+ .one-root[data-screen="home"] .fm-home-daily .fm-metric .fm-track{height:3px;width:100%}
+ .fm-home-daily .fm-macro-body:not(:has(svg)){grid-template-columns:1fr}
+ .fm-home-custom-quote{margin:0;color:var(--fm-muted);font-size:12px}
+ .one-root[data-screen="home"] .fm-home-quick{position:fixed;z-index:39;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 72px);width:calc(100% - 32px);max-width:527px;padding:4px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border:1px solid var(--dock-border);background:var(--dock-surface);border-radius:16px;box-shadow:0 4px 10px #00000020}
+ .fm-home-quick-water{display:contents}
+ .one-root[data-screen="home"] .fm-home-quick button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:48px;padding:3px 2px;background:transparent!important;color:var(--fm-text)!important;border:0!important;border-radius:11px;box-shadow:none!important;line-height:1.15;font-size:11px;text-align:center}
+ .one-root[data-screen="home"] .fm-home-quick button svg{color:var(--fm-cyan);flex:none}
+ .one-root[data-screen="home"] .fm-home-quick button:focus-visible{outline:2px solid var(--fm-cyan);outline-offset:-2px}
+ .one-root[data-screen="home"] .fm-home-quick button:disabled{opacity:.5}
+}
+@media(max-width:360px){.one-root[data-screen="home"] .fm-home-quick{width:calc(100% - 24px)}}
+@media(max-width:767px){
+ html.dark .one-root[data-screen="home"]:has(.fm-home-daily){background:radial-gradient(ellipse 280px 220px at 96% 2%,#19343b 0%,transparent 100%),#10121b!important}
+ html.dark .one-root[data-screen="home"] .fm-home.fm-home-daily .fm-card{background:#1b2635!important;border-color:#344453!important;color:var(--fm-text)!important;box-shadow:none!important}
+ html.light .one-root[data-screen="home"] .fm-home.fm-home-daily .fm-card{background:#fff!important;border-color:#cfdae4!important;box-shadow:none!important}
+ .one-root[data-screen="home"] .fm-home-daily .fm-nutrition{min-height:0}
+ .fm-home-nutrition-empty{color:var(--fm-muted);line-height:1.35}
+}

@@ -280,7 +280,7 @@ def mobile_journeys(page, context):
         page.get_by_role('button', name=mode, exact=True).filter(visible=True).first.tap()
         capture_layout(page, 'calendar-' + mode.lower())
     navigate('Home', 'home', '.fm-actions')
-    page.get_by_role('button', name='Log nutrition', exact=True).filter(visible=True).first.tap()
+    page.get_by_role('button', name='Log food', exact=True).filter(visible=True).first.tap()
     expect(page.locator('[data-screen="nutrition"]')).to_be_visible()
     # Quick log intentionally opens a modal; background navigation is inert.
     dialog = page.get_by_role('dialog')
