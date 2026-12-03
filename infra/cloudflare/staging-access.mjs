@@ -96,6 +96,22 @@ function denied() {
 export function protectStaging(application) {
   return {
     ...application,
+    async scheduled(_controller, env, ctx) {
+      // Deployed code is inert until the owner enables the flag and adds a cron trigger.
+      if (env.STAGING_REMINDERS_ENABLED !== '1') return;
+      if (!env.APP_ORIGIN || !env.REMINDER_SECRET || !env.VAPID_PRIVATE_KEY || !env.VAPID_PUBLIC_KEY) {
+        throw new Error('Scheduled reminders are not configured.');
+      }
+      const request = new Request(new URL('/api/reminders', env.APP_ORIGIN), {
+        method: 'POST',
+        headers: {authorization: 'Bearer ' + env.REMINDER_SECRET},
+      });
+      if (!validConfig(request, env)) throw new Error('Invalid staging reminders configuration.');
+      // Dispatch directly to the application, not to the public endpoint or through ingress.
+      const response = await application.fetch(request, env, ctx);
+      await response.body?.cancel();
+      if (!response.ok) throw new Error('Scheduled reminders failed: ' + response.status);
+    },
     async fetch(request, env, ctx) {
       try {
         if (!validConfig(request, env)) return denied();

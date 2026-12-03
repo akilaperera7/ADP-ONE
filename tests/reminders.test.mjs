@@ -31,5 +31,10 @@ const pub=Buffer.from(await crypto.subtle.exportKey('raw',vapid.publicKey)).toSt
 const privateKey=(await crypto.subtle.exportKey('jwk',vapid.privateKey)).d;
 const subscription={endpoint:'https://web.push.apple.com/test-only',keys:{p256dh:Buffer.from(await crypto.subtle.exportKey('raw',client.publicKey)).toString('base64url'),auth:Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString('base64url')}};
 const payload=await buildPushPayload({data:JSON.stringify({title:'ADP reminder',body:'Test',url:'/#career'}),options:{ttl:60}},subscription,{subject:'https://adp-fitness.chatackhiieng.chatgpt.site',publicKey:pub,privateKey});
-assert.equal(payload.method.toUpperCase(),'POST');assert.ok(payload.body.byteLength>0);assert.ok(payload.headers.Authorization||payload.headers.authorization);
+assert.equal(payload.method.toUpperCase(),'POST');
+assert.ok(payload.body.byteLength>0&&payload.body.byteLength<=4096);
+const headers=new Headers(payload.headers);
+assert.equal(headers.get('content-encoding'),'aes128gcm');
+assert.match(headers.get('authorization'),/^vapid t=[\w.-]+,\s*k=[\w-]+$/i);
+assert.equal(headers.get('crypto-key'),null);
 console.log('PASS real Web Push encryption and VAPID payload generation (no device delivery)');
