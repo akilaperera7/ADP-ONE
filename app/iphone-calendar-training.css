@@ -509,3 +509,19 @@ html.dark .one-root[data-screen="training"] .training-refined .fm-training-actio
 .one-root[data-screen="training"] .training-refined .fm-training-routines{display:flex;align-items:center;gap:3px;color:var(--training-accent);font-size:12px;min-height:44px;padding:0}
 @media(max-width:767px){.one-root[data-screen="training"]:has(.training-refined) .one-content{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}}
 @media(max-width:360px){.one-root[data-screen="training"] .training-refined .fm-card{padding:11px!important}.one-root[data-screen="training"] .training-refined .fm-training-analytics b{font-size:15px!important}.one-root[data-screen="training"] .training-refined .training-detail-row{gap:7px}.one-root[data-screen="training"] .training-refined .fm-training-macros small{font-size:10px}}
+
+/* Training overview detail additions: reuse the existing theme tokens and card language. */
+.one-root[data-screen="training"] .training-refined .training-explore{display:grid;gap:8px}
+.one-root[data-screen="training"] .training-refined .training-explore-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.one-root[data-screen="training"] .training-refined .training-explore-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:64px;padding:8px 3px!important;background:var(--training-panel)!important;border:1px solid var(--training-line)!important;border-radius:14px!important;color:var(--training-text)!important;font-size:10px;font-weight:550;box-shadow:none!important}
+.one-root[data-screen="training"] .training-refined .training-explore-grid button svg{color:var(--training-accent);flex:none}
+.one-root[data-screen="training"] .training-refined .training-muscle-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding-top:9px;border-top:1px solid var(--training-line);min-width:0}
+.one-root[data-screen="training"] .training-refined .training-muscle-caption{grid-column:1/-1;color:var(--training-muted);font-size:10px;line-height:1.3}
+.one-root[data-screen="training"] .training-refined .training-muscle-chip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0;min-height:42px;padding:5px 7px!important;background:transparent!important;border:1px solid var(--training-line)!important;border-radius:11px!important;color:var(--training-text)!important;text-align:left;box-shadow:none!important}
+.one-root[data-screen="training"] .training-refined .training-muscle-chip b{font-size:11px;font-weight:600;overflow-wrap:anywhere}
+.one-root[data-screen="training"] .training-refined .training-muscle-chip small,.one-root[data-screen="training"] .training-refined .training-muscle-empty{color:var(--training-muted);font-size:10px}
+.one-root[data-screen="training"] .training-refined .training-muscle-empty{grid-column:1/-1;padding:2px 0}
+.one-root[data-screen="training"] .training-refined .training-latest-card,.one-root[data-screen="training"] .training-refined .training-cardio-summary{min-height:76px}
+.one-root[data-screen="training"] .training-refined .training-latest-card>span:nth-child(2),.one-root[data-screen="training"] .training-refined .training-cardio-summary>span:nth-child(2){gap:4px}
+.one-root[data-screen="training"] .training-refined .training-latest-card>span:nth-child(2)>small:last-child,.one-root[data-screen="training"] .training-refined .training-cardio-summary>span:nth-child(2)>small:last-child{line-height:1.35}
+@media(max-width:360px){.one-root[data-screen="training"] .training-refined .training-explore-grid{gap:6px}.one-root[data-screen="training"] .training-refined .training-explore-grid button{font-size:9px;min-height:60px}.one-root[data-screen="training"] .training-refined .training-muscle-chip{padding-inline:5px!important}.one-root[data-screen="training"] .training-refined .training-muscle-chip b{font-size:10px}}
