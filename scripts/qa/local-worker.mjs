@@ -10,7 +10,7 @@ let miniflarePath;
 try { miniflarePath=require.resolve('../../runtime/node_modules/miniflare'); }
 catch { miniflarePath=createRequire(require.resolve('wrangler/package.json')).resolve('miniflare'); }
 const {Miniflare}=require(miniflarePath);
-export async function localWorker({accounts=false,fileScanner,providerFixture}={}) {
+export async function localWorker({accounts=false,fileScanner,providerFixture,staging=false}={}) {
   const root=resolve('dist/server');
   const files=(await readdir(root,{recursive:true})).filter(f=>f.endsWith('.js')&&f!=='index.js');
   const modules=['index.js',...files].map(file=>({type:'ESModule',path:resolve(root,file)}));
@@ -20,7 +20,7 @@ export async function localWorker({accounts=false,fileScanner,providerFixture}={
     compatibilityDate:'2026-05-15', compatibilityFlags:['nodejs_compat'],
     d1Databases:['DB'],
     ...(fileScanner?{r2Buckets:['BUCKET'],serviceBindings:{CUSTOMER_HTTP_COURSE_SCANNER:fileScanner}}:{}),
-    bindings: accounts ? {ADP_LOCAL_QA:'1',SUPABASE_URL:'http://127.0.0.1:9009',SUPABASE_PUBLISHABLE_KEY:'test-fixture'} : {},
+    bindings: accounts ? {ADP_LOCAL_QA:'1',SUPABASE_URL:'http://127.0.0.1:9009',SUPABASE_PUBLISHABLE_KEY:'test-fixture',...(staging?{ADP_STAGING_INVITE_ONLY:'1',STAGING_INGRESS:'application'}:{})} : {},
     outboundService:async request=>{
       const url=new URL(request.url);
       if(!accounts||url.origin!=='http://127.0.0.1:9009') return new Response(null,{status:403});

@@ -6,6 +6,11 @@ const StagingContext=createContext(false);
 export const useStagingAccess=()=>useContext(StagingContext);
 type PreviewStorage=ReturnType<typeof createMemoryPreviewStorage>;
 const PreviewContext=createContext<PreviewStorage|null>(null);
+// RAM only. Keep the timer across a normal visibility revalidation without
+// preserving any workspace, credentials, or account records in browser storage.
+const FocusContinuityContext=createContext<PreviewStorage|null>(null);
+export const useStagingFocusContinuity=()=>useContext(FocusContinuityContext);
+
 export function usePreviewDocumentStorage(){
   const staging=useStagingAccess(),memory=useContext(PreviewContext);
   if(staging)return memory??undefined;
@@ -29,6 +34,8 @@ function Locked({retry,reason}:{retry:()=>void;reason:string}){
 function StagingGate({children}:{children:React.ReactNode}){
   const [state,setState]=useState<{allowed:boolean;epoch:number;reason:string;preview:PreviewStorage|null}>({allowed:false,epoch:0,reason:'locked',preview:null});
   const preview=useRef<PreviewStorage|null>(null);
+  const focusContinuity=useRef<PreviewStorage|null>(null);
+  if(!focusContinuity.current)focusContinuity.current=createMemoryPreviewStorage();
   const access=useRef<ReturnType<typeof createStagingAccess>|null>(null);
   useEffect(()=>{
     const root=document.documentElement;
@@ -45,6 +52,7 @@ function StagingGate({children}:{children:React.ReactNode}){
           el.style.setProperty('display','none','important');
         }
         preview.current?.close();preview.current=null;
+        if(reason==='denied'||reason==='session')focusContinuity.current?.clear();
         purge();
         setState({allowed:false,epoch,reason,preview:null});
         if(reason==='denied')try{localStorage.setItem('adp-staging-lock',String(Date.now()));}catch{}
@@ -91,7 +99,7 @@ function StagingGate({children}:{children:React.ReactNode}){
   },[state]);
   return <StagingContext.Provider value={true}>
     <style>{'html[data-adp-staging-locked="1"] body *{visibility:hidden!important}html[data-adp-staging-locked="1"] [data-adp-staging-lock],html[data-adp-staging-locked="1"] [data-adp-staging-lock] *{visibility:visible!important}'}</style>
-    {state.allowed?<React.Fragment key={state.epoch}><PreviewContext.Provider value={state.preview}><div data-adp-staging-workspace={state.epoch} style={{display:'contents'}}>{children}</div></PreviewContext.Provider></React.Fragment>:<Locked reason={state.reason} retry={()=>void access.current?.revalidate()}/>}
+    {state.allowed?<React.Fragment key={state.epoch}><PreviewContext.Provider value={state.preview}><FocusContinuityContext.Provider value={focusContinuity.current}><div data-adp-staging-workspace={state.epoch} style={{display:'contents'}}>{children}</div></FocusContinuityContext.Provider></PreviewContext.Provider></React.Fragment>:<Locked reason={state.reason} retry={()=>void access.current?.revalidate()}/>}
   </StagingContext.Provider>;
 }
 export function StagingAccessGate({enabled,children}:{enabled:boolean;children:React.ReactNode}){

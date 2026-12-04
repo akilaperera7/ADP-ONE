@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 process.chdir(root);
-const [revision, mode = "basic", ...extra] = process.argv.slice(2);
+const [revision, mode = "basic", focusOption, ...extra] = process.argv.slice(2);
+const focusAlerts = focusOption === '--focus-alerts';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-if (!/^[0-9a-f]{40}$/.test(revision ?? '') || extra.length || !['basic', 'access', 'application'].includes(mode) ||
+if (!/^[0-9a-f]{40}$/.test(revision ?? '') || extra.length || (focusOption !== undefined && (!focusAlerts || mode !== 'application')) || !['basic', 'access', 'application'].includes(mode) ||
     git('rev-parse', 'HEAD') !== revision || git('status', '--porcelain') ||
     readFileSync('dist/client/staging-revision.txt', 'utf8') !== revision + '\n') {
   throw new Error('Use a clean, revision-stamped checkout of the requested full Git SHA.');
@@ -60,12 +61,26 @@ const staging = {
     STAGING_INGRESS: mode,
   },
 };
+if (focusAlerts) {
+  staging.durable_objects = { bindings: [{ name: 'FOCUS_TIMER_ALARM', class_name: 'FocusTimerAlarm' }] };
+  staging.migrations = [{ tag: 'focus-alerts-v1', new_sqlite_classes: ['FocusTimerAlarm'] }];
+  staging.vars.FOCUS_ALERTS_ENABLED = '1';
+  copyFileSync('infra/cloudflare/focus-timer-alarm.mjs', dir + '/adp-focus-timer-alarm.mjs');
+}
 copyFileSync('infra/cloudflare/staging-access.mjs', dir + '/adp-staging-access.mjs');
 // Replace only the staged build artifact; production SW and its recovery remain unchanged.
 copyFileSync('infra/cloudflare/staging-sw.js', resolve(assets,'sw.js'));
 writeFileSync(dir + '/adp-staging-worker.mjs',
   'import application from ' + JSON.stringify('./' + basename(entry)) + ';\n' +
   'import { protectStaging } from "./adp-staging-access.mjs";\n' +
-  'export default protectStaging(application);\n');
+  (focusAlerts ?
+    'import { DurableObject } from "cloudflare:workers";\n' +
+    'import { createFocusTimerAlarm } from "./adp-focus-timer-alarm.mjs";\n' +
+    'export const FocusTimerAlarm = createFocusTimerAlarm(DurableObject, application);\n' : '') +
+  'const worker = protectStaging(application);\n' +
+  'export default { ...worker, fetch(request, env, ctx) {\n' +
+  '  if (/^\\/api\\/focus-alert-delivery\\/?$/.test(new URL(request.url).pathname)) return new Response(null, {status:404});\n' +
+  '  return worker.fetch(request, env, ctx);\n' +
+  '} };\n');
 writeFileSync(dir + '/wrangler.staging.json', JSON.stringify(staging, null, 2) + '\n');
 console.log('Prepared route-disabled dist/server/wrangler.staging.json.');
