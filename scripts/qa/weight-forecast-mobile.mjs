@@ -32,7 +32,7 @@ try{
  await page.goto(origin+'/#home');
  const card=page.locator('.fm-weight:visible');
  await card.getByText('No recent weigh-ins').waitFor();
- assert.equal(await card.locator('[data-weight-line=forecast]').count(),0);
+ assert.equal(await card.locator('[data-weight-line=trend]').count(),0);
  const save=async (collection,value)=>{
   const response=await serve('POST',{action:'save',collection,value});
   assert.equal(response.status,200,await response.clone().text());
@@ -43,30 +43,29 @@ try{
   await save('measurements',{id:'forecast-'+date,date,weight,bodyFat:null,waist:null,chest:null,arms:null,thighs:null,hips:null,notes:''});
  }
  await page.reload();
- await card.locator('[data-weight-line=forecast]').waitFor();
+ await card.locator('svg circle').first().waitFor();
  assert.equal(await card.locator('svg circle').count(),3);
  await card.click();
  await page.getByRole('heading',{name:'Body weight',exact:true}).waitFor();
- await page.getByText(/Trending toward goal/).waitFor();
  assert.equal(await page.getByRole('button',{name:'14 days',exact:true}).getAttribute('aria-pressed'),'true');
  for(const width of [320,390,402]){
   await page.setViewportSize({width,height:844});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
-  assert.equal(await page.locator('[data-weight-line=forecast]').isVisible(),true);
+  assert.equal(await page.locator('[data-weight-line=actual]').isVisible(),true);
  }
  await page.setViewportSize({width:390,height:844});
- await page.getByRole('button',{name:/Set weekly pace guide/}).click();
+ await page.getByRole('button',{name:/Set weekly trend/}).click();
  assert.equal(await page.getByLabel('Start date').inputValue(),'2026-11-20');
- assert.equal(await page.getByLabel('Loss pace').inputValue(),'1');
- await page.getByRole('button',{name:'Save pace guide'}).click();
- await page.locator('[data-weight-line=guide]').waitFor();
- await page.getByText('1 kg above guide on 4 Dec.',{exact:false}).waitFor();
- await page.reload();await page.locator('[data-weight-line=guide]').waitFor();
+ await page.getByRole('button',{name:'Save weekly trend'}).click();
+ await page.locator('[data-weight-line=trend]').waitFor();
+ await page.getByText('1 kg above trend on 4 Dec.',{exact:false}).waitFor();
+ await page.reload();await page.locator('[data-weight-line=trend]').waitFor();
+ assert.equal(await page.locator('.weight-plot svg polyline').count(),2);
  await page.evaluate(()=>window.scrollTo(0,0));
  if(process.env.ADP_SCREENSHOT)await page.screenshot({path:process.env.ADP_SCREENSHOT,fullPage:true,animations:'disabled'});
  await page.getByRole('button',{name:'7 days',exact:true}).click();
  assert.equal(await page.locator('.weight-plot svg circle').count(),2);
  const after=(await(await serve()).json()).data;
  assert.equal(after.measurements.length,3);assert.equal(after.targets.weight,75);assert.deepEqual(after.targets.weightPaceGuide,{startDate:'2026-11-20',kgPerWeek:1});
- console.log('PASS 320/390/402 mobile, Home entry, dashed forecast, no-data gate, seven-day display, unchanged stored records and goal.');
+ console.log('PASS 320/390/402 mobile, Home entry, single dashed fixed trend, no-data gate, seven-day display, unchanged stored records and goal.');
 }finally{await browser.close();await worker.dispose();}
