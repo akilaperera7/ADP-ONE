@@ -8,7 +8,8 @@ import {useFitness} from './store';
 import {Button,IconButton} from './common';
 import {FocusDraft,newFocus,elapsedFocus,focusSession,SUBJECTS} from '@/lib/fitness/academics';
 
-type FocusContextValue={draft:FocusDraft;remaining:number;change:(p:Partial<FocusDraft>)=>void;toggle:()=>void;reset:()=>void;finish:()=>void;retry:()=>void;pending:boolean;full:boolean;setFull:(v:boolean)=>void;popout:()=>void;supported:boolean;alertState:string};
+type FocusSetup=Pick<FocusDraft,'subject'|'topic'|'duration'>;
+type FocusContextValue={draft:FocusDraft;remaining:number;change:(p:Partial<FocusDraft>)=>void;start:(setup:FocusSetup)=>void;toggle:()=>void;reset:()=>void;finish:()=>void;retry:()=>void;pending:boolean;full:boolean;setFull:(v:boolean)=>void;popout:()=>void;supported:boolean;alertState:string};
 const FocusContext=createContext<FocusContextValue>(null!);
 const SAMPLE_DRAFT_KEY='adp-preview-focus-v1';
 function validDraft(d:any):d is FocusDraft {
@@ -88,20 +89,29 @@ export function FocusProvider({children}:{children:React.ReactNode}){
  useEffect(()=>()=>{pip?.close();},[pip]);
  useEffect(()=>{if(staging||key==='sample'||!ready||hydrated!==key)return;const sync=(e:StorageEvent)=>{if(e.key!==key||!e.newValue)return;try{const d=JSON.parse(e.newValue);if(validDraft(d))setDraft(d);}catch{}};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);},[key,ready,hydrated]);
  const change=(p:Partial<FocusDraft>)=>{if(usable)setDraft(d=>d.status==='idle'?{...d,...p}:d);};
+ const startRunning=(source:FocusDraft,at:number)=>{
+  const running:FocusDraft={...source,status:'running',anchor:at,startedAt:source.startedAt||at};
+  setDraft(running);
+  void sendDeadline('schedule',running,Math.round(at+(running.duration-running.elapsed)*1000));
+ };
+ const start=(setup:FocusSetup)=>{
+  if(!usable||draft.status!=='idle')return;
+  const at=Date.now();setNow(at);
+  startRunning({...draft,...setup,mode:'focus'},at);
+ };
  const toggle=()=>{
   if(!usable)return;
   const at=Date.now();setNow(at);
   if(draft.status==='running'){
    setDraft({...draft,elapsed:elapsedFocus(draft,at),anchor:null,status:'paused'});void sendDeadline('cancel',draft);
   }else if(draft.status==='idle'||draft.status==='paused'){
-   setDraft({...draft,status:'running',anchor:at,startedAt:draft.startedAt||at});
-   void sendDeadline('schedule',draft,Math.round(at+(draft.duration-draft.elapsed)*1000));
+   startRunning(draft,at);
   }
  };
  const reset=()=>{if(!usable||saving.current)return;if(draft.status!=='idle'&&!window.confirm('Discard this unsaved session and reset the timer?'))return;if(draft.status==='running'||draft.status==='paused')void sendDeadline('cancel',draft);setDraft(d=>d.id===draft.id?{...newFocus(d.mode==='break'?25:d.duration/60),subject:d.subject}:d);};
  const finish=()=>{if(!usable||saving.current)return;const at=Date.now();if(draft.status==='running'||draft.status==='paused'){void sendDeadline('cancel',draft);setDraft(d=>d.id===draft.id?{...d,elapsed:elapsedFocus(d,at),anchor:null,status:'complete',endedAt:at}:d);}};
  const popout=async()=>{if(staging||!('documentPictureInPicture' in window)){setFull(true);toast.info('Floating windows are unavailable here. Focus view is ready.');return;}try{const w=await (window as any).documentPictureInPicture.requestWindow({width:340,height:450});w.document.title='ADP · Focus';document.querySelectorAll('link[rel="stylesheet"],style').forEach(s=>w.document.head.append(s.cloneNode(true)));w.document.documentElement.className='dark pip-document';w.document.body.className='pip-body';w.addEventListener('pagehide',()=>setPip(null),{once:true});setPip(w);}catch{toast.info('The browser could not open a floating window. Try Focus view.');}};
- const value={draft,remaining:Math.max(0,Math.ceil(draft.duration-elapsedFocus(draft,now))),change,toggle,reset,finish,retry:()=>{if(usable&&!saving.current){attempted.current='';setRetryCount(v=>v+1);}},pending:draft.status==='complete',full,setFull,popout,supported,alertState};
+ const value={draft,remaining:Math.max(0,Math.ceil(draft.duration-elapsedFocus(draft,now))),change,start,toggle,reset,finish,retry:()=>{if(usable&&!saving.current){attempted.current='';setRetryCount(v=>v+1);}},pending:draft.status==='complete',full,setFull,popout,supported,alertState};
  return <FocusContext.Provider value={value}><div inert={full?true:undefined}>{children}</div>{full&&createPortal(<div className="focus-overlay" role="dialog" aria-modal="true" aria-label="Distraction-free focus view"><div className="focus-overlay-top"><span className="focus-wordmark"><img src="/favicon.svg" width="30" height="30" alt=""/>ADP <span>FOCUS SPACE</span></span><span className="mobile-focus-brand"><img src="/assets/brand/l-prism-dark.svg" width="36" height="36" alt=""/>ADP One</span><Button secondary onClick={()=>setFull(false)} autoFocus><Minimize2 size={16}/>Exit focus view</Button></div><div className="focus-overlay-center"><p className="eyebrow">ONE THING AT A TIME</p><h1>A little focus. A little further.</h1><FocusCard expanded/><p className="focus-help">The countdown catches up when you return to ADP One. {alertState}</p></div><MobileFocusView/></div>,document.body)}{pip&&createPortal(<FocusCard compact/>,pip.document.body)}</FocusContext.Provider>;
 }
 export function clock(seconds:number){return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;}
@@ -145,3 +155,4 @@ export function FocusDock(){
   {!f.pending&&<button type="button" className="one-focus-toggle" onClick={f.toggle} aria-label={f.draft.status==='running'?'Pause focus':'Resume focus'}>{f.draft.status==='running'?<Pause size={17}/>:<Play size={17}/>}</button>}
  </aside>;
 }
+

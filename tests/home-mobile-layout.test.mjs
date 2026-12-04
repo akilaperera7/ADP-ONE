@@ -1,12 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const css=readFileSync('app/figma-mobile.css','utf8');
-test('Home dynamic widgets retain narrow-screen containment rules',()=>{
- const scoped='.one-root[data-screen="home"] .fm-home ';
- for(const [selector,rule] of [['.fm-weight>span','min-width:0'],['.fm-weight>svg','max-width:42%'],['.fm-micros small','overflow-wrap:anywhere'],['.fm-context>button','flex:none']]){
-  const start=css.lastIndexOf(scoped+selector+' {');
-  assert.ok(start>=0,selector);
-  assert.ok(css.slice(start,css.indexOf('}',start)).includes(rule),selector+' '+rule);
- }
+const css=readFileSync('components/fitness/home-dashboard.module.css','utf8');
+test('Home keeps flexible content tracks beside the fixed nutrient and chart controls',()=>{
+ assert.match(css,/\.nutrition\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\) 72px 88px/);
+ assert.match(css,/@media \(max-width: 360px\)[\s\S]*?\.nutrition\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\) 66px 72px/);
+ assert.match(css,/\.weightChart\s*\{[^}]*min-width:\s*0/);
+ assert.match(css,/\.habitStrip\s*\{[^}]*overflow-x:\s*auto/);
 });
+

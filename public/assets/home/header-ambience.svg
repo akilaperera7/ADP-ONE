@@ -1,0 +1,40 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="390" height="185" viewBox="0 0 390 185" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="ADP One &#194;&#183; header ambience" clip-path="url(#clip0_0_455)">
+<path id="Vector" d="M390 0H0V185H390V0Z" fill="url(#paint0_radial_0_455)"/>
+<path id="Vector_2" d="M0 0H390V80C362 65 334 84 297 96C193 130 127 72 26 74L0 71V0Z" fill="url(#paint1_linear_0_455)"/>
+<path id="Vector_3" opacity="0.55" d="M0 32C56 25 58 54 119 75C209 106 276 94 328 63C355 47 375 46 390 52V89C358 77 343 97 301 110C186 145 111 83 29 80L0 79V32Z" fill="url(#paint2_linear_0_455)"/>
+<path id="Vector_4" d="M0 61C77 56 155 104 228 110C311 117 338 64 390 78" stroke="url(#paint3_linear_0_455)"/>
+<path id="Vector_5" opacity="0.58" d="M84 94C140 113 217 152 295 129C335 117 358 88 390 105" stroke-width="0.66" stroke="url(#paint4_linear_0_455)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_455" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(358.8 35.224) scale(366.6 194.768)">
+<stop stop-color="#214652" stop-opacity="0.85"/>
+<stop offset="0.44" stop-color="#143641" stop-opacity="0.64"/>
+<stop offset="0.76" stop-color="#152A36" stop-opacity="0.18"/>
+<stop offset="1" stop-color="#152A36" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="paint1_linear_0_455" x1="0" y1="0" x2="91.3124" y2="200.235" gradientUnits="userSpaceOnUse">
+<stop stop-color="#314350" stop-opacity="0.19"/>
+<stop offset="0.61" stop-color="#47727B" stop-opacity="0.08"/>
+<stop offset="1" stop-color="#518590" stop-opacity="0.28"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_455" x1="0" y1="30.9346" x2="68.0097" y2="208.268" gradientUnits="userSpaceOnUse">
+<stop stop-color="#314350" stop-opacity="0.19"/>
+<stop offset="0.61" stop-color="#47727B" stop-opacity="0.08"/>
+<stop offset="1" stop-color="#518590" stop-opacity="0.28"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_455" x1="0" y1="60.6356" x2="390" y2="60.6356" gradientUnits="userSpaceOnUse">
+<stop stop-color="#619EA7" stop-opacity="0"/>
+<stop offset="0.55" stop-color="#619EA7" stop-opacity="0.1"/>
+<stop offset="1" stop-color="#83BAC1" stop-opacity="0.35"/>
+</linearGradient>
+<linearGradient id="paint4_linear_0_455" x1="84" y1="94" x2="390" y2="94" gradientUnits="userSpaceOnUse">
+<stop stop-color="#619EA7" stop-opacity="0"/>
+<stop offset="0.55" stop-color="#619EA7" stop-opacity="0.1"/>
+<stop offset="1" stop-color="#83BAC1" stop-opacity="0.35"/>
+</linearGradient>
+<clipPath id="clip0_0_455">
+<rect width="390" height="185" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -682,3 +682,24 @@ html.light :is(.adp-detail-surface,.finance-detail-screen) {
  .one-root .one-focus-dock{right:16px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 76px)}
  .one-root:has(.one-focus-dock) .one-content{padding-bottom:calc(max(20px,env(safe-area-inset-bottom)) + 136px)!important}
 }
+
+@media (max-width:767px) {
+ .one-root[data-screen="home"] .one-content {
+   padding: max(26px, env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom)) !important;
+ }
+ html.dark .one-root[data-screen="home"] {
+   background: #10141b url('/assets/home/header-ambience.svg') center top / min(390px, 100%) 185px no-repeat !important;
+ }
+ .one-root[data-screen="home"] .v2-brandbar {height:36px;min-height:36px;margin-bottom:5px!important}
+ .one-root[data-screen="home"] .v2-brandbar>button strong {font-weight:650!important}
+ html.dark .one-root[data-screen="home"] .v2-brandbar>button .brand-one {color:inherit}
+ .one-root[data-screen="home"] .v2-brandbar>div button[aria-label="Settings"] {
+   width:36px;height:36px;min-height:36px;border-radius:11px;
+ }
+ .one-root[data-screen="home"] .fm-home[data-figma-node="2:220"] {gap:10px}
+}
+.one-food-details {scroll-margin-top:calc(10px + env(safe-area-inset-top))}
+html.light .one-food-page .one-food-details {background:#eff6fa;color:#192e40;border-color:#aec3d1}
+html.light .one-food-page .one-food-details :is(summary, .one-food-nutrient-list strong) {color:#192e40}
+html.light .one-food-page .one-food-details :is(p, .one-food-nutrient-list span) {color:#405c71}
+

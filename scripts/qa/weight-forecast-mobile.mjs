@@ -23,6 +23,7 @@ await page.route('**/*',async route=>{
   const responseHeaders=Object.fromEntries(r.headers);
   delete responseHeaders['content-encoding'];delete responseHeaders['content-length'];
   responseHeaders['x-adp-staging-ingress']='accepted';
+  responseHeaders['x-adp-staging-account']='account:'+owner;
   return await route.fulfill({status:r.status,headers:responseHeaders,body:Buffer.from(await r.arrayBuffer())});
  }catch(e){if(!String(e).match(/closed|disposed|intercept|canceled/i))console.error(e.message);}
 });
@@ -30,7 +31,7 @@ try{
  const today='2026-12-04';
  await page.clock.install({time:new Date(today+'T12:00:00Z')});
  await page.goto(origin+'/#home');
- const card=page.locator('.fm-weight:visible');
+ const card=page.getByRole('button',{name:/^Body weight/});
  await card.getByText('No recent weigh-ins').waitFor();
  assert.equal(await card.locator('[data-weight-line=trend]').count(),0);
  const save=async (collection,value)=>{
@@ -69,3 +70,4 @@ try{
  assert.equal(after.measurements.length,3);assert.equal(after.targets.weight,75);assert.deepEqual(after.targets.weightPaceGuide,{startDate:'2026-11-20',kgPerWeek:1});
  console.log('PASS 320/390/402 mobile, Home entry, single dashed fixed trend, no-data gate, seven-day display, unchanged stored records and goal.');
 }finally{await browser.close();await worker.dispose();}
+
