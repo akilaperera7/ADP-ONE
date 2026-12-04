@@ -502,3 +502,22 @@ Local evidence: container still cannot resolve github.com; complete authenticate
 ### 2026-12-04 — Use the fixed slope as the weight trend
 - Owner clarified: exactly −1 kg/week should be the dashed trend itself, not a third line. This revision removes the fitted estimate and shows recorded weights plus the optional fixed trend. Nov 20 is the default selected start on Dec 4; the chosen date is fixed when saved. No profile or production change made.
 - Build, typecheck, 184 unit/contract tests and Chromium across 320/390/402 px passed. Test confirms the dashboard shows only the recorded and fixed-trend lines, and weekly slope derives from a real starting weigh-in rather than subsequent readings.
+
+
+### 2026-12-04 23:04 Europe/Rome — Mobile Home dashboard
+- Implemented and locally verified the owner-approved mobile Home design on `feat/home-dashboard-design`.
+- Base `022538ff44aef8c852a513c750f42f8af076933b` was read from the live staging revision marker. Implementation commit `297b02785630cf6a4b0171227f34a44508574e3d`.
+- Added the agenda’s Focus and Calendar actions, the nutrient breakdown shortcut, the 11 January 2027 prep deadline and balanced exam rows, and data-backed weight and habit cards.
+- Preserved Home widget preferences, the existing dock, nutrition tracking, the focus-alert provider and the fixed weight-pace guide. No database or infrastructure changes.
+- Diff covers Home and its styles, existing shell and Nutrition route, focus timer start action, weight plot, Figma assets, and focused QA selectors.
+- Design nodes `2:220`, `2:966`, and `19:342` in [the approved design](https://www.figma.com/design/GkGYIqJ4KJE1Fn6R5bYHpJ?node-id=2-220).
+- Passed pinned dependency install, TypeScript, seven focused tests, Vinext production build, and the synthetic browser journey at 320, 390 and 402 px in dark and light mode.
+- Confirmed the real nutrient breakdown opens expanded, Reschedule opens the event editor, a 45-minute Electronics block starts the existing focus timer, and the fixed weight pace and saved weights pass the existing regression. [Synthetic screenshot](https://chatgpt.com/library?file_id=libfile_f2a2fc5be2308191ab04f62db1503b90&account_id=personal)
+- Candidate is for review before release. Browser emulation evidence is available. Physical iPhone Safari acceptance remains pending.
+
+### 2026-12-04 23:26 Europe/Rome — Home dashboard staging deployment
+
+- Deployed verified Git commit `a4694faf9bdc3262c31f772a0d84e25974cd8d8c` from PR #50 to [ADP One staging](https://adp-one-staging.chatackhiieng.workers.dev). Previous revision `022538ff44aef8c852a513c750f42f8af076933b` remains available for rollback as Worker version `f7e50bd6-8dff-4c8c-8a89-66b90f4ce56f`.
+- Cloudflare deployment `f94290f2-d8f4-433b-9698-8b0a51997950` serves Worker version `14be4f24-a5ac-429c-8ea7-acc9d07326f3` at 100%. The deployment used the existing invite-only application sign-in policy. All 13 reported bindings matched and no database migrations ran. The generated Vinext asset header applies to content-hashed files internally. Staging continues to return private, no-store responses.
+- Rebuilt the exact revision and passed TypeScript, the production build and the pinned Wrangler upload dry run. Built staging passed synthetic Chromium checks at 320, 390 and 402 px in both themes, including the expanded nutrient breakdown, agenda controls and the fixed weight trend. The live revision marker and six deployed asset hashes matched the build. The live shell returned HTTP 200 and anonymous access to the fitness API returned HTTP 401. Physical iPhone Safari acceptance remains pending.
+- This entry records the deployment only. The files and design nodes from the implementation are listed in the preceding entry. [Synthetic screenshot](https://chatgpt.com/library?file_id=libfile_f2a2fc5be2308191ab04f62db1503b90&account_id=personal)
