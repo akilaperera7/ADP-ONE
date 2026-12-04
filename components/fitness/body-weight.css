@@ -27,3 +27,8 @@
   .one-root .fm-weight-detail .weight-heading h2 { font-size:16px!important; font-weight:600!important; }
   .one-root .fm-weight-detail .weight-log { min-height:44px; border-radius:22px; }
 }
+.weight-chart-dates,.weight-chart-key { display:flex; flex-wrap:wrap; gap:5px 14px; color:var(--fm-muted); font-size:11px; }
+.weight-chart-dates { justify-content:space-between; }
+.weight-chart-key span::before { content:""; display:inline-block; width:15px; border-top:2px solid var(--fm-cyan); margin:0 6px 3px 0; }
+.weight-chart-key span+span::before { border-top:2px dashed var(--fm-muted); }
+.weight-forecast-note { margin:0; color:var(--fm-muted); font-size:12px; }

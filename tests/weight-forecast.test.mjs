@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createRequire} from 'node:module';
+import ts from 'typescript';
+const root=mkdtempSync(join(tmpdir(),'adp-weight-'));
+writeFileSync(join(root,'package.json'),'{"type":"commonjs"}');
+for(const name of ['model','weight-forecast'])writeFileSync(join(root,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
+const require=createRequire(join(root,'index.js'));
+const {dailyWeights,weightChart,weightForecast}=require('./weight-forecast.js');
+const today='2026-12-04';
+const records=(rows)=>rows.map(([date,weight],i)=>({id:String(i),date,weight}));
+const example=dailyWeights(records([['2026-11-20',93],['2026-11-27',92.5],[today,92]]),today);
+test('forecast starts exactly fourteen calendar days earlier and remains distinct from readings',()=>{
+ const plot=weightChart(example,today,'2026-11-20',true,75);
+ assert.equal(plot.forecast.from,'2026-11-20');
+ assert.equal(plot.forecast.future,'2026-12-18');
+ assert.equal(plot.forecast.estimated[2].weight,91);
+ assert.equal(plot.forecast.direction,'Trending toward goal');
+ assert.equal(plot.actual.length,3);assert.equal(plot.actual.at(-1).date,today);
+ assert.ok(plot.actual.every(p=>p.xy[0]<=plot.todayX));
+ assert.ok(plot.estimated.at(-1)[0]>plot.todayX);
+});
+test('recent multi-day records are required, not duplicated days or invented points',()=>{
+ const input=dailyWeights(records([[today,90],[today,94],[today,95],['2026-12-05',120],['2026-11-22',null]]),today);
+ assert.deepEqual(input,[{date:today,weight:94}]);assert.equal(weightForecast(input,today,75),null);
+ assert.equal(weightForecast(example,'2026-12-12',75),null);
+ const short=dailyWeights(records([['2026-11-24',93],['2026-11-27',92.5],[today,92]]),today);
+ assert.equal(weightForecast(short,today,75).from,'2026-11-24');
+});
+test('seven-day display clips the estimate into the viewport; missing goal does not invent one',()=>{
+ const plot=weightChart(example,today,'2026-11-27',true,null);
+ assert.equal(plot.estimated[0][0],4);
+ assert.equal(plot.forecast.direction,null);
+ assert.equal(weightForecast(example,today,100).direction,'Trending away from goal');
+ assert.equal(weightChart([],today,'2026-11-20',true,75).actual.length,0);
+});
+test.after(()=>rmSync(root,{recursive:true,force:true}));
