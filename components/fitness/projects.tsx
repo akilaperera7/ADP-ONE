@@ -8,7 +8,8 @@ export default function Projects(){
  const {account,data}=useFitness(),owner=account?.id;
  const [projects,setProjects]=useState<Project[]>([]),[draft,setDraft]=useState<Project|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false);
  useEffect(()=>{if(!owner)return;const abort=new AbortController();
- fetch('/api/projects',{headers:{'X-ADP-Expected-Account':owner},signal:abort.signal,cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Could not load projects.');setProjects(projectSchema.array().parse(((await r.json()) as {projects:unknown}).projects));}).catch(e=>{if(!abort.signal.aborted)setMessage(e.message);});
+ const selected=new URLSearchParams(location.hash.split('?')[1]||'').get('project');
+ fetch('/api/projects',{headers:{'X-ADP-Expected-Account':owner},signal:abort.signal,cache:'no-store'}).then(async r=>{if(!r.ok)throw Error('Could not load projects.');const items=projectSchema.array().parse(((await r.json()) as {projects:unknown}).projects);if(!abort.signal.aborted){setProjects(items);if(selected)setDraft(items.find(p=>p.id===selected)??null);}}).catch(e=>{if(!abort.signal.aborted)setMessage(e.message);});
  return ()=>abort.abort();},[owner]);
  function open(p:Project|null){setDraft(p);setDirty(false);setMessage('');}
  function edit(changes:Partial<Project>){if(draft){setDraft({...draft,...changes});setDirty(true);}}

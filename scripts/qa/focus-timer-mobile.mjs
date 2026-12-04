@@ -93,6 +93,7 @@ try{
  await page.getByRole('button',{name:'Study timer',exact:true}).click();
  await focus.getByRole('button',{name:'Start',exact:true}).click();
  await page.getByRole('button',{name:'Exit focus view'}).click();
+ await nav.getByRole('button',{name:'Calendar'}).click();
  await bar.waitFor();
  await setHidden(true);await page.locator('[data-adp-staging-lock=true]').waitFor();
  owner='fixture-b';

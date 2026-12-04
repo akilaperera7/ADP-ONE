@@ -631,10 +631,10 @@ async function runJourneys(){
     await capture('calendar-'+mode.toLowerCase());
   }
   await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Academics'}).click();
-  await page.locator('.fm-week').getByRole('button',{name:day(),exact:true}).click();
-  await page.getByText('00:00–01:15 · '+event.title,{exact:true}).waitFor();
+  const academicRepeat=page.locator('.ac-plan').filter({hasText:event.title});
+  await academicRepeat.waitFor();assert.match(await academicRepeat.innerText(),/00:00.*01:15/s);
   console.log('PASS repeated overnight continuation in Home, Calendar Day and Academics');
-  await page.locator('.fm-course-row').filter({hasText:event.subject}).click();
+  await page.locator('.ac-course').filter({hasText:event.subject}).click();
   await page.getByRole('button',{name:'Details',exact:true}).click();await page.locator('input[name=goal]').fill('240');
   await page.getByRole('button',{name:'Save course details'}).click();
   await page.getByText('Saved',{exact:true}).first().waitFor();

@@ -271,7 +271,7 @@ def mobile_journeys(page, context):
         group.get_by_role('button', name=tab, exact=True).tap()
         capture_layout(page, 'tracker-' + tab.lower())
     navigate('Home', 'home', '.fm-actions')
-    navigate('Academics', 'academics', '.fm-study-pair')
+    navigate('Academics', 'academics', '.ac-focus')
     expect(page.get_by_role('button', name='Study timer', exact=True)).to_be_visible()
     navigate('Financials', 'financials', '.fm-finance')
     navigate('Training', 'training', '.fm-training')
