@@ -1,0 +1,1 @@
+ALTER TABLE `nutrition_targets` ADD `weight_pace_guide` text;

@@ -9,7 +9,7 @@ const root=mkdtempSync(join(tmpdir(),'adp-weight-'));
 writeFileSync(join(root,'package.json'),'{"type":"commonjs"}');
 for(const name of ['model','weight-forecast'])writeFileSync(join(root,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 const require=createRequire(join(root,'index.js'));
-const {dailyWeights,weightChart,weightForecast}=require('./weight-forecast.js');
+const {dailyWeights,weightChart,weightForecast,weightPaceGuide}=require('./weight-forecast.js');
 const today='2026-12-04';
 const records=(rows)=>rows.map(([date,weight],i)=>({id:String(i),date,weight}));
 const example=dailyWeights(records([['2026-11-20',93],['2026-11-27',92.5],[today,92]]),today);
@@ -36,5 +36,16 @@ test('seven-day display clips the estimate into the viewport; missing goal does 
  assert.equal(plot.forecast.direction,null);
  assert.equal(weightForecast(example,today,100).direction,'Trending away from goal');
  assert.equal(weightChart([],today,'2026-11-20',true,75).actual.length,0);
+});
+test('one kg per week stays a separate planning guide at exactly two kg by day 14',()=>{
+ const plan={startDate:'2026-11-20',kgPerWeek:1};
+ const plot=weightChart(example,today,'2026-11-20',true,75,320,100,plan);
+ assert.equal(plot.guide.anchor.weight,93);
+ assert.equal(plot.guide.delta,1);
+ assert.equal(plot.guide.series.at(-1).weight,89);
+ assert.equal(plot.forecast.estimated.at(-1).weight,91);
+ assert.equal(weightPaceGuide(example,today,'2026-11-20','2026-12-18',92,plan).series.at(-1).weight,92);
+ assert.equal(weightPaceGuide([],today,'2026-11-20','2026-12-18',75,plan),null);
+ assert.equal(weightPaceGuide(example,today,'2026-11-20','2026-12-18',75,{...plan,kgPerWeek:2}),null);
 });
 test.after(()=>rmSync(root,{recursive:true,force:true}));

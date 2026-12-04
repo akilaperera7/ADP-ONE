@@ -55,10 +55,18 @@ try{
   assert.equal(await page.locator('[data-weight-line=forecast]').isVisible(),true);
  }
  await page.setViewportSize({width:390,height:844});
+ await page.getByRole('button',{name:/Set weekly pace guide/}).click();
+ assert.equal(await page.getByLabel('Start date').inputValue(),'2026-11-20');
+ assert.equal(await page.getByLabel('Loss pace').inputValue(),'1');
+ await page.getByRole('button',{name:'Save pace guide'}).click();
+ await page.locator('[data-weight-line=guide]').waitFor();
+ await page.getByText('1 kg above guide on 4 Dec.',{exact:false}).waitFor();
+ await page.reload();await page.locator('[data-weight-line=guide]').waitFor();
+ await page.evaluate(()=>window.scrollTo(0,0));
  if(process.env.ADP_SCREENSHOT)await page.screenshot({path:process.env.ADP_SCREENSHOT,fullPage:true,animations:'disabled'});
  await page.getByRole('button',{name:'7 days',exact:true}).click();
  assert.equal(await page.locator('.weight-plot svg circle').count(),2);
  const after=(await(await serve()).json()).data;
- assert.equal(after.measurements.length,3);assert.equal(after.targets.weight,75);
+ assert.equal(after.measurements.length,3);assert.equal(after.targets.weight,75);assert.deepEqual(after.targets.weightPaceGuide,{startDate:'2026-11-20',kgPerWeek:1});
  console.log('PASS 320/390/402 mobile, Home entry, dashed forecast, no-data gate, seven-day display, unchanged stored records and goal.');
 }finally{await browser.close();await worker.dispose();}
