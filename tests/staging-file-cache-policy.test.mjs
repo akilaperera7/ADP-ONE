@@ -17,7 +17,7 @@ test('staging PDF policy hides ready metadata and denies all writes/downloads wi
   const env={ADP_STAGING_INVITE_ONLY:'1',DB:{prepare(query){queries++;return {bind(...values){return {first:async()=>sql.prepare(query).get(...values),all:async()=>({results:sql.prepare(query).all(...values)})};}};}}};
   const authenticate=async request=>({cookies:[],user:request.headers.get('X-Fixture-Owner')?{id:request.headers.get('X-Fixture-Owner')}:null});
   class AppError extends Error{constructor(message,status=400){super(message);this.status=status;}}
-  const code=readFileSync(new URL('../lib/fitness/private-files.ts',import.meta.url),'utf8').replace(/^import .*\n/gm,'').replace(/^export /gm,'');
+  const code=readFileSync(new URL('../lib/fitness/private-files.ts',import.meta.url),'utf8').replace(/^import .*\r?\n/gm,'').replace(/^export /gm,'');
   const files=new Function('env','authenticate','changedAccount','checkOrigin','jsonResponse','AppError',stripTypeScriptTypes(code)+'\nreturn files;')(env,authenticate,()=>undefined,()=>{},(body,status)=>Response.json(body,{status}),AppError);
   const call=(owner,method='GET',body)=>new Request('https://fixture.example.test/api/course-uploads?subject=fixture',{method,headers:{...(owner?{'X-Fixture-Owner':owner}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
   assert.equal((await files(call(null))).status,401);

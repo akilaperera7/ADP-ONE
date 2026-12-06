@@ -514,3 +514,10 @@ Local evidence: container still cannot resolve github.com; complete authenticate
 - Passed pinned dependency install, TypeScript, seven focused tests, Vinext production build, and the synthetic browser journey at 320, 390 and 402 px in dark and light mode.
 - Confirmed the real nutrient breakdown opens expanded, Reschedule opens the event editor, a 45-minute Electronics block starts the existing focus timer, and the fixed weight pace and saved weights pass the existing regression. [Synthetic screenshot](https://chatgpt.com/library?file_id=libfile_f2a2fc5be2308191ab04f62db1503b90&account_id=personal)
 - Candidate is for review before release. Browser emulation evidence is available. Physical iPhone Safari acceptance remains pending.
+
+### 2026-12-06 UTC - Academics dashboard upgrade
+- Base: verified live Worker revision `a4694faf9bdc3262c31f772a0d84e25974cd8d8c`. Built on an isolated branch; develop was 185 commits behind the public revision marker.
+- Scope: compact Academics dashboard and subpages (Figma nodes 7:345, 10:1076, 16:1552, settings 7:1236 and owner-approved Academics prototype). Finals strip, Pulse timer and duration wheel, timer-only study goals and subject breakdown, compact exams and deadlines, account-backed project statuses, and subject settings.
+- No live data or database schema changes. The optional manual plan, selected subject, goal and hidden-subject preferences are device-local and account-scoped. No automatic ChatGPT sync. Course data, existing timer alert provider, and project/academic records are retained.
+- TypeScript, Vinext build, 176 passing regression tests (8 skipped), synthetic Chromium at 320/390/402 px and two disposable identities, Worker and private-file checks passed. Physical Safari and physical lock-screen delivery are not verified.
+- Release target: existing adp-one-staging Worker only; verify exact stamped commit and bindings, keep active version for rollback, and verify anonymous API stays private. No CI or live database writes required.

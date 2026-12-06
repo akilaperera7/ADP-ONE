@@ -1,4 +1,6 @@
 'use client';
+import {PulseDial} from './pulse-dial';
+import {FocusMinuteWheel} from './focus-minute-wheel';
 import {useStagingAccess,useStagingFocusContinuity} from './staging-access-gate';
 import React,{createContext,useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
@@ -118,6 +120,7 @@ export function clock(seconds:number){return `${String(Math.floor(seconds/60)).p
 /** Phone layout for the same provider state; no second timer or persistence path. */
 function MobileFocusView(){
  const f=useFocus();const listId=React.useId();const active=f.draft.status!=='idle';
+ const [wheel,setWheel]=React.useState(false);
  const ratio=Math.max(0,Math.min(1,f.remaining/Math.max(1,f.draft.duration)));
  return <div className="mobile-focus-view" data-figma-node={f.draft.status==='running'?'29:2792':'16:1552'}>
   <header><h1>Focus timer</h1><p>Study in focused blocks</p></header>
@@ -128,12 +131,14 @@ function MobileFocusView(){
    <label>Topic<input aria-label="Study topic" placeholder="What are you working on?" value={f.draft.topic} disabled={active} maxLength={2000} onChange={e=>f.change({topic:e.target.value})}/></label>
   </section>
   <section className="mobile-focus-panel mobile-focus-clock" aria-label="Timer">
-   <div className="mobile-focus-dial"><svg viewBox="0 0 210 210" aria-hidden="true"><circle cx="105" cy="105" r="97" stroke="var(--mobile-focus-track)" strokeWidth="8" fill="none"/>{ratio>0&&<circle cx="105" cy="105" r="97" stroke="#72dfdc" strokeWidth="8" fill="none" strokeLinecap="round" pathLength="100" strokeDasharray={`${ratio*100} ${100-ratio*100}`} transform="rotate(-90 105 105)"/>}</svg><strong aria-label={`${f.remaining} seconds remaining`}>{clock(f.remaining)}</strong></div>
+   <div className="mobile-focus-dial"><PulseDial ratio={ratio} paused={f.draft.status==='paused'}/><strong aria-label={String(f.remaining)+' seconds remaining'}>{clock(f.remaining)}</strong></div>
    <p>{f.pending?'Waiting for save confirmation':f.draft.status==='paused'?'Paused':f.draft.mode==='break'?'Break session':'Focus session'}</p>
    <div className="mobile-focus-actions">{f.pending?<Button onClick={f.retry}>Retry save</Button>:<Button onClick={f.toggle} disabled={!f.draft.subject.trim()}>{f.draft.status==='running'?'Pause':f.draft.status==='paused'?'Resume':'Start'}</Button>}<Button secondary onClick={f.reset}>Reset</Button></div>
   </section>
   <section className="mobile-focus-panel mobile-focus-options" aria-label="Session options">
    <label>Session length<span><input type="number" aria-label="Session length in minutes" min="1" max="120" value={Math.round(f.draft.duration/60)} disabled={active} onChange={e=>{const m=Number(e.target.value);if(m>=1&&m<=120)f.change({duration:Math.round(m)*60});}}/> min</span></label>
+   <button type="button" className="mobile-focus-wheel-toggle" disabled={active} aria-expanded={wheel&&!active} onClick={()=>setWheel(v=>!v)}>{wheel&&!active?'Hide minute wheel':'Scroll to choose minutes'}</button>
+   {wheel&&!active&&<FocusMinuteWheel minutes={Math.round(f.draft.duration/60)} onChange={minutes=>f.change({duration:minutes*60})}/>}
    <div className="mobile-focus-modes" aria-label="Timer mode">{[{label:'Focus',min:25,mode:'focus'},{label:'Deep work',min:50,mode:'focus'},{label:'Break',min:5,mode:'break'}].map(v=><button type="button" key={v.label} disabled={active} aria-pressed={f.draft.duration===v.min*60&&f.draft.mode===v.mode} onClick={()=>f.change({duration:v.min*60,mode:v.mode as 'focus'|'break'})}>{v.label}</button>)}</div>
    <p>{f.draft.mode==='break'?'Breaks are not counted as study time.':'Completed focus time is added to your study log.'}</p>
   </section>
