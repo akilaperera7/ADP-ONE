@@ -533,3 +533,8 @@ Local evidence: container still cannot resolve github.com; complete authenticate
 - Ports the exact task-first layout, grid, gradients, Finals strip, engineering glyphs, study chart, readiness rows, exam/date chips, deadline list and project status styling into the actual mobile app. The existing app chrome and desktop layout remain unchanged.
 - Countdown setup, review, subject, study detail, exams and agenda use the prototype's inset frost treatment based on Figma 93:3504 and 93:3476. Countdown uses the existing timer, including the no-log Timer only option. No schema, auth, hosting, or user data changes. ChatGPT sync remains unavailable and labeled.
 - Checks: TypeScript, Vinext build, 176 passing regression tests (8 skipped), synthetic iPhone-width browser checks at 320, 390 and 402 px and separate synthetic account. Native iPhone Safari not tested.
+
+### 2026-12-06 UTC - Academics prototype fidelity live
+- Deployed exact source 8c3231c22f3245b488a88154510f681b0301795b to existing adp-one-staging Worker. Deployment 17b12f09-7df2-4c6a-81d9-67264529d097 serves 100% on version 7a2b8e37-577d-4247-9db1-bcd66fbf13b7. Rollback: 4cbecf53-7f90-4034-821d-0470ded50fe3.
+- Kept 13 versioned binding identities and runtime settings. Packaged Worker checks passed 100 protected-request cases. No migration, live data write or hosting plan change.
+- Verified live HTTPS 200, exact source revision marker, matching design JS/CSS SHA-256, and 401 for anonymous fitness, courses and projects. This docs-only follow-up is not a second release.
