@@ -521,3 +521,9 @@ Local evidence: container still cannot resolve github.com; complete authenticate
 - No live data or database schema changes. The optional manual plan, selected subject, goal and hidden-subject preferences are device-local and account-scoped. No automatic ChatGPT sync. Course data, existing timer alert provider, and project/academic records are retained.
 - TypeScript, Vinext build, 176 passing regression tests (8 skipped), synthetic Chromium at 320/390/402 px and two disposable identities, Worker and private-file checks passed. Physical Safari and physical lock-screen delivery are not verified.
 - Release target: existing adp-one-staging Worker only; verify exact stamped commit and bindings, keep active version for rollback, and verify anonymous API stays private. No CI or live database writes required.
+
+### 2026-12-06 UTC - Academics live release
+- Exact published source revision 592cb5e8193e59925a56a05fb05dd52fcbda727d on adp-one-staging. Deployment b7e6103c-4c6d-4637-9a33-1741c2cd7803 serves 100% on version 4cbecf53-7f90-4034-821d-0470ded50fe3; rollback version 14be4f24-a5ac-429c-8ea7-acc9d07326f3.
+- Same 13 versioned bindings and runtime settings verified before promotion. No live database writes or migrations; existing authentication and access model retained.
+- Source branch preserved privately in GitHub. Live HTTPS returned app 200, exact revision marker, exact Academics JS/CSS SHA-256, and 401 for anonymous fitness, courses and projects. Packaged Worker matrix passed 100 synthetic account-mismatch requests under Node 24. Physical iPhone lock-screen alert and sound still not separately verified.
+- URL: https://adp-one-staging.chatackhiieng.workers.dev/#academics. This log is a docs-only follow-up, not a second release.
