@@ -10,7 +10,7 @@ import {useFitness} from './store';
 import {Button,IconButton} from './common';
 import {FocusDraft,newFocus,elapsedFocus,focusSession,SUBJECTS} from '@/lib/fitness/academics';
 
-type FocusSetup=Pick<FocusDraft,'subject'|'topic'|'duration'>;
+type FocusSetup=Pick<FocusDraft,'subject'|'topic'|'duration'>&{mode?:FocusDraft['mode']};
 type FocusContextValue={draft:FocusDraft;remaining:number;change:(p:Partial<FocusDraft>)=>void;start:(setup:FocusSetup)=>void;toggle:()=>void;reset:()=>void;finish:()=>void;retry:()=>void;pending:boolean;full:boolean;setFull:(v:boolean)=>void;popout:()=>void;supported:boolean;alertState:string};
 const FocusContext=createContext<FocusContextValue>(null!);
 const SAMPLE_DRAFT_KEY='adp-preview-focus-v1';
@@ -99,7 +99,7 @@ export function FocusProvider({children}:{children:React.ReactNode}){
  const start=(setup:FocusSetup)=>{
   if(!usable||draft.status!=='idle')return;
   const at=Date.now();setNow(at);
-  startRunning({...draft,...setup,mode:'focus'},at);
+  startRunning({...draft,...setup,mode:setup.mode??'focus'},at);
  };
  const toggle=()=>{
   if(!usable)return;

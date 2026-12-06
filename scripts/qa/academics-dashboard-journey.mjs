@@ -18,7 +18,7 @@ async function api(path,body,id=owner){
 const writeFitness=(collection,value)=>api('fitness',{action:'save',collection,value,expectedOwner:owner});
 const assetTypes={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.webmanifest':'application/manifest+json'};
 async function fixturePage(width,identity,colorScheme){
- const context=await browser.newContext({viewport:{width,height:844},timezoneId:'Europe/Rome',colorScheme,serviceWorkers:'block'});
+ const context=await browser.newContext({viewport:{width,height:width===402?874:844},timezoneId:'Europe/Rome',colorScheme,serviceWorkers:'block'});
  const page=await context.newPage();page.setDefaultTimeout(7500);
  await context.route('**/*',async route=>{
   const req=route.request(),url=new URL(req.url());
@@ -34,22 +34,28 @@ async function fixturePage(width,identity,colorScheme){
 }
 let fixtureAccount;
 try{
- await api('courses',{subject,revision:0,notes:'',topics:[],resources:[]});
+ for(const name of [subject,'Modeling and Simulations','Machine Design','Electronics'])await api('courses',{subject:name,revision:0,notes:'',topics:[],resources:[]});
+ const dayAfter=n=>new Date(Date.parse(date+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+ for(const [name,n] of [['Modeling and Simulations',14],['Machine Design',19]])await writeFitness('studyEvents',{id:crypto.randomUUID(),title:name+' exam',subject:name,date:dayAfter(n),startTime:'10:00',endTime:'12:00',kind:'Exam',repeat:'none',repeatUntil:'',notes:''});
+ for(const [i,minutes] of [85,115,55,120,75,105].entries()){const back=6-i;await writeFitness('studySessions',{id:crypto.randomUUID(),subject:'Modeling and Simulations',topic:'Sample session',date:dayAfter(-back),seconds:minutes*60,startedAt:Date.now()-back*86400000-minutes*60000-50000,finishedAt:Date.now()-back*86400000-50000,source:'timer'});}
  await api('projects',{action:'save',expectedOwner:owner,value:{id:crypto.randomUUID(),revision:0,title:'Fixture engineering project',description:'',dueDate:null,status:'active',milestones:[],cards:[],links:[]}});
  for(const source of ['timer','manual'])await writeFitness('studySessions',{id:crypto.randomUUID(),subject,topic:source,date,seconds:3600,startedAt:Date.now()-3650000,finishedAt:Date.now()-50000,source});
  for(const title of ['Lab submission','Exam registration'])await writeFitness('academicTasks',{id:crypto.randomUUID(),title,subject,dueDate:date,priority:'High',completed:false,createdAt:Date.now()});
  for(const [width,theme] of [[320,'dark'],[390,'dark'],[402,'light']]){
   fixtureAccount=await fixturePage(width,owner,theme);
   const {context,page}=fixtureAccount;
+  if(width===402){const previous=await api('fitness');const lab=previous.data.academicTasks.find(t=>t.title==='Lab submission');if(lab?.completed)await writeFitness('academicTasks',{...lab,completed:false,dueDate:dayAfter(1)});}
+  if(width===402)await page.addInitScript(({key,days})=>{const make=(titles,done)=>titles.map((title,i)=>({id:crypto.randomUUID(),title,done:i<done}));localStorage.setItem(key,JSON.stringify({goals:Object.fromEntries(days.map((date,i)=>[date,[120,150,90,120,90,130,100][i]])),activePlanSubject:'Modeling and Simulations',hidden:[],plans:{'Modeling and Simulations':{copiedAt:Date.now(),tasks:make(['Identify poles','Compare damping ratios','Review stability margins','Check eigenvalues','Derive state equations','Plot step response','State-space damping response','Check steady state','Create revision sheet','Solve exam exercise'],6)},'Machine Design':{copiedAt:Date.now(),tasks:make(['Shaft fatigue check','Sketch load diagram','Calculate stresses','Check bearings','Review failure criteria'],2)},'Electronics':{copiedAt:Date.now(),tasks:make(['RC transient practice','Plot response','Calculate time constants'],1)}}}));},{key:'adp-academics-device-v1:fixture-a',days:Array.from({length:7},(_,i)=>dayAfter(i-6))});
   await page.goto(origin+'/#academics');
   const app=page.locator('.fm-academics:visible');await app.waitFor();
-  await app.getByRole('timer',{name:/Finals countdown/}).waitFor();
-  assert.match(await app.locator('.fm-finals b').innerText(),/\d+d \d+h \d+m \d+s/);
-  assert.match(await app.locator('.fm-study-chart strong').innerText(),/1\.00 h/);
+  await app.getByRole('timer',{name:/until Finals/}).waitFor();
+  assert.equal((await app.locator('.finals-bar .countdown b').allTextContents()).filter(n=>/^\d+$/.test(n)).length,4);
+  assert.match(await app.locator('.study-summary strong').innerText(),/10h 15m/);
   await app.getByText('Date not confirmed').first().waitFor();
   await app.getByText('Fixture engineering project').waitFor();
   const layout=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert.equal(layout.document,layout.viewport,'no horizontal overflow at '+width);
+  if(width===402){await app.getByText('State-space damping response',{exact:true}).waitFor();await page.screenshot({path:'.sites-runtime/qa/academics-fidelity-top.png'});await app.locator('.exams').evaluate(e=>e.scrollIntoView({block:'start'}));await page.screenshot({path:'.sites-runtime/qa/academics-fidelity-lower.png'});}
   if(width===390){
    await app.getByRole('button',{name:'Study plans',exact:true}).click();
    await page.getByLabel('Tasks, in study order').fill(task+'\nReview Bode plots');
@@ -57,10 +63,10 @@ try{
    await page.getByText('Plan copied for this device.').waitFor();
    await page.goto(origin+'/#academics');
    await app.getByText(task,{exact:true}).waitFor();
-   const next=app.locator('.fm-next-study');
+   const next=app.locator('.hero');
    await next.getByRole('button',{name:'Start',exact:true}).click();
-   await app.locator('.fm-study-tile').getByRole('button',{name:'Pause',exact:true}).waitFor();
-   await app.getByRole('button',{name:'Study timer',exact:true}).click();
+   await app.getByRole('button',{name:'Pause',exact:true}).waitFor();
+   await app.getByRole('button',{name:'Timer details',exact:true}).click();
    const focus=page.locator('.mobile-focus-view:visible');
    await focus.waitFor();
    assert.equal(await focus.getByLabel('Focus subject').inputValue(),subject);
@@ -72,7 +78,16 @@ try{
    await wheel.press('Home');await wheel.press('ArrowDown');await wheel.press('ArrowDown');
    assert.equal(await focus.locator('input[aria-label="Session length in minutes"]').inputValue(),'3');
    await page.getByRole('button',{name:'Exit focus view'}).click();
-   await app.locator('.fm-study-chart').click();
+   await app.getByRole('button',{name:'Countdown',exact:true}).click();
+   const countdown=page.getByRole('dialog',{name:'Focus countdown'});await countdown.getByRole('button',{name:'Custom',exact:true}).click();
+   await countdown.getByRole('listbox',{name:'Hours'}).press('ArrowDown');
+   assert.equal(await countdown.getByRole('option',{name:'01',selected:true}).count(),1);
+   const sheetBox=await countdown.boundingBox();assert.ok(sheetBox&&sheetBox.y>0&&sheetBox.height<844&&sheetBox.y+sheetBox.height>=830,'countdown uses an inset bottom sheet');
+   await page.screenshot({path:'.sites-runtime/qa/academics-fidelity-countdown.png'});
+   await countdown.getByRole('button',{name:'Start countdown'}).click();await app.getByText('Timer only',{exact:true}).waitFor();
+   await app.getByRole('button',{name:'Stop',exact:true}).click();
+   await app.getByRole('button',{name:/See breakdown/}).click();
+   await page.getByRole('dialog',{name:'Study time'}).getByRole('button',{name:'Edit daily goals'}).click();
    await page.getByText('Only ADP One timer sessions count here.').waitFor();
    await page.getByLabel('Hours',{exact:true}).fill('1,50');
    await page.getByRole('button',{name:'Save daily goal'}).click();

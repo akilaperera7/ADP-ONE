@@ -527,3 +527,9 @@ Local evidence: container still cannot resolve github.com; complete authenticate
 - Same 13 versioned bindings and runtime settings verified before promotion. No live database writes or migrations; existing authentication and access model retained.
 - Source branch preserved privately in GitHub. Live HTTPS returned app 200, exact revision marker, exact Academics JS/CSS SHA-256, and 401 for anonymous fitness, courses and projects. Packaged Worker matrix passed 100 synthetic account-mismatch requests under Node 24. Physical iPhone lock-screen alert and sound still not separately verified.
 - URL: https://adp-one-staging.chatackhiieng.workers.dev/#academics. This log is a docs-only follow-up, not a second release.
+
+### 2026-12-06 UTC - Academics prototype fidelity preview
+- Base: deployed revision 592cb5e8193e59925a56a05fb05dd52fcbda727d plus its rollout log. Visual source: approved Academics prototype revision 2b94b73a2f2e39814b67c813280c22ee7fa296db. No live release was performed for this pass.
+- Ports the exact task-first layout, grid, gradients, Finals strip, engineering glyphs, study chart, readiness rows, exam/date chips, deadline list and project status styling into the actual mobile app. The existing app chrome and desktop layout remain unchanged.
+- Countdown setup, review, subject, study detail, exams and agenda use the prototype's inset frost treatment based on Figma 93:3504 and 93:3476. Countdown uses the existing timer, including the no-log Timer only option. No schema, auth, hosting, or user data changes. ChatGPT sync remains unavailable and labeled.
+- Checks: TypeScript, Vinext build, 176 passing regression tests (8 skipped), synthetic iPhone-width browser checks at 320, 390 and 402 px and separate synthetic account. Native iPhone Safari not tested.
