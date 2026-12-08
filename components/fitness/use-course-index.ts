@@ -2,12 +2,22 @@
 import {usePreviewDocumentStorage} from './staging-access-gate';
 import {useEffect,useState} from 'react';
 import {useFitness} from './store';
+import {useAcademicDevicePreferences} from './academic-device-preferences';
 import {discoverPreviewCourses,emptyCourse,parseCourseDocument,type CourseDocument} from '@/lib/fitness/preview-documents';
 export const COURSE_CHANGED_EVENT='adp-course-changed';
+const academicEventKinds=new Set(['Study','Lecture','Lab','Exam']);
+const routineLabels=new Set(['gym','general study','morning routine','sleep','break','meals','other','timer only']);
 export function useCourseIndex(){
  const previewStorage=usePreviewDocumentStorage();
  const {data,demo,account}=useFitness();
- const known=Array.from(new Set([...data.academicTasks.map(t=>t.subject),...data.studySessions.map(t=>t.subject),...data.studyEvents.map(t=>t.subject)])).filter(s=>s&&s!=='Other');
+ const {value:{plans}}=useAcademicDevicePreferences(account?.id);
+ // Session labels are free-form logging metadata, not evidence that a course exists.
+ // Keep explicit course documents and existing plans; infer legacy subjects only from academic records.
+ const inferred=[
+  ...data.academicTasks.map(t=>t.subject),
+  ...data.studyEvents.filter(e=>academicEventKinds.has(e.kind)).map(e=>e.subject),
+ ].filter(s=>s.trim()&&!routineLabels.has(s.trim().toLowerCase()));
+ const known=Array.from(new Set([...inferred,...Object.keys(plans)]));
  const subjectKey=JSON.stringify(known),identity=JSON.stringify([demo,account?.id,subjectKey]);
  const [state,setState]=useState<{identity:string;docs:Record<string,CourseDocument>;ready:boolean;error:string}>({identity:'',docs:{},ready:false,error:''});
  useEffect(()=>{let active=true;let controller:AbortController|undefined;let generation=0;

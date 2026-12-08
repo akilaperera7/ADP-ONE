@@ -11,6 +11,8 @@ const browser=await chromium.launch({executablePath:process.env.ADP_BROWSER,head
 const now=new Date(),date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome'}).format(now);
 const subject='Automatic Control',task='Work through state feedback';
 const owner='fixture-a';
+const routineLabels=['Gym','General study','Morning routine','Sleep','Break','Meals'];
+const realCourses=[subject,'Modeling and Simulations','Machine Design','Electronics','Engineering Seminar'];
 async function api(path,body,id=owner){
  const r=await worker.dispatchFetch(origin+'/api/'+path,{headers:{cookie:'adp_access='+id,origin,'X-ADP-Document-Version':'2','Content-Type':'application/json','X-ADP-Expected-Account':id},...(body?{method:'POST',body:JSON.stringify(body)}:{})});
  assert.equal(r.status,200,await r.clone().text());return r.json();
@@ -35,6 +37,13 @@ async function fixturePage(width,identity,colorScheme){
 let fixtureAccount;
 try{
  for(const name of [subject,'Modeling and Simulations','Machine Design','Electronics'])await api('courses',{subject:name,revision:0,notes:'',topics:[],resources:[]});
+ for(const label of routineLabels){
+  await writeFitness('studyEvents',{id:crypto.randomUUID(),title:'Fixture routine',subject:label,date,startTime:'06:00',endTime:'06:15',kind:label==='Gym'?'Gym':label==='General study'?'Study':'Personal',repeat:'none',repeatUntil:'',notes:''});
+  await writeFitness('studySessions',{id:crypto.randomUUID(),subject:label,topic:'Existing session',date,seconds:60,startedAt:Date.now()-115000,finishedAt:Date.now()-55000,source:'manual'});
+ }
+ await writeFitness('studySessions',{id:crypto.randomUUID(),subject:'Session-only label',topic:'Existing session',date,seconds:60,startedAt:Date.now()-115000,finishedAt:Date.now()-55000,source:'manual'});
+ await writeFitness('studyEvents',{id:crypto.randomUUID(),title:'Seminar',subject:'Engineering Seminar',date,startTime:'09:00',endTime:'10:00',kind:'Lecture',repeat:'none',repeatUntil:'',notes:''});
+ await writeFitness('studyEvents',{id:crypto.randomUUID(),title:'Travel',subject:'Travel buffer',date,startTime:'08:00',endTime:'08:30',kind:'Personal',repeat:'none',repeatUntil:'',notes:''});
  const dayAfter=n=>new Date(Date.parse(date+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
  for(const [name,n] of [['Modeling and Simulations',14],['Machine Design',19]])await writeFitness('studyEvents',{id:crypto.randomUUID(),title:name+' exam',subject:name,date:dayAfter(n),startTime:'10:00',endTime:'12:00',kind:'Exam',repeat:'none',repeatUntil:'',notes:''});
  for(const [i,minutes] of [85,115,55,120,75,105].entries()){const back=6-i;await writeFitness('studySessions',{id:crypto.randomUUID(),subject:'Modeling and Simulations',topic:'Sample session',date:dayAfter(-back),seconds:minutes*60,startedAt:Date.now()-back*86400000-minutes*60000-50000,finishedAt:Date.now()-back*86400000-50000,source:'timer'});}
@@ -45,17 +54,24 @@ try{
   fixtureAccount=await fixturePage(width,owner,theme);
   const {context,page}=fixtureAccount;
   if(width===402){const previous=await api('fitness');const lab=previous.data.academicTasks.find(t=>t.title==='Lab submission');if(lab?.completed)await writeFitness('academicTasks',{...lab,completed:false,dueDate:dayAfter(1)});}
-  if(width===402)await page.addInitScript(({key,days})=>{const make=(titles,done)=>titles.map((title,i)=>({id:crypto.randomUUID(),title,done:i<done}));localStorage.setItem(key,JSON.stringify({goals:Object.fromEntries(days.map((date,i)=>[date,[120,150,90,120,90,130,100][i]])),activePlanSubject:'Modeling and Simulations',hidden:[],plans:{'Modeling and Simulations':{copiedAt:Date.now(),tasks:make(['Identify poles','Compare damping ratios','Review stability margins','Check eigenvalues','Derive state equations','Plot step response','State-space damping response','Check steady state','Create revision sheet','Solve exam exercise'],6)},'Machine Design':{copiedAt:Date.now(),tasks:make(['Shaft fatigue check','Sketch load diagram','Calculate stresses','Check bearings','Review failure criteria'],2)},'Electronics':{copiedAt:Date.now(),tasks:make(['RC transient practice','Plot response','Calculate time constants'],1)}}}));},{key:'adp-academics-device-v1:fixture-a',days:Array.from({length:7},(_,i)=>dayAfter(i-6))});
+  if(width===402)await page.addInitScript(({key,days})=>{const make=(titles,done)=>titles.map((title,i)=>({id:crypto.randomUUID(),title,done:i<done}));localStorage.setItem(key,JSON.stringify({goals:Object.fromEntries(days.map((date,i)=>[date,[120,150,90,120,90,130,100][i]])),activePlanSubject:'Modeling and Simulations',hidden:[],plans:{'Other':{copiedAt:Date.now(),tasks:make(['A deliberately copied course task'],1)},'Legacy Robotics':{copiedAt:Date.now(),tasks:make(['Robot kinematics'],1)},'Modeling and Simulations':{copiedAt:Date.now(),tasks:make(['Identify poles','Compare damping ratios','Review stability margins','Check eigenvalues','Derive state equations','Plot step response','State-space damping response','Check steady state','Create revision sheet','Solve exam exercise'],6)},'Machine Design':{copiedAt:Date.now(),tasks:make(['Shaft fatigue check','Sketch load diagram','Calculate stresses','Check bearings','Review failure criteria'],2)},'Electronics':{copiedAt:Date.now(),tasks:make(['RC transient practice','Plot response','Calculate time constants'],1)}}}));},{key:'adp-academics-device-v1:fixture-a',days:Array.from({length:7},(_,i)=>dayAfter(i-6))});
   await page.goto(origin+'/#academics');
   const app=page.locator('.fm-academics:visible');await app.waitFor();
   await app.getByRole('timer',{name:/until Finals/}).waitFor();
   assert.equal((await app.locator('.finals-bar .countdown b').allTextContents()).filter(n=>/^\d+$/.test(n)).length,4);
   assert.match(await app.locator('.study-summary strong').innerText(),/10h 15m/);
   await app.getByText('Date not confirmed').first().waitFor();
+  const roster=app.getByRole('region',{name:'Subjects',exact:true});
+  for(const name of realCourses)await roster.getByText(name,{exact:true}).waitFor();
+  await roster.getByText('No plan connected',{exact:true}).first().waitFor();
+  for(const name of [...routineLabels,'Travel buffer','Session-only label']){
+   assert.equal(await roster.getByText(name,{exact:true}).count(),0,'not a course: '+name);
+   assert.equal(await app.locator('.mini-exams').getByText(name,{exact:true}).count(),0,'not an exam subject: '+name);
+  }
   await app.getByText('Fixture engineering project').waitFor();
   const layout=await page.evaluate(()=>({document:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert.equal(layout.document,layout.viewport,'no horizontal overflow at '+width);
-  if(width===402){await app.getByText('State-space damping response',{exact:true}).waitFor();await page.screenshot({path:'.sites-runtime/qa/academics-fidelity-top.png'});await app.locator('.exams').evaluate(e=>e.scrollIntoView({block:'start'}));await page.screenshot({path:'.sites-runtime/qa/academics-fidelity-lower.png'});}
+  if(width===402){await roster.getByText('Legacy Robotics',{exact:true}).waitFor();await roster.getByText('Other',{exact:true}).waitFor();await app.getByText('State-space damping response',{exact:true}).waitFor();await page.screenshot({path:'.sites-runtime/qa/academics-fidelity-top.png'});await app.locator('.exams').evaluate(e=>e.scrollIntoView({block:'start'}));await page.screenshot({path:'.sites-runtime/qa/academics-fidelity-lower.png'});}
   if(width===390){
    await app.getByRole('button',{name:'Study plans',exact:true}).click();
    await page.getByLabel('Tasks, in study order').fill(task+'\nReview Bode plots');
@@ -109,6 +125,12 @@ try{
   }
   console.log('Academics browser checks passed:',width,theme);await context.close();fixtureAccount=undefined;
  }
+ const snapshot=await api('fitness');
+ for(const label of routineLabels){
+  assert.ok(snapshot.data.studyEvents.some(e=>e.subject===label),'routine event remains: '+label);
+  assert.ok(snapshot.data.studySessions.some(e=>e.subject===label&&e.seconds===60),'session remains: '+label);
+ }
+ assert.ok(snapshot.data.studySessions.some(e=>e.subject==='Session-only label'&&e.seconds===60));
  const b=await fixturePage(390,'fixture-b','dark');fixtureAccount=b;
  await b.page.goto(origin+'/#academics');await b.page.locator('.fm-academics:visible').waitFor();
  await b.page.getByText('No study plan connected').waitFor();
