@@ -59,9 +59,12 @@ export function Modal({open, onClose, title, description, children, wide = false
   parentLabel?: string;
   placement?: 'center' | 'responsive-sheet';
 }) {
+  const opener = React.useRef<HTMLElement | null>(null);
   const className = ['fitness-modal', wide && 'wide', fixedActions && 'fitness-modal-fixed-actions'].filter(Boolean).join(' ');
   return <Dialog open={open} onOpenChange={value => { if (!value) onClose(); }}>
     <DialogContent ref={fixedActions ? trackModalViewport : undefined} className={className}
+      onOpenAutoFocus={()=>{opener.current=document.activeElement instanceof HTMLElement ? document.activeElement : null;}}
+      onCloseAutoFocus={event=>{if(opener.current?.isConnected && opener.current!==document.body){event.preventDefault();opener.current.focus({preventScroll:true});}}}
       placement={placement ?? (fixedActions || detail === 'finance' || detail === 'nutrition' ? 'responsive-sheet' : 'center')}
       data-mobile-detail={detail} data-figma-node={figmaNode}>
       {detail && <div className="mobile-editor-brand">

@@ -63,6 +63,11 @@ function json(body, status=200) {return {body:JSON.stringify(body),status,conten
 async function fixtureApi(req, server, url) {
   const {owner}=server, state=server.states[owner];
   if (url.pathname!=='/api/fitness') {
+    if(url.pathname==='/api/recovery' && req.method==='POST') {
+      assert.equal(req.headers['x-adp-expected-account'],owner);
+      assert.deepEqual(JSON.parse(req.body),{action:'daily'});
+      return json({ok:true});
+    }
     if (server.polish && url.pathname==='/api/finance') return json(server.finance?.[owner]??emptyFinance());
     if (server.polish && url.pathname==='/api/notifications') return json({preferences:{enabled:false,schedule:true,deadlines:true,lead:15,quietStart:'23:00',quietEnd:'07:00',inApp:false,exams:true,study:true,workouts:true,habits:false,habitTime:'20:00',finance:false,sound:true,privatePreview:true},items:[],publicKey:null,configured:false,lastRun:null});
     if (server.polish && url.pathname==='/api/reminders') return json({times:[],sound:false});
@@ -561,11 +566,12 @@ async function after() {
   const desktop=await open(backend(),1280,800);
   try {
     await desktop.page.goto(origin+'/#training');
-    await desktop.page.locator('.fm-training-desktop:visible').waitFor();
-    assert.equal(await training(desktop.page).count(),0);
+    await training(desktop.page).waitFor();
+    assert.equal(await training(desktop.page).count(),1);
+    await region(desktop.page,'Nutrition today').waitFor();
     assert.equal(await desktop.page.locator('.one-tabbar:visible').count(),0);
     assert.deepEqual(desktop.errors,[]);
-    console.log('PASS desktop legacy Training surface and desktop navigation at 1280x800.');
+    console.log('PASS unified desktop Training surface and desktop navigation at 1280x800.');
   } finally {await desktop.context.close();}
   await verifyNoData();
   await verifyAuthStates();
@@ -1111,8 +1117,9 @@ async function verifyWater() {
     await page.goto(origin+'/#home');
     const home=page.locator('.one-root[data-screen="home"] .fm-home:visible').first();
     await home.getByRole('button',{name:/^Body weight/}).click();
-    await page.locator('.fm-weight-detail').waitFor();
-    assert.equal(await page.locator('.recorded-weight').count(),0);
+    await page.locator('.recorded-weight').waitFor();
+    assert.equal(await page.locator('.recorded-weight-plot').count(),1);
+    assert.equal(await page.getByRole('navigation',{name:'Training destinations'}).count(),0);
     await page.goBack();
     await button(home,'Log Nutrition').click();
     await page.getByRole('dialog',{name:'Log food'}).waitFor();

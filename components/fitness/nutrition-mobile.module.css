@@ -80,3 +80,9 @@
  .mealLabel {display:grid;justify-items:start;align-content:center;flex:1;text-align:left;padding:4px 0 4px 6px;font-size:.8rem;overflow-wrap:anywhere}
  .addMeal {display:grid;place-items:center;flex:0 0 44px;color:var(--fm-cyan)!important;border-left:1px solid #829ab64d}
 }
+@media(max-width:767px){
+ .actions button {border-radius:11px;background:#282c42;border:1px solid #99aace40}
+ .actions button:first-child {background:#80e6d9;border:1px solid transparent;color:#0c3034}
+ .summaryPair .micros :is(small,b) {font-size:.75rem}
+ .mealGrid,.actions {gap:7px}
+}

@@ -1,10 +1,60 @@
 'use client';
-import React from 'react';
-import {User,Palette,Bell,Target,Download,Shield,ChevronRight,Globe,LayoutGrid,PanelsTopLeft,Dumbbell,Apple,Link2,CloudDownload} from 'lucide-react';
+import React, {useState} from 'react';
+import {User, Palette, Bell, Target, Download, Shield, ChevronRight, Globe, LayoutGrid,
+  PanelsTopLeft, Dumbbell, Apple, Link2, Search, GraduationCap, Quote, X, type LucideIcon} from 'lucide-react';
 import {useFitness} from './store';
-export default function SettingsHub(){const {account,demo,data}=useFitness();const sections=[
- {title:'App preferences',rows:[{label:'Appearance',detail:'Dark / Light / System',icon:Palette,to:'settings-preferences'},{label:'Notifications',detail:'',icon:Bell,to:'notifications'},{label:'Home & widgets',detail:'',icon:LayoutGrid,to:'settings-layout'},{label:'App layout',detail:'',icon:PanelsTopLeft,to:'settings-app-layout'},{label:'Units & language',detail:'',icon:Globe,to:'settings-units'}]},
- {title:'Academics',rows:[{label:'Manage subjects',detail:'Add or hide subjects',icon:LayoutGrid,to:'academic-courses?manage=1'}]},
- {title:'Health & fitness',rows:[{label:'Training settings',detail:'',icon:Dumbbell,to:'settings-training'},{label:'Nutrition settings',detail:'',icon:Apple,to:'settings-nutrition'},{label:'Goals & targets',detail:'',icon:Target,to:'settings-targets'},{label:'Integrations',detail:'',icon:Link2,to:'settings-integrations'}]},
- {title:'Data & account',rows:[{label:'Backup & sync',detail:'',icon:CloudDownload,to:'settings-data'},{label:'Account & security',detail:'',icon:User,to:'settings-account'},{label:'Export data',detail:'',icon:Download,to:'settings-data'},{label:'Privacy',detail:'',icon:Shield,to:'settings-privacy'}]}
- ];return <><div className="fm-home fm-settings" data-figma-node="7:1236"><header className="fm-title"><h1>Settings</h1><p>Customize ADP One</p></header><a className="fm-card fm-settings-profile" href="#settings-account"><span className="fm-card-heading"><b>Your profile</b><small>Manage ›</small></span><small>{demo?'Preview workspace':account?.email||'Authenticated account'}</small></a>{sections.map(g=><section className="fm-card" key={g.title}><span className="fm-card-heading"><b>{g.title}</b></span>{g.rows.map(r=><a key={r.label} className="fm-academic-row" href={'#'+r.to}><r.icon size={17} aria-hidden="true"/><strong>{r.label}</strong><small>{r.detail?r.detail+' ›':'›'}</small></a>)}</section>)}{demo&&<a className="v2-linkrow" href="/api/staging">Switch test account</a>}<a className="fm-primary" href="#settings-quote">Daily quote</a></div><div className="fm-settings-desktop"><header className="one-page-head"><div><h1>Settings</h1><p className="one-subtitle">Make ADP One your space.</p></div></header><section className="one-panel"><div className="v2-linkrow"><User size={24}/><span><b>{demo?'Preview workspace':account?.name||'Your account'}</b><small>{demo?'Sign in to save personal preferences':account?.email}</small></span></div></section>{sections.map(g=><section className="one-panel" key={g.title}><h2>{g.title}</h2>{g.rows.map(r=><a className="v2-linkrow" href={'#'+r.to} key={r.label}><r.icon size={18}/><span><b>{r.label}</b><small>{r.detail}</small></span><ChevronRight size={16}/></a>)}</section>)}<p className="muted">ADP One · Manual finance tracking · Web app</p></div></>;}
+
+type Entry = [label:string, icon:LucideIcon, to:string, detail?:string, keywords?:string];
+
+export default function SettingsHub(){
+  const {account,demo,data}=useFitness();
+  const [query,setQuery]=useState('');
+  const theme=data.targets.theme||'dark';
+  const sections: {title:string, rows:Entry[]}[]=[
+    {title:'Preferences',rows:[
+      ['Appearance',Palette,'settings-preferences',theme==='system'?'System':theme==='dark'?'Dark':'Light','theme motion reduce solid panels'],
+      ['Notifications',Bell,'notifications',undefined,'reminders lock screen sound timing quiet hours'],
+      ['Home & widgets',LayoutGrid,'settings-layout',undefined,'dashboard cards'],
+      ['Daily quote',Quote,'settings-quote'],
+      ['App layout',PanelsTopLeft,'settings-app-layout',undefined,'calendar day week month default'],
+      ['Units & language',Globe,'settings-units',data.targets.timezone,'time zone currency'],
+    ]},
+    {title:'Study & training',rows:[
+      ['Manage subjects',GraduationCap,'academic-courses?manage=1',undefined,'academics add hide courses'],
+      ['Training settings',Dumbbell,'settings-training',data.targets.weeklyWorkouts+' / week','plans rest timer exercise workout'],
+      ['Nutrition settings',Apple,'settings-nutrition',data.targets.calories+' kcal','macros protein carbs fat fiber'],
+      ['Goals & targets',Target,'settings-targets',undefined,'body weight time zone daily calories'],
+    ]},
+    {title:'Account & data',rows:[
+      ['Account & security',User,'settings-account',undefined,'profile sign out'],
+      ['Privacy',Shield,'settings-privacy',undefined,'permissions'],
+      ['Integrations',Link2,'settings-integrations',undefined,'calendar apple health sync'],
+      ['Backup & export data',Download,'settings-data',undefined,'recovery restore sync csv json install'],
+    ]},
+  ];
+  const words=query.trim().toLowerCase().split(/\s+/);
+  const groups=sections.map(({title,rows})=>({title,rows:rows.filter(([label,,,detail,keywords])=>
+    words.every(word=>[title,label,detail,keywords].join(' ').toLowerCase().includes(word)))})).filter(g=>g.rows.length);
+  return <section className="fm-settings preferences" aria-labelledby="prefs-title" data-figma-node="7:1236">
+    <header><h1 id="prefs-title">Settings</h1>
+      <a className="prefs-profile" href="#settings-account" aria-label="Manage your profile">
+        <User size={17} aria-hidden="true"/><span>{demo?'Preview workspace':account?.email||'Your profile'}</span><ChevronRight size={16} aria-hidden="true"/>
+      </a>
+    </header>
+    <div className="prefs-search" role="search">
+      <Search size={18} aria-hidden="true"/>
+      <input aria-label="Search settings" placeholder="Search settings" value={query} autoComplete="off"
+        onChange={e=>setQuery(e.currentTarget.value)} onKeyDown={e=>{if(e.key==='Escape')setQuery('')}}/>
+      {query&&<button type="button" aria-label="Clear search" onClick={()=>setQuery('')}><X size={18}/></button>}
+    </div>
+    {!groups.length&&<p role="status">No settings found. Try “theme”, “calendar” or “backup”.</p>}
+    <div className="prefs-groups">{groups.map(({title,rows})=><section key={title}>
+      <h2>{title}</h2><div className="prefs-list">
+      {rows.map(([label,Icon,to,detail])=><a key={to} href={'#'+to}>
+        <Icon size={18} aria-hidden="true"/><span>{label}</span>
+        {detail&&<small>{detail}</small>}<ChevronRight className="prefs-arrow" size={16} aria-hidden="true"/>
+      </a>)}</div>
+    </section>)}</div>
+    {demo&&<a className="v2-linkrow" href="/api/staging">Switch test account</a>}
+  </section>;
+}

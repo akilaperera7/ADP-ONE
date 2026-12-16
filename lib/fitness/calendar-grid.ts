@@ -12,3 +12,19 @@ export function calendarBlockGeometry(
 export function calendarInitialScroll(hourHeight:number,allDayHeight:number,labelHeight:number):number{
  return Math.max(0,6*hourHeight+allDayHeight-Math.ceil(labelHeight/2)-8);
 }
+
+/** Enlarge the hit area without changing the displayed duration. When two
+ * targets would overlap, expose a single control opening the day's list. */
+export function calendarTargets<T extends {top:number;height:number}>(blocks:T[],dayHeight:number) {
+ const groups:{top:number;height:number;items:T[]}[]=[];
+ for(const item of blocks){
+  const height=Math.max(item.height,44);
+  const top=Math.max(0,Math.min(item.top-(height-item.height)/2,dayHeight-height));
+  const last=groups.at(-1);
+  if(last&&top<last.top+last.height-0.01){
+   last.height=Math.max(last.height,top+height-last.top);
+   last.items.push(item);
+  }else groups.push({top,height,items:[item]});
+ }
+ return groups;
+}

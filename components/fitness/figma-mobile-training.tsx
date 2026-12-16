@@ -2,7 +2,7 @@
 
 import React,{useEffect,useState,useSyncExternalStore} from 'react';
 import {Activity, ChevronRight, History, Plus} from 'lucide-react';
-import {completeSets, formatNumber, monday, previousExercise, shiftDay, strengthSeries} from '@/lib/fitness/model';
+import {completeSets, formatNumber, workoutVolume, monday, previousExercise, shiftDay, strengthSeries} from '@/lib/fitness/model';
 import {nutritionPeriod, summarizeNutritionPeriod} from '@/lib/fitness/nutrition-period';
 import {dailyWeights} from '@/lib/fitness/weight-forecast';
 import {WeightDialog} from './settings';
@@ -31,7 +31,7 @@ function TrainingWater({owner,date}:{owner:string;date:string}) {
 }
 
 export default function FigmaMobileTraining({go}:{go:(id:string)=>void}) {
-  const {data, demo, account, online, readStatus, openAuth, refresh} = useFitness();
+  const {data, demo, account, online, readStatus, openAuth, refresh, busy} = useFitness();
   const {active, loaded, start} = useTrainingJourney();
   const [weighing,setWeighing]=useState(false);
   const [loggingDate,setLoggingDate]=useState<string|null>(null);
@@ -55,14 +55,24 @@ export default function FigmaMobileTraining({go}:{go:(id:string)=>void}) {
     return {...macro,amount,measured,goal,hasGoal,progress};
   });
   const completed = data.workouts.filter(w=>w.status==='completed' && w.date>=monday(today) && w.date<=today);
+  const days = Array.from({length:7},(_,i)=>{
+    const date=shiftDay(monday(today),i);
+    const sessions=completed.filter(w=>w.date===date);
+    return {date, sessions:sessions.length, volume:sessions.reduce((sum,w)=>sum+workoutVolume(w),0),
+      planned:data.routines.some(r=>r.days.includes(weekday(date)))};
+  });
+  const volume=days.reduce((sum,d)=>sum+d.volume,0);
+  const maxVolume=Math.max(...days.map(d=>d.volume));
   // Include the next occurrence of a weekly plan already underway today.
   const next = Array.from({length:8}, (_,i)=>shiftDay(today,i))
     .map(date=>({date, routine:data.routines.find(r=>r.days.includes(weekday(date)) &&
       !(date===today && (active?.templateId===r.id || completed.some(w=>w.date===today && w.templateId===r.id))))}))
     .find(day=>day.routine);
   const measured = data.measurements.filter(m=>m.date<=today && m.weight!==null && Number.isFinite(m.weight) && m.weight>0);
-  const latest = measured.sort((a,b)=>b.date.localeCompare(a.date))[0];
-  const observed = dailyWeights(measured,today).filter(point=>point.date>=shiftDay(today,-6));
+  const daily=dailyWeights(measured,today);
+  const latest=daily.at(-1);
+  const sameDateCount=measured.filter(m=>m.date===latest?.date).length;
+  const observed = daily.filter(point=>point.date>=shiftDay(today,-6));
   const weightChange = observed.length>1 ? observed.at(-1)!.weight-observed[0].weight : null;
 
   const current = unavailable || !loaded ? undefined : active;
@@ -97,6 +107,7 @@ export default function FigmaMobileTraining({go}:{go:(id:string)=>void}) {
     <TrainingNavigation page="training"/>
     <section className={styles.nutrition} aria-label="Nutrition today">
       <div className={styles.sectionHead}><h2>Nutrition today</h2>
+        {calorieGoal&&nutrition&&<span className={styles.remaining}>{formatNumber(Math.abs(data.targets.calories-nutrition.total.calories))} kcal {nutrition.total.calories>data.targets.calories?'over':'left'}</span>}
       </div>
       {nutrition ? <>
         <div className={styles.nutritionBody}>
@@ -123,6 +134,7 @@ export default function FigmaMobileTraining({go}:{go:(id:string)=>void}) {
     </section>
     {loggingDate && <LogFoodDialog compactPortion log={quickLog} date={loggingDate} onClose={()=>setLoggingDate(null)}/>}
     <section className={styles.workout} aria-label="Workout">
+      <picture aria-hidden="true"><source media="(min-width:768px)" srcSet="/assets/training-dumbbell-v2.png"/><img className="one-workout-art" alt=""/></picture>
       <div className={styles.workoutCopy}>
         <h2>{current ? workoutState : unavailable || loading || !next ? 'Workout' : nextLabel}</h2>
         <strong>{workoutTitle}</strong>
@@ -133,7 +145,7 @@ export default function FigmaMobileTraining({go}:{go:(id:string)=>void}) {
         {finished && <p>Awaiting confirmation</p>}
         {!current && !loading && !unavailable && next?.routine && <p>{shortDate(next.date)} · {next.routine.exercises.length} exercises</p>}
       </div>
-      {!unavailable && !loading && <button className={styles.secondary}
+      {!unavailable && !loading && <button className={styles.secondary} disabled={busy&&!current&&next?.date===today}
         onClick={()=>{
           if (current) go('workout');
           else if (!next?.routine) go('training-tools');
@@ -148,22 +160,34 @@ export default function FigmaMobileTraining({go}:{go:(id:string)=>void}) {
         <div className={styles.tileHeading}><h2>Body weight</h2>
           <button className={styles.textLink} aria-label="Weight history" onClick={()=>go('body-weight')}><History size={16} aria-hidden/></button>
         </div>
-        {latest ? <><strong>{formatNumber(latest.weight!,1)} kg</strong><small>{shortDate(latest.date)}</small></> : <p>No weigh-ins yet</p>}
+        {latest ? <><strong>{formatNumber(latest.weight,1)} kg</strong><small>{shortDate(latest.date)}{sameDateCount>1?' · median':''}</small></> : <p>No weigh-ins yet</p>}
         <p>7-day change · {weightChange===null ? 'Needs two logged days' : (weightChange>0?'+':'')+formatNumber(weightChange,1)+' kg'}</p>
         <button className={styles.secondary} onClick={()=>setWeighing(true)}>Log weight</button>
       </section>
       <section className={styles.strength} aria-label="Strength progress">
-        <h2>Strength</h2>
+        <div className={styles.tileHeading}><h2>Strength</h2><Activity size={17} aria-hidden/></div>
         {strengthDelta!==null && <strong>{strengthDelta>0?'+':''}{formatNumber(strengthDelta,1)} kg</strong>}
         <p>{lift ? `${lift.name} · estimated 1RM` : 'Estimated 1RM'} · 30 days</p>
-        {strengthDelta===null && <p>Needs two logged sessions</p>}
+        {strengthDelta===null && <p>{strength.length===1?formatNumber(strength[0].e1rm,1)+' kg · 1 session':'Needs two logged sessions'}</p>}
         <button className={styles.secondary} onClick={()=>go('progress')}>Progress <ChevronRight size={14} aria-hidden/></button>
       </section>
       {weighing && <WeightDialog compact open onClose={()=>setWeighing(false)}/>}
     </div>}
     {!unavailable && <section className={styles.week} aria-label="Training week">
       <div className={styles.sectionHead}><h2>Training week</h2><button className={styles.textLink} onClick={()=>go('training-week')}>Weekly report <ChevronRight size={14} aria-hidden/></button></div>
-      <div className={styles.weekSummary}><span>{completed.length} completed {completed.length===1?'workout':'workouts'}</span></div>
+      <div className={styles.weekSummary}><span>{completed.length} completed {completed.length===1?'workout':'workouts'}</span>
+        {completed.length>0&&<span>{formatNumber(volume,1)} kg volume</span>}
+      </div>
+      {(completed.length>0||days.some(d=>d.planned))&&<ol className={styles.volume} aria-label="This week’s completed volume by day">
+        {days.map((d,i)=><li key={d.date} aria-current={d.date===today?'date':undefined}
+          title={shortDate(d.date)+(d.sessions?' · '+formatNumber(d.volume,1)+' kg':d.planned?' · Scheduled':'')}>
+          <span data-planned={!d.sessions&&d.planned||undefined} data-completed={d.sessions>0||undefined}>
+            <i style={{height:(maxVolume>0?d.volume/maxVolume*100:0)+'%'}}/>
+          </span>
+          <time dateTime={d.date}>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</time>
+          <span className="sr-only">{d.sessions?formatNumber(d.volume,1)+' kg':d.planned?'Scheduled':'No session'}</span>
+        </li>)}
+      </ol>}
       {next?.routine ? <button className={styles.planLink} onClick={()=>go(routinePlanHash(next.routine!.id))}>
         <strong>{current || next.date!==today?'Next session':'Workout plan'} · {next.routine.name}</strong><span>{shortDate(next.date)}</span><ChevronRight size={16} aria-hidden/>
       </button> : <div className={styles.sectionHead}><p>No session planned</p><button className={styles.textLink} onClick={()=>go('training-tools')}>Manage routines</button></div>}

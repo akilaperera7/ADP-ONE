@@ -1,0 +1,91 @@
+.hub { display: grid; gap: 8px; min-width: 0; }
+.checklist {
+  --habit-card: #1c2130;
+  --habit-line: #424c62;
+  --habit-muted: #b2bdce;
+  --habit-accent: #69d4cc;
+  min-width: 0;
+  background: var(--habit-card);
+  border: 1px solid var(--habit-line);
+  border-radius: 20px;
+  padding: 8px 12px;
+  margin-block: 4px;
+}
+:global(html.light) .checklist {
+  --habit-card: #f3f7fb;
+  --habit-line: #a8bacb;
+  --habit-muted: #465a73;
+  --habit-accent: #146d75;
+}
+.heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 8px; }
+.heading h2 { font-size: 1.125rem; margin: 0; line-height: 1.2; }
+.heading span { color: var(--habit-muted); font-size: .8125rem; }
+.heading :global(.fm-primary), .historyLink, .history summary { min-height: 44px; }
+.checklist .heading :global(.fm-primary) {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--habit-accent);
+  padding-inline: 4px;
+}
+.progress { width: 100%; height: 4px; display: block; margin: 7px 0 4px; accent-color: var(--habit-accent); }
+.group h3 { margin: 0; padding: 7px 0 3px; font-size: .75rem; color: var(--habit-muted); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--habit-line); }
+.row :is(button, input), .history :global(.date-control) :is(button, input) { min-height: 44px; }
+.toggle, .numeric, .detail, .historyLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.toggle, .numeric { justify-content: space-between; min-width: 0; text-align: start; padding: 3px 0; font-size: .9375rem; }
+.toggle > span:first-child, .numeric span, .numeric small { overflow-wrap: anywhere; min-width: 0; }
+.numeric { flex-wrap: wrap; column-gap: 6px; row-gap: 0; }
+.numeric small { color: var(--habit-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.numeric[aria-expanded="true"] small, .detail { color: var(--habit-accent); }
+.detail { width: 44px; justify-content: center; }
+.checkMark { display: grid; place-items: center; flex: 0 0 20px; height: 20px; border: 1px solid var(--habit-muted); border-radius: 50%; }
+.toggle[aria-checked="true"] .checkMark { color: var(--habit-card); background: var(--habit-accent); border-color: var(--habit-accent); }
+.editor { grid-column: 1 / -1; padding: 4px 0 8px; }
+.editor > div { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 3px; }
+.editor input { flex: 1 1 6rem; min-width: 0; width: 100%; }
+.feedback { margin: 0; font-size: .75rem; color: var(--habit-accent); }
+.feedback:not(:empty) { padding-top: 4px; }
+.historyLink { justify-self: end; justify-content: flex-end; padding-inline: 6px; color: var(--dock-selected); }
+.history summary { cursor: pointer; align-content: center; }
+.checklist .heading :global(.fm-primary) { width: auto; }
+:global(.one-root) .checklist .heading h2 { font-size: 1.125rem !important; }
+:global(.one-root) .checklist .row :is(.toggle, .numeric) { font-size: .9375rem !important; }
+:global(.one-root[data-screen="my-tasks"]) .tabs button { min-height: 44px; }
+.progress { appearance: none; background: var(--habit-line); border: 0; border-radius: 999px; overflow: hidden; }
+.progress::-webkit-progress-bar { background: var(--habit-line); }
+.progress::-webkit-progress-value { background: var(--habit-accent); border-radius: 999px; }
+.progress::-moz-progress-bar { background: var(--habit-accent); border-radius: 999px; }
+
+.hub {container: habits / inline-size}
+.hub .detail {width:44px;min-width:44px;gap:0;padding:0;justify-content:center}
+.hub .history {border:1px solid #8797af55;border-radius:16px;padding:3px 12px}
+.hub .history summary,.historyLink {font-size:.875rem;line-height:1.3}
+:global(.one-root[data-screen=my-tasks]) .historyLink {color:#81deda;font-size:.875rem}
+:global(html.light .one-root[data-screen=my-tasks]) .historyLink {color:#146d75}
+.hub .monthly {display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;overflow-wrap:anywhere}
+.monthly span {flex:1}
+.monthly progress {height:5px;width:30%;accent-color:#69d4cc}
+.hub .group button {min-height:44px}
+.group h3 {padding-block:10px 4px;letter-spacing:.02em}
+.group button[aria-checked=true] span:first-child {color:var(--habit-accent)}
+.hub .editor[hidden] {display:none}
+.hub .editor small {color:var(--habit-muted)}
+.hub .editor :is(input,button) {min-height:44px;min-width:44px}
+.hub :global(.habit-filter) button,.hub :global(.habit-chart-data) summary {min-height:44px;min-width:44px}
+.hub :global(.habit-chart-data) summary {align-content:center}
+.hub :global(.habit-todo-toolbar),.hub :global(.habit-trends-heading),.hub :global(.habit-detail-chart-heading),.hub :global(.habits-date-actions) {display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+:global(.one-root[data-screen=my-tasks]) .taskFilters button {min-width:44px;min-height:44px;padding-inline:5px}
+@container habits (max-width:18rem){
+  .group .row {display:flex;flex-wrap:wrap}
+  .group :is(.toggle,.numeric) {flex:1 1 0}
+  .group .editor {width:100%}
+  .hub :global(.habit-chart-data table) {font-size:.75rem}
+}

@@ -2,24 +2,22 @@
 
 import React, {useEffect, useId, useMemo, useState} from 'react';
 import {Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
-import {Check, CheckCheck, Footprints, ListTodo, Moon, Plus, Sun, Sunrise, Trash2, TrendingUp} from 'lucide-react';
+import {Check, CheckCheck, ChevronRight, ListTodo, Plus, Trash2, TrendingUp} from 'lucide-react';
 import {useFitness} from './store';
+import {useProfileDay} from './use-profile-day';
 import {AddHabit} from './custom-habit';
-import {Blank, Button, DateControl, IconButton, Modal, Panel, PanelHead, Ring} from './common';
+import {Blank, Button, DateControl, IconButton, Modal, Panel, PanelHead} from './common';
 import {HABITS, HabitId, Todo, dayKey, formatNumber, habitLogId, habitProgress, habitSeries, habitStreak, shiftDay, shortDate, uid} from '@/lib/fitness/model';
+
+import styles from './habit-checklist.module.css';
 
 type ChartPoint = {date:string; value:number|null; logged?:number; total?:number};
 const periods = ['Morning', 'Daytime', 'Evening'] as const;
-const periodIcons = {Morning: Sunrise, Daytime: Sun, Evening: Moon};
-const descriptions:Record<HabitId,string> = {
-  prayer_am: 'Take a moment to pray in the morning',
-  prayer_pm: 'Take a moment to pray before bed',
-  pushups: '5 reps · as soon as you wake up',
-  pullups: '5 reps · as soon as you wake up',
-  supplements_am: 'Your morning supplements',
-  supplements_pm: 'Your nighttime supplements',
-  healthy_eating: 'Make nourishing choices throughout the day',
-  steps: 'Your daily movement goal',
+
+type HabitsViewProps = {
+  history?: React.ReactNode;
+  initialEditor?: string;
+  openDetail?: (id: HabitId) => void;
 };
 
 function HabitChart({points, target, unit, label, color = '#b58900'}:{points:ChartPoint[]; target:number; unit:string; label:string; color?:string}) {
@@ -50,14 +48,25 @@ function HabitChart({points, target, unit, label, color = '#b58900'}:{points:Cha
   </>;
 }
 
-export default function HabitsView() {
+export default function HabitsView({history, initialEditor, openDetail}: HabitsViewProps) {
   const {data, save, remove, busy, ready} = useFitness();
-  const [today, setToday] = useState(() => dayKey(new Date(), data.targets.timezone));
+  const today = useProfileDay(data.targets.timezone);
   // A null selection follows today, including when the page stays open past midnight.
   const [selectedDate, setSelectedDate] = useState<string|null>(null);
   const instance=useId();
-  const [customDrafts,setCustomDrafts]=useState<Record<string,string>>({});
-  const [stepDrafts, setStepDrafts] = useState<Record<string,string>>({});
+  const [drafts, setDrafts] = useState<Record<string,string>>({});
+  const [editor, setEditor] = useState(initialEditor);
+  useEffect(() => {
+    setEditor(initialEditor);
+    if (!initialEditor) return;
+    const frame = requestAnimationFrame(() => {
+      const field = document.getElementById('habit-value-'+initialEditor);
+      field?.scrollIntoView({block:'center'});
+      field?.focus({preventScroll:true});
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [initialEditor]);
+
   const [todoText, setTodoText] = useState('');
   const [filter, setFilter] = useState<'all'|'active'|'done'>('all');
   const [deleteTodo, setDeleteTodo] = useState<Todo|null>(null);
@@ -65,22 +74,11 @@ export default function HabitsView() {
   const [chartHabit, setChartHabit] = useState<HabitId>('steps');
   const [feedback, setFeedback] = useState('');
 
-  useEffect(() => {
-    const update = () => setToday(dayKey(new Date(), data.targets.timezone));
-    update();
-    const timer = window.setInterval(update, 30000);
-    window.addEventListener('focus', update);
-    document.addEventListener('visibilitychange', update);
-    return () => {window.clearInterval(timer);window.removeEventListener('focus', update);document.removeEventListener('visibilitychange', update);};
-  }, [data.targets.timezone]);
-
-  const date = selectedDate && selectedDate <= today ? selectedDate : today;
+  const date = selectedDate && selectedDate < today && /^\d{4}-\d{2}-\d{2}$/.test(selectedDate) && Number.isFinite(Date.parse(selectedDate)) ? selectedDate : today;
   const disabled = busy || !ready;
   const daily = habitProgress(data.habitLogs, date,data.customHabits);
-  const currentSteps = data.habitLogs.find(log => log.date === date && log.habitId === 'steps');
-  const stepsText = stepDrafts[date] ?? (currentSteps ? String(currentSteps.value) : '');
-  const stepsValid = /^\d+$/.test(stepsText.trim()) && Number(stepsText) <= 100000;
-  const stepsChanged = stepsText !== '' && (!currentSteps || Number(stepsText) !== currentSteps.value);
+  const activeHabits = HABITS.concat(data.customHabits).filter(item => !item.startDate || item.startDate <= date);
+  const logs = new Map(data.habitLogs.filter(log => log.date === date).map(log => [log.habitId, log]));
   const activeTodos = data.todos.filter(todo => !todo.completed).length;
   const todos = [...data.todos].filter(todo => filter === 'all' || (filter === 'done' ? todo.completed : !todo.completed)).sort((a,b) => Number(a.completed)-Number(b.completed) || b.createdAt-a.createdAt);
   const habit = HABITS.concat(data.customHabits).find(item => item.id === chartHabit)??HABITS.find(item=>item.id==='steps')!;
@@ -98,21 +96,27 @@ export default function HabitsView() {
 
   function selectDate(value:string) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(value) && value <= today) {
-      setSelectedDate(value === today ? null : value);
+      const selected = value === today ? null : value;
+      setSelectedDate(selected);
+      setEditor(undefined);
       setFeedback('');
+      if (openDetail) requestAnimationFrame(() => document.getElementById(`${instance}-heading`)?.scrollIntoView({block:'start'}));
     }
   }
 
   async function recordHabit(id:HabitId, value:number) {
-    if (disabled || date > dayKey(new Date(),data.targets.timezone)) return false;
+    if (disabled || (!selectedDate && date !== dayKey(new Date(),data.targets.timezone))) return false;
     const definition=HABITS.concat(data.customHabits).find(h=>h.id===id);
     if(!definition||(definition.startDate&&date<definition.startDate)||!Number.isInteger(value)||value<0||value>100000)return false;
     const succeeded = await save('habitLogs', {id:habitLogId(date,id), date, habitId:id, value});
     if (succeeded) {
-      if(id.startsWith('custom-'))setCustomDrafts(previous=>{const next={...previous};delete next[`${date}_${id}`];return next;});
-      if (id === 'steps') setStepDrafts(previous => {const next = {...previous};delete next[date];return next;});
-      const item = HABITS.concat(data.customHabits).find(item => item.id === id)!;
-      setFeedback(`${item.label} ${value >= item.target ? 'completed' : 'updated'} for ${shortDate(date)}.`);
+      setEditor(current => current === id ? undefined : current);
+      setDrafts(previous => {
+        const next = {...previous};
+        delete next[`${date}_${id}`];
+        return next;
+      });
+      setFeedback(`${definition.label} saved for ${shortDate(date)}.`);
     }
     if(!succeeded)setFeedback('Could not save the habit. Retry.');
     return succeeded;
@@ -136,41 +140,96 @@ export default function HabitsView() {
 
   if (!ready) return <Panel><Blank title="Loading your habits" description="Your daily checklist and tasks will be ready in a moment."/></Panel>;
 
-  return <div className="habits-page">
-    <div className="page-title"><div><p className="eyebrow">Small actions. A stronger everyday.</p><h2>Habits & to-dos</h2></div><div className="habits-date-actions">{date !== today && <Button secondary small onClick={() => selectDate(today)}>Today</Button>}<DateControl date={date} onChange={selectDate} today={today}/><AddHabit/></div></div>
-    <div className="habits-top-grid">
-      <Panel className="habit-checklist-panel">
-        <PanelHead title={date === today ? 'Your daily checklist' : `Checklist · ${shortDate(date)}`} kicker="Build your rhythm" action={<span className="tag">{date === today ? 'Today' : shortDate(date)}</span>}/>
-        <div className="habit-daily-summary"><Ring value={daily.completed} total={daily.total} size={100}><b>{daily.completed}<span>/{daily.total}</span></b><span>complete</span></Ring><div><h3>{daily.completed === daily.total ? 'A full day of good habits.' : daily.completed ? 'Keep your momentum.' : 'Start with one small win.'}</h3><p>{daily.completed === daily.total ? 'Every daily goal is checked off.' : `${daily.total - daily.completed} ${daily.total - daily.completed === 1 ? 'habit' : 'habits'} left for ${date === today ? 'today' : 'this day'}.`}</p><span className="habit-timezone">Day follows {data.targets.timezone.replaceAll('_',' ')}</span></div></div>
-        <div className="habit-groups">{periods.map(group => {
-          const Icon = periodIcons[group];
-          return <section className="habit-group" key={group} aria-label={`${group} habits`}><h3><Icon size={17} aria-hidden="true"/>{group}<span>{group === 'Morning' ? 'Begin well' : group === 'Daytime' ? 'Keep moving' : 'Wind down'}</span></h3><div>{HABITS.concat(data.customHabits).filter(item => item.period === group && (!item.startDate || item.startDate <= date)).map(item => {
-            const log = data.habitLogs.find(log => log.date === date && log.habitId === item.id);
-            const complete = !!log && log.value >= item.target;
-            return <div className={`habit-item ${complete ? 'is-complete' : ''}`} key={item.id}>
-              <label className="habit-item-main"><span className="habit-check"><input type="checkbox" checked={complete} disabled={disabled || item.id==='steps'||(item.id.startsWith('custom-')&&item.target>1)} onChange={() => {if(item.id!=='steps'&&(!item.id.startsWith('custom-')||item.target===1))void recordHabit(item.id, complete ? 0 : item.target);}} aria-label={`Mark ${item.label} ${complete ? 'incomplete' : 'complete'}`}/><span aria-hidden="true">{complete && <Check size={17} strokeWidth={2.5}/>}</span></span><span className="habit-item-copy"><b>{item.label}</b><small>{item.id==='steps'?'Log your actual step count below.':descriptions[item.id] || item.target + " " + item.unit}</small></span><span className={`habit-item-status ${complete ? 'done' : ''}`}>{complete ? 'Done' : log ? 'In progress' : 'To do'}</span></label>
-              {item.id.startsWith('custom-')&&item.target>1&&(()=>{const key=`${date}_${item.id}`,value=customDrafts[key]??(log?String(log.value):''),valid=/^\d+$/.test(value.trim())&&Number(value)<=100000;return <form className="habit-steps-form" onSubmit={event=>{event.preventDefault();if(valid)void recordHabit(item.id,Number(value));}}><label className="habit-steps-input"><input id={`habit-value-${item.id}`} aria-label={`Daily ${item.label} value`} type="number" inputMode="numeric" min={0} max={100000} step={1} required value={value} disabled={disabled} onChange={event=>setCustomDrafts(old=>({...old,[key]:event.target.value}))}/><span>/ {item.target} {item.unit}</span></label><Button secondary small type="submit" disabled={disabled||!valid||Number(value)===log?.value}>Save value</Button><small>{log?`${log.value} ${item.unit} saved`:'Not logged yet'}</small></form>;})()}
-              {item.id === 'steps' && <form className="habit-steps-form" onSubmit={event => {event.preventDefault();if(stepsValid) void recordHabit('steps',Number(stepsText));}}><label className="habit-steps-input"><Footprints size={17} aria-hidden="true"/><input id="habit-value-steps" aria-label="Daily steps" type="number" inputMode="numeric" min={0} max={100000} step={1} required placeholder="0" value={stepsText} disabled={disabled} onChange={event => setStepDrafts(previous => ({...previous,[date]:event.target.value}))}/><span>/ 10,000</span></label><Button secondary small type="submit" disabled={disabled || !stepsValid || !stepsChanged}>Save steps</Button><div className="habit-steps-track" role="progressbar" aria-label="Saved daily steps" aria-valuemin={0} aria-valuemax={10000} aria-valuenow={Math.min(currentSteps?.value ?? 0,10000)} aria-valuetext={`${formatNumber(currentSteps?.value ?? 0)} of 10,000 steps`}><span style={{width:`${Math.min(100,(currentSteps?.value ?? 0)/100)}%`}}/></div><small>{stepsText && !stepsValid ? 'Enter a whole number from 0 to 100,000.' : currentSteps ? `${formatNumber(currentSteps.value)} saved${currentSteps.value >= 10000 ? ' · daily goal reached' : ` · ${formatNumber(10000-currentSteps.value)} to go`}` : 'Add your steps whenever you like.'}</small></form>}
-            </div>;
-          })}</div></section>;
-        })}</div>
-      </Panel>
+  const checklist = <section className={styles.checklist} aria-labelledby={`${instance}-heading`}>
+    <header className={styles.heading}>
+      <div>
+        <h2 id={`${instance}-heading`}>{date === today ? 'Today’s habits' : `Habits · ${shortDate(date)}`}</h2>
+        <span>{daily.completed} of {daily.total} complete</span>
+      </div>
+      {date===today?<AddHabit/>:<button className={styles.historyLink} type="button" onClick={()=>selectDate(today)}>Today</button>}
+    </header>
+    <progress className={styles.progress} aria-label="Habits completed" value={daily.completed} max={daily.total || 1}/>
+    {periods.map(group => <section className={styles.group} key={group} aria-label={`${group} habits`}>
+      <h3>{group}</h3>
+      {activeHabits.filter(item => item.period === group).map(item => {
+        const log = logs.get(item.id);
+        const complete = log !== undefined && log.value >= item.target;
+        const numeric = item.id === 'steps' || (item.id.startsWith('custom-') && item.target > 1);
+        const key = `${date}_${item.id}`;
+        const value = drafts[key] ?? (log ? String(log.value) : '');
+        const valid = /^\d+$/.test(value.trim()) && Number(value) <= 100000;
+        const expanded = editor === item.id;
+        const editorId = `${instance}-value-${item.id}`;
+        const recordLabel = log ? formatNumber(log.value) : '—';
+        return <div className={styles.row} key={item.id}>
+          {numeric ? <button type="button" className={styles.numeric} aria-expanded={expanded} aria-controls={editorId}
+              onClick={() => setEditor(expanded ? undefined : item.id)}>
+              <span>{item.label}</span>
+              <small>{recordLabel} / {formatNumber(item.target)}{item.id === 'steps' ? '' : ` ${item.unit}`}</small>
+            </button> : <button type="button" className={styles.toggle} role="checkbox" aria-checked={complete} disabled={disabled}
+            onClick={() => void recordHabit(item.id, complete ? 0 : item.target)}>
+            <span>{item.label}</span>
+            <span className={styles.checkMark} aria-hidden="true">{complete && <Check size={14} strokeWidth={2.75}/>}</span>
+          </button>}
+          {openDetail && date===today && <button type="button" className={`habit-summary-link ${styles.detail}`} aria-label={`${item.label} details`}
+            onClick={() => openDetail(item.id)}><span className="sr-only">{item.label}</span><ChevronRight size={16} aria-hidden="true"/></button>}
+          {numeric && <form hidden={!expanded} id={editorId} className={styles.editor} onSubmit={event => {
+            event.preventDefault();
+            if (valid && Number(value) !== log?.value) void recordHabit(item.id, Number(value));
+          }}>
+            <label htmlFor={`habit-value-${item.id}`}>{item.label} · {item.unit}</label>
+            <div>
+              <input id={`habit-value-${item.id}`} aria-label={item.id === 'steps' ? 'Daily steps' : `Daily ${item.label} value`}
+                type="number" inputMode="numeric" min={0} max={100000} step={1} required value={value} disabled={disabled}
+                onChange={event => setDrafts(previous => ({...previous, [key]:event.target.value}))}/>
+              <Button secondary type="submit" disabled={disabled || !valid || Number(value) === log?.value}>
+                {item.id === 'steps' ? 'Save steps' : 'Save value'}
+              </Button>
+            </div>
+            <small>{value && !valid ? 'Enter a whole number from 0 to 100,000.' : log ? `${formatNumber(log.value)} ${item.unit} saved` : 'No value logged'}</small>
+            <progress className={styles.progress} aria-label={'Saved '+item.label} value={Math.min(log?.value??0,item.target)} max={item.target}/>
+          </form>}
+        </div>;
+      })}
+    </section>)}
+    <p className={styles.feedback} role="status">{feedback}</p>
+  </section>;
+
+  const dates = <div className="habits-date-actions">
+
+    <DateControl date={date} onChange={selectDate} today={today}/>
+  </div>;
+
+  const past = <>
       <Panel className="habit-todos-panel">
-        <PanelHead title="Get it off your mind" kicker="Your to-do list" action={<ListTodo size={21} className="green" aria-hidden="true"/>}/>
-        <p className="habit-todo-intro">Write it down, get it done, cross it off.</p>
+        <PanelHead title="Personal to-dos" action={<ListTodo size={21} className="green" aria-hidden="true"/>}/>
         <form className="habit-todo-form" onSubmit={addTodo}><label className="sr-only" htmlFor={`${instance}-habit-new-todo`}>New task</label><input id={`${instance}-habit-new-todo`} type="text" placeholder="What do you need to do?" value={todoText} maxLength={500} disabled={disabled} onChange={event => setTodoText(event.target.value)} autoComplete="off"/><Button type="submit" disabled={disabled || !todoText.trim()} aria-label="Add task"><Plus size={18}/><span>Add</span></Button></form>
         <div className="habit-todo-toolbar"><span>{activeTodos} {activeTodos === 1 ? 'task' : 'tasks'} left</span><div className="habit-filter" role="group" aria-label="Filter tasks">{(['all','active','done'] as const).map(value => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === 'all' ? 'All' : value === 'active' ? 'Active' : 'Done'}</button>)}</div></div>
         <ul className="habit-todo-list">{todos.map(todo => <li key={todo.id} className={todo.completed ? 'is-complete' : ''}><label><span className="habit-check"><input type="checkbox" checked={todo.completed} disabled={disabled} onChange={() => void toggleTodo(todo)} aria-label={`${todo.completed ? 'Reopen' : 'Complete'} task: ${todo.text}`}/><span aria-hidden="true">{todo.completed && <Check size={17} strokeWidth={2.5}/>}</span></span><span className="habit-todo-text">{todo.text}</span></label><IconButton label={`Delete task: ${todo.text}`} disabled={disabled} onClick={() => setDeleteTodo(todo)}><Trash2 size={16}/></IconButton></li>)}</ul>
         {!todos.length && <div className="habit-todo-empty"><CheckCheck size={30} aria-hidden="true"/><h3>{filter === 'done' ? 'Your wins will appear here' : filter === 'active' && data.todos.length ? 'All caught up' : 'A little room to focus'}</h3><p>{filter === 'done' ? 'Check off a task when it is finished.' : filter === 'active' && data.todos.length ? 'Every task is crossed off. Enjoy the clear list.' : 'Add your first task above. Your list stays with you from day to day.'}</p></div>}
         {!!data.todos.length && <p className="habit-todo-footnote">Check a completed task again to bring it back. Tasks carry over until you finish them.</p>}
       </Panel>
-    </div>
-    <div className="habit-trends-heading"><div><p className="eyebrow">See your consistency grow</p><h2>Every check-in counts</h2></div><div className="habit-filter habit-period-filter" role="group" aria-label="Graph period">{([7,30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)}>{days} days</button>)}</div></div>
+    <div className="habit-trends-heading"><div><h2>Habit trends</h2></div><div className="habit-filter habit-period-filter" role="group" aria-label="Graph period">{([7,30] as const).map(days => <button key={days} type="button" aria-pressed={period === days} onClick={() => setPeriod(days)}>{days} days</button>)}</div></div>
     <div className="habit-chart-grid">
       <Panel><PanelHead title="Daily habit completion" kicker={`${shortDate(shiftDay(date,1-period))} – ${shortDate(date)}`}/><div className="habit-chart-headline"><span className="big-number">{average === null ? '—' : formatNumber(average)}<small>%</small></span><p>Average on logged days<br/><small>{overallRecorded.length} of {period} days recorded</small></p></div><HabitChart points={overallPoints} target={100} unit="%" label="Daily habit completion"/><p className="habit-chart-note">Each completed habit counts equally toward the daily goals active on that date. A day appears once you log a habit; gaps mean no entries.</p></Panel>
       <Panel><div className="habit-detail-chart-heading"><PanelHead title="One habit at a time" kicker="Your daily progress"/><label className="sr-only" htmlFor={`${instance}-habit-chart-select`}>Habit to graph</label><select id={`${instance}-habit-chart-select`} value={habit.id} onChange={event => setChartHabit(event.target.value as HabitId)}>{HABITS.concat(data.customHabits).map(item => <option value={item.id} key={item.id}>{item.label}</option>)}</select></div><div className="habit-chart-headline"><span className="big-number">{individualRecorded.length ? goalDays : '—'}<small>days</small></span><p>Goal reached in this period<br/><small>{habitStreak(data.habitLogs,habit.id,date,data.customHabits)} day current streak</small></p></div><HabitChart points={individualPoints} target={habit.target} unit={chartUnit} label={`${habit.label} progress`} color="#c86a3c"/><p className="habit-chart-note">{habit.target === 1 ? 'Dashed line: habit completed (1).' : `Dashed line: ${formatNumber(habit.target)} ${chartUnit} daily goal.`} Gaps are unlogged days; zero means you recorded no progress.</p></Panel>
     </div>
-    <p className="sr-only" role="status" aria-live="polite">{feedback}</p>
     <Modal open={!!deleteTodo} onClose={() => {if (!busy) setDeleteTodo(null);}} title="Delete this task?" description="This removes the task from your list."><p className="habit-delete-text">{deleteTodo?.text}</p><div className="form-actions"><Button secondary onClick={() => setDeleteTodo(null)} disabled={busy}>Keep task</Button><Button disabled={busy} onClick={async () => {if (deleteTodo && await remove('todos',deleteTodo.id)) {setDeleteTodo(null);setFeedback('Task deleted.');}}}>Delete task</Button></div></Modal>
+  </>;
+  if (openDetail) return <div className={styles.hub}>
+    {checklist}
+    <details className={styles.history}>
+      <summary>Change date and view monthly progress</summary>
+      {dates}
+      {date !== today && <button className={styles.historyLink} type="button"
+        onClick={() => document.getElementById(`${instance}-heading`)?.scrollIntoView({block:'start'})}>View selected day’s checklist</button>}
+      {history}
+    </details>
+    <div className="habits-page">{past}</div>
+  </div>;
+  return <div className="habits-page">
+    <div className="page-title"><h2>Habits &amp; to-dos</h2>{dates}</div>
+    {checklist}
+    {past}
   </div>;
 }

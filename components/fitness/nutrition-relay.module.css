@@ -150,3 +150,39 @@
  .fitnessNutrition .fitnessEnergy .wheelSummary{grid-template-columns:minmax(80px,1fr) minmax(0,1.45fr)}
  .fitnessNutrition .wheelCenter :global([data-testid=nutrition-wheel]){width:min(100%,120px)}
 }
+
+.energyBalance {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.8125rem;font-variant-numeric:tabular-nums;padding-top:6px;border-top:1px solid #8199b53a;margin-top:3px}
+.energyBalance span {color:var(--fm-muted)}
+.energyBalance strong {color:var(--fm-cyan)}
+:global(.one-root) .fitnessNutrition .dashboardPair :global(.fm-card-heading .fm-text-link) {
+ display:flex;align-items:center;justify-content:flex-start;min-width:44px;min-height:44px!important;font-size:.8125rem!important;
+}
+:global(.one-root) .fitnessNutrition :global(.fm-mobile-only.fm-text-link) {min-height:44px!important;font-size:.8125rem!important}
+:global(.one-root) .fitnessNutrition :global(.one-food-date-bar) :is(button,input,label),
+:global(.one-root) .fitnessNutrition :global(.one-food-meal-card) button,
+:global(.one-root) .fitnessNutrition :global(.one-food-navigation) button,
+:global(.one-root) .fitnessNutrition :global(.v2-segments) button {min-width:44px;min-height:44px!important}
+:global(html.dark .one-root) .fitnessNutrition :global(.fm-nutrition-dashboard .fm-card),
+:global(html.dark .one-root) .fitnessNutrition .dashboardPair>section {
+  background:#1b2232!important;border:1px solid #94b5dd35!important;box-shadow:none!important;border-radius:16px!important;
+}
+:global(html.dark .one-root) .fitnessNutrition :global(.fm-nutrition-dashboard) .fitnessEnergy {
+  background:linear-gradient(124deg,#203849,#1b2232 65%)!important
+}
+:global(.one-root) .fitnessNutrition .wheelMacros small,.wheelCenter>small {font-size:.75rem}
+:global(html.light) .wheelMacros [data-macro=protein]{--macro:#0a9086}
+:global(html.light) .wheelMacros [data-macro=carbs]{--macro:#8c5ac2}
+:global(html.light) .wheelMacros [data-macro=fat]{--macro:#b06c1e}
+@container nutrition-detail (max-width:19rem){
+ .wheelMacros dd small {display:block}
+ .fitnessNutrition .fitnessMeals {grid-template-columns:minmax(0,1fr)}
+ .fitnessNutrition .fitnessMeals>div>button:first-child {grid-template-columns:auto auto minmax(0,1fr);align-items:center}
+ .fitnessNutrition .fitnessMeals>div>button:first-child svg {grid-row:auto}
+ .fitnessNutrition .fitnessMeals>div>button:first-child small {grid-column:3;text-align:right}
+}
+@media(min-width:768px) {
+  .fitnessNutrition :global(.one-food-date-arrow),
+  .fitnessNutrition :global(.one-food-entry-delete),
+  .fitnessNutrition :global(.one-food-meal-add) {width:44px!important;height:44px!important}
+  .fitnessNutrition :is(button,summary) {min-height:44px;min-width:44px}
+}

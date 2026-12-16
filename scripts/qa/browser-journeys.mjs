@@ -189,6 +189,8 @@ async function verifyFinance(){
   await checkBalance('QA Bank',22500);
   await capture('finance-after-delete');
   await page.reload();
+  await checkBalance("QA Cash",12500);
+  await button(page,"‹ Financials").click();
   await screen.waitFor();
   assert.deepEqual(await finance(),state,'delete persists after reload');
   assert.equal((await call('finance',undefined,ownerA)).accounts.length,0);

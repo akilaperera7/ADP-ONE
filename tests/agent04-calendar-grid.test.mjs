@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 const {default:ts}=await import(process.env.ADP_TYPESCRIPT_PATH?pathToFileURL(process.env.ADP_TYPESCRIPT_PATH).href:'typescript');
 const source=readFileSync('lib/fitness/calendar-grid.ts','utf8');
 const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-const {calendarBlockGeometry,calendarInitialScroll}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+const {calendarTargets,calendarBlockGeometry,calendarInitialScroll}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 for(const hourHeight of [37,60]){
  test('short adjacent events do not overlap at '+hourHeight+'px/hour',()=>{
   const a=calendarBlockGeometry(540,555,hourHeight),b=calendarBlockGeometry(555,570,hourHeight);
@@ -49,4 +49,12 @@ test('Calendar uses measured label clearance for initial mobile scroll',()=>{
 test('Mobile 24-hour timeline overrides the legacy Day minimum height',()=>{
  const css=readFileSync('app/career-calendar.css','utf8');
  assert.match(css,/\.career-planner\.mobile-planner \.planner-time-body\s*\{[^}]*min-height:0 !important;/);
+});
+
+test('short, overlapping and midnight events share reachable non-overlapping targets without distorting blocks',()=>{
+ const blocks=[{top:0,height:10},{top:10,height:10},{top:80,height:44},{top:124,height:44},{top:239,height:1}];
+ const groups=calendarTargets(blocks,240);
+ assert.deepEqual(groups.map(g=>[g.top,g.height,g.items.length]),[[0,44,2],[80,44,1],[124,44,1],[196,44,1]]);
+ assert.equal(groups[0].items[0].height,10);
+ assert.equal(groups.at(-1).items[0].top,239);
 });

@@ -250,3 +250,61 @@
 }
 
 .liftPicker select{width:100%;min-height:44px;font-size:.875rem}
+
+/* Shared range and lift controls use full available width, including with larger text. */
+.progress {container:progress / inline-size;min-width:0}
+.progress .liftPicker {width:100%;min-width:0}
+:global(.one-root[data-screen=progress]) .progress :global(.page-title) {display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:8px;align-items:center}
+:global(.one-root[data-screen=progress]) .progress :global([data-slot="select-trigger"]) {
+  width:100%;min-height:44px!important;height:auto!important;max-width:100%;
+  min-width:44px;font-size:.875rem;white-space:normal;text-align:start
+}
+:global(.one-root[data-screen=progress]) .progress :global([data-slot="select-value"]) {overflow-wrap:anywhere;white-space:normal}
+:global(html:is(.dark,.light) .one-root[data-screen=progress]) .progress :global(.page-title .period-tabs) {
+  display:grid!important;grid-template-columns:repeat(6,minmax(44px,1fr));height:auto!important;
+  align-items:stretch;gap:3px!important;padding:0!important;width:100%!important;
+}
+:global(html:is(.dark,.light) .one-root[data-screen=progress]) .progress :global(.page-title .period-tabs button) {
+  min-width:44px;min-height:44px;height:auto!important;font-size:.75rem!important;font-weight:600;
+}
+@container progress (max-width:18.5rem) {
+ :global(html:is(.dark,.light) .one-root[data-screen=progress]) .progress :global(.page-title .period-tabs) {grid-template-columns:repeat(3,minmax(44px,1fr))}
+}
+@container progress (min-width:45rem) {
+ :global(.one-root[data-screen=progress]) .progress :global(.page-title) {grid-template-columns:auto minmax(0,1fr) minmax(300px,38%);gap:14px}
+ .strengthOnly {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .strengthOnly :global(.strength-panel) {grid-row:span 2}
+}
+.emptyLift {margin-block:14px 0;color:var(--progress-muted);font-size:.875rem;line-height:1.45}
+.emptyLift a,.muscleLink {display:flex;align-items:center;color:var(--progress-accent);font-weight:600;min-height:44px;text-decoration:none}
+.muscleLink {padding-inline:10px;border-bottom:1px solid #879abc30}
+:global(.one-root[data-screen=progress]) .strengthOnly :global(.panel) {padding:14px!important;margin:0!important;min-width:0;border-radius:16px!important}
+:global(.one-root[data-screen=progress]) .strengthOnly :global(.chart-controls) {margin:8px 0;gap:6px}
+:global(.one-root[data-screen=progress]) .strengthOnly :global(.chart-headline) {gap:10px;flex-wrap:wrap;margin:8px 0}
+.progress .liftHistory :global(.strength-stats) {display:grid;grid-template-columns:minmax(0,1fr)}
+.progress .liftHistory :global(.strength-stats)>div {display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.progress .liftHistory :global(.strength-stats) b {font-variant-numeric:tabular-nums}
+
+.active .nextExercise {background:#d4c3ff;color:#211935;border-radius:10px;padding:4px 12px;min-height:44px;font-size:.875rem;font-weight:650}
+.active .setProgress {display:grid;margin-top:8px;gap:6px}
+.setProgress p {font-size:.8125rem;font-weight:600;margin:0;overflow-wrap:anywhere}
+.setProgress span {height:4px;overflow:hidden;border-radius:2px;background:#a299be38}
+.setProgress i {height:100%;background:#76dcd0;display:block}
+.active :global(.workout-save-state) {font-size:.8125rem}
+.active :global(.workout-save-state) button,.active summary {min-height:44px;align-content:center}
+.active :global(.workout-clock) {font-variant-numeric:tabular-nums}
+.active :global(.training-set-row[data-next]) {background:#9586e712;box-shadow:inset 2px 0 #b5a3ff;border-radius:7px}
+.active :global(.training-set-row[data-next] .training-set-number) {font-weight:700}
+:global(html.dark .one-root[data-screen=workout]) .active :global(.training-exercise-card) {background:linear-gradient(130deg,#28243c,#1c2030 70%)!important;border:1px solid #a68ed744!important;box-shadow:none!important;border-radius:16px}
+:global(html.dark .one-root[data-screen=workout]) .active :global(.training-exercise-card .training-add-set) {background:#a699dc1a!important;border-color:#998ad452!important;box-shadow:none!important;border-radius:10px}
+:global(.one-root[data-screen=workout]) .active :global(.training-exercises) {margin-top:8px;gap:8px}
+:global(.one-root[data-screen=workout]) .active :global(.training-exercise-card) {padding:12px}
+:global(.one-root[data-screen=workout]) .active :global(.training-exercise-context) {margin-block:0}
+:global(.one-root[data-screen=workout]) .active :global(.training-set-head) {margin-block:0;padding-block:5px}
+:global(.one-root[data-screen=workout]) .active :global(.training-workout) {padding-top:0}
+:global(.one-root[data-screen=workout]) .active :global(.training-check) {min-height:44px;min-width:44px}
+:global(.one-root[data-screen=workout]) .active .finishAction {margin-top:12px}
+:global(.one-root[data-screen=workout]) .active :global(.training-previous) {font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+:global(.one-root[data-screen=workout]) .active :global(.training-set-input) {scroll-margin-block:96px}
+:global(.one-root[data-screen=workout]) .active :global(.training-set-input:focus) {outline:2px solid #8cc7f3;outline-offset:1px}
+:global(.one-root[data-screen=workout]) .active :global(.training-exercise-card) {scroll-margin-top:80px}

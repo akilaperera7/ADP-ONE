@@ -4,12 +4,15 @@ import React, {useEffect, useState} from 'react';
 import {Activity, Apple, BookOpen, CalendarDays, Check, ChevronRight, Crosshair, Dumbbell, Footprints, ListChecks, ListTodo, Moon, Play, Plus, Scale, Sun, Utensils} from 'lucide-react';
 import {useFitness} from './store';
 import {useFocus} from './focus';
-import {useProfileDay} from './use-profile-day';
+import {useAcademicDevicePreferences} from './academic-device-preferences';
+import {timerWeek, FINALS_AT} from '@/lib/fitness/study-overview';
+import {upcomingExams} from '@/lib/fitness/academic-agenda';
+import {MicroTiles} from './nutrition-summary';
 import type {CourseOverview} from './use-course-overview';
-import {HABITS, habitProgress, habitStreak, monday, shiftDay, sumNutrients} from '@/lib/fitness/model';
+import {dayKey, HABITS, habitProgress, habitStreak, monday, shiftDay, sumNutrients} from '@/lib/fitness/model';
 import type {HabitId} from '@/lib/fitness/model';
-import {dayDistance, eventDaySegment, minutesOf} from '@/lib/fitness/calendar';
-import {studyStats, type StudyEvent} from '@/lib/fitness/academics';
+import {dayDistance, layoutDay, minutesOf} from '@/lib/fitness/calendar';
+import {durationLabel, type StudyEvent} from '@/lib/fitness/academics';
 import {dailyAnalytics, rate} from '@/lib/fitness/daily-analytics';
 import {financeTotals, type FinanceState} from '@/lib/fitness/finance';
 import {dailyWeights, weightChart} from '@/lib/fitness/weight-forecast';
@@ -18,7 +21,7 @@ import styles from './home-dashboard.module.css';
 
 const mint = '#76dadd';
 const lavender = '#b69af0';
-const prepDeadline = '2027-01-11';
+
 const dateLabel = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', {...options, timeZone: 'UTC'});
 const formatNumber = new Intl.NumberFormat('en-GB');
@@ -44,27 +47,31 @@ function Arc({size, radius, ratio, color, width = 4.25}: {
   </g>;
 }
 
-function Metric({label, value, ratio, color, onClick}: {
-  label: string; value: string; ratio: number | null; color: string; onClick: () => void;
+type Go = (id: string) => void;
+
+function Metric({label, value, caption, ratio, color, onClick, description, spoken = value}: {
+  label: string; value: string; caption: string; ratio: number | null; color: string;
+  onClick: () => void; description?: string; spoken?: string;
 }) {
-  return <button className={styles.metric} onClick={onClick} aria-label={`${label}: ${value}`}>
+  return <button className={styles.metric} onClick={onClick} aria-label={`${label}: ${spoken}`}
+    aria-description={description || caption} title={description || caption}>
     <span className={styles.metricRing}>
-      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
-        <circle cx="29" cy="29" r="28" className={styles.dialRim}/>
-        <Arc size={58} radius={25} ratio={ratio ?? 0} color={color} width={2.75}/>
-        <circle cx="29" cy="29" r="21.5" pathLength="60" strokeDasharray=".23 .77" className={styles.dialTicks}/>
-        <path d="M29 6v5 M29 47v5 M6 29h5 M47 29h5" className={styles.dialTicks}/>
+      <svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true">
+        <circle cx="31" cy="31" r="30" className={styles.dialRim}/>
+        <Arc size={62} radius={27} ratio={ratio ?? 0} color={color} width={3.25}/>
+        <circle cx="31" cy="31" r="23" pathLength="48" strokeDasharray=".22 .78" className={styles.dialTicks}/>
       </svg>
-      <strong>{value}</strong>
+      <strong data-long={value.length > 4}>{value}</strong>
     </span>
-    <small>{label}</small>
+    <span className={styles.metricLabel}>{label}<small>{caption}</small></span>
   </button>;
 }
 
-function Agenda({events, time, today, go}: {events: StudyEvent[]; time: string; today: string; go: (id: string) => void}) {
+function Agenda({events, time, today, go}: {events: StudyEvent[]; time: string; today: string; go: Go}) {
   const focus = useFocus();
-  const next = events.find(event => event.endTime > time);
-  const other = events.filter(event => event !== next).slice(0, 2);
+  const running = events.filter(event => event.endTime > time);
+  const next = running[0];
+  const later = next ? running.slice(1, 3) : events.slice(-2);
   const hasFocus = next?.kind === 'Study' || next?.kind === 'Library';
   const edit = (event: StudyEvent) => go('calendar?' + new URLSearchParams({event: event.id, date: today}));
   const start = (event: StudyEvent) => {
@@ -74,78 +81,83 @@ function Agenda({events, time, today, go}: {events: StudyEvent[]; time: string; 
     }
     focus.setFull(true);
   };
-  const more = events.length - other.length - Number(!!next);
-  return <section className={`${styles.card} ${styles.agenda}`}>
+  const more = events.length - later.length - Number(!!next);
+  return <section className={`fm-agenda ${styles.card} ${styles.agenda}`}>
     <div className={styles.cardHeader}>
-      <h2><CalendarDays size={15}/> What’s next</h2>
-      <button className={styles.softButton} onClick={() => go('calendar')}>
-        Calendar{more > 0 && ` +${more}`}<ChevronRight size={11}/>
+      <h2><CalendarDays size={17} aria-hidden="true"/>{next ? next.startTime <= time ? 'Happening now' : 'Up next' : 'Today’s agenda'}</h2>
+      <button className={styles.actionLink} onClick={() => go('calendar')}>
+        Calendar{more > 0 && ` +${more}`}<ChevronRight size={14} aria-hidden="true"/>
       </button>
     </div>
-    {other.length > 0 && <ul className={styles.timeline}>
-      {other.map(event => <li key={event.id}>
-        <span className={styles.time}>{event.startTime}–{event.endTime}</span>
-        <span className={styles.eventTitle}>{event.title}</span>
-        <small>{event.endTime <= time ? 'Ended' : event.kind}</small>
+    {next ? <div className={styles.nextEvent}>
+      <div className={styles.eventBody}>
+        <strong><span className={styles.time}>{next.startTime}–{next.endTime}</span> · {next.title}</strong>
+        <div className={styles.nextActions}>
+          <span>{next.notes || next.subject || next.kind}</span>
+          <button className={styles.actionLink} onClick={() => edit(next)}>Reschedule</button>
+        </div>
+      </div>
+      {hasFocus && <button className={styles.start} onClick={() => start(next)}>
+        <Play size={14} fill="currentColor" aria-hidden="true"/>{focus.draft.status === 'idle' ? 'Start' : 'Open focus'}
+      </button>}
+    </div> : <p className={styles.empty}>{events.length ? 'No more events today.' : 'No events scheduled today.'}</p>}
+    {later.length > 0 && <ul className={styles.timeline}>
+      {later.map(event => <li key={event.id+event.startTime}>
+        <button onClick={() => edit(event)}>
+          <span className={styles.eventTitle}><span className={styles.time}>{event.startTime}–{event.endTime}</span> · {event.title}</span>
+          <small>{event.endTime <= time ? 'Ended' : event.startTime <= time ? 'Now' : event.kind}</small>
+          <ChevronRight size={13} aria-hidden="true"/>
+        </button>
       </li>)}
     </ul>}
-    {next ? <div className={styles.nextEvent}>
-      <strong><span className={styles.time}>{next.startTime}–{next.endTime}</span> · {next.title}</strong>
-      <div className={styles.nextActions}>
-        <span>{next.notes || next.subject}</span>
-        {hasFocus && <button className={styles.softButton} onClick={() => start(next)}>
-          <Play size={11}/>{focus.draft.status === 'idle' ? 'Start' : 'Open focus'}
-        </button>}
-        <button className={styles.actionLink} onClick={() => edit(next)}>Reschedule</button>
-      </div>
-    </div> : !events.length && <p className={styles.empty}>No events scheduled today.</p>}
   </section>;
 }
 
-function ExamRadar({today, go}: {today: string; go: (id: string) => void}) {
+function ExamRadar({today, now, go, overview}: {today: string; now: number; go: Go; overview: CourseOverview}) {
   const {data} = useFitness();
-  const days = dayDistance(today, prepDeadline);
-  const exams = data.studyEvents.filter(event => event.kind === 'Exam' && event.date >= today)
-    .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime)).slice(0, 3);
+  const days = Math.ceil((FINALS_AT - now) / 86_400_000);
+  const exams = upcomingExams(data.studyEvents, today, data.targets.timezone, now).slice(0, 3);
   return <section className={`${styles.card} ${styles.radar}`}>
     <div className={styles.cardHeader}>
-      <h2><Crosshair size={14}/> Academic exam radar</h2>
+      <h2><Crosshair size={17} aria-hidden="true"/> Finals</h2>
+      <button className={styles.actionLink} onClick={() => go('academic-exams')}>Exam calendar <ChevronRight size={14} aria-hidden="true"/></button>
     </div>
     <div className={styles.deadline}>
-      <div><small>Prep deadline</small><strong>{dateLabel(prepDeadline, {day: 'numeric', month: 'long', year: 'numeric'})}</strong></div>
-      <span className={styles.deadlineBadge}>{days > 0 ? `${days} days left` : days === 0 ? 'Due today' : 'Deadline passed'}</span>
-      <img className={styles.gearbox} src="/assets/home/gearbox.svg" width="54" height="36" alt=""/>
+      <time dateTime="2027-01-11">{dateLabel(dayKey(new Date(FINALS_AT),'Europe/Rome'), {day: 'numeric', month: 'long', year: 'numeric'})}</time>
+      <span className={styles.deadlineBadge}>{now >= FINALS_AT ? 'Countdown ended' : days === 1 ? 'Under 24h' : `${days} days left`}</span>
     </div>
-    {exams.length ? <ul className={styles.exams}>
-      {exams.map(event => {
+    {exams.length > 0 && <ul className={styles.exams}>
+      {exams.map(({event, date}) => {
         const tasks = data.academicTasks.filter(task => task.subject === event.subject);
-        const progress = rate(tasks.filter(task => task.completed).length, tasks.length);
+        const completed = tasks.filter(task => task.completed).length;
+        const remaining = dayDistance(today, date);
         return <li key={event.id}>
           <button onClick={() => go('academic-exams')}>
-            <span className={styles.eventTitle}>{event.title}</span>
-            <span className={styles.time}>{dateLabel(event.date, {day: 'numeric', month: 'short'})} · {dayDistance(today, event.date)}d{progress !== null && <> · <span title="Course task completion">{progress}%</span></>}</span>
+            <span className={styles.eventTitle}>{event.title}{tasks.length>0&&<small>{completed} of {tasks.length} course tasks done</small>}</span>
+            <span className={styles.time}>{dateLabel(date, {day: 'numeric', month: 'short'})} · {remaining ? remaining+'d' : 'Today'}</span>
           </button>
         </li>;
       })}
-    </ul> : <button className={styles.emptyLink} onClick={() => go('academic-exams')}>View exam calendar <ChevronRight size={13}/></button>}
+    </ul>}
+    {overview.goal>0 && <button className={styles.courseLink} onClick={() => go('academic-courses')}>
+      Weekly course goals: {Math.floor(overview.credited)} / {overview.goal} minutes
+    </button>}
   </section>;
 }
 
-function NutritionPreview({today, go}: {today: string; go: (id: string) => void}) {
+function NutritionPreview({today, go}: {today: string; go: Go}) {
   const {data} = useFitness();
-  const total = sumNutrients(data.entries.filter(entry => entry.date === today));
+  const entries = data.entries.filter(entry => entry.date === today);
+  const total = sumNutrients(entries);
   const balance = Math.round(data.targets.calories - total.calories);
   return <section className={`${styles.card} ${styles.nutrition}`}>
     <div className={styles.nutritionSummary}>
-      <h2><button className={styles.actionLink} onClick={() => go('nutrition')}><Utensils size={15} aria-hidden="true"/> Nutrition</button></h2>
-      <strong>{formatNumber.format(Math.round(total.calories))} / {formatNumber.format(data.targets.calories)} <span>kcal</span></strong>
-      <small>{formatNumber.format(Math.abs(balance))} kcal {balance < 0 ? 'over goal' : 'remaining'}</small>
-      <span className={styles.macroLegend}>{macroRings.map(({key, label, color}) =>
-        <span key={key} title={`${total[key].toFixed(1)} / ${data.targets[key]} g`}><i style={{backgroundColor: color}}/>{label}</span>
-      )}</span>
+      <h2><button className={styles.actionLink} onClick={() => go('nutrition')}><Utensils size={16} aria-hidden="true"/> Nutrition<ChevronRight size={14} aria-hidden="true"/></button></h2>
+      <strong>{entries.length ? formatNumber.format(Math.round(total.calories)) : '—'} <span>/ {formatNumber.format(data.targets.calories)} kcal</span></strong>
+      <small>{entries.length ? `${formatNumber.format(Math.abs(balance))} kcal ${balance < 0 ? 'over goal' : 'left'}` : 'No food logged'}</small>
     </div>
     <button className={styles.nutrientLink} aria-label="Vitamins & nutrients" onClick={() => go('nutrition-nutrients')}>
-      <span>Vitamins &amp;<br/>nutrients</span><ChevronRight size={12}/>
+      <span>Vitamins &amp; nutrients</span>
     </button>
     <button className={styles.nutritionWheel} aria-label="Open Nutrition and macro goal progress" onClick={() => go('nutrition')}>
       <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
@@ -154,31 +166,42 @@ function NutritionPreview({today, go}: {today: string; go: (id: string) => void}
         )}
       </svg>
     </button>
+    <dl className={styles.macroLegend}>{macroRings.map(({key,label,color}) =>
+      <div key={key}>
+        <dt><i style={{backgroundColor: color}}/>{label}</dt>
+        <dd>{entries.length ? Math.round(total[key]) : '—'}<span> / {data.targets[key]}</span> g</dd>
+      </div>
+    )}</dl>
+    <div className={styles.micros}><MicroTiles total={total}/></div>
   </section>;
 }
 
-function WeightSnapshot({today, go}: {today: string; go: (id: string) => void}) {
+function WeightSnapshot({today, go}: {today: string; go: Go}) {
   const {data} = useFitness();
   const weights = dailyWeights(data.measurements, today);
-  const plot = weightChart(weights, today, shiftDay(today, -14), data.targets.weight, 144, 45, data.targets.weightPaceGuide);
+  const from = shiftDay(today,-14);
+  const plot = weightChart(weights, today, from, data.targets.weight, 144, 45);
   const current = weights.at(-1);
   const weekStart = weights.find(weight => weight.date >= monday(today));
   const delta = current && weekStart && current.date !== weekStart.date ? current.weight - weekStart.weight : null;
   return <button className={`${styles.card} ${styles.weight}`} onClick={() => go('body-weight')}>
     <span className={styles.weightSummary}>
-      <span className={styles.weightTitle}><Scale size={14}/> Body weight</span>
+      <span className={styles.weightTitle}><Scale size={17} aria-hidden="true"/> Body weight</span>
       <strong>{current?.weight.toFixed(1) ?? '—'} <small>kg</small></strong>
+      {current && <small>{current.date===today?'Today':dateLabel(current.date,{day:'numeric',month:'short',year:'numeric'})}</small>}
       {delta !== null && <small className={styles.weightDelta}>{delta > 0 ? '+' : delta < 0 ? '−' : ''}{Math.abs(delta).toFixed(1)} kg this week</small>}
     </span>
     <span className={styles.weightChart}>
-      {plot.actual.length ? <WeightForecastPlot plot={plot} compact showArea width={144} height={45}/> : <small>No recent weigh-ins</small>}
-      {current && plot.actual.length > 0 && <small className={styles.weightCallout}>{current.weight.toFixed(1)} kg</small>}
-      {plot.trend && <small className={styles.weightGuide}>−1 kg/week guide</small>}
+      {plot.actual.length ? <>
+        <WeightForecastPlot plot={plot} compact showArea width={144} height={45}/>
+        <small>{dateLabel(from,{day:'numeric',month:'short'})}<span>Today</span></small>
+      </> : <small>No recent weigh-ins</small>}
     </span>
+    <ChevronRight size={15} aria-hidden="true"/>
   </button>;
 }
 
-function DailySnapshot({today, go}: {today: string; go: (id: string) => void}) {
+function DailySnapshot({today, go}: {today: string; go: Go}) {
   const {data} = useFitness();
   const progress = habitProgress(data.habitLogs, today, data.customHabits);
   const definitions = HABITS.concat(data.customHabits).filter(habit => !habit.startDate || habit.startDate <= today);
@@ -187,54 +210,66 @@ function DailySnapshot({today, go}: {today: string; go: (id: string) => void}) {
   const score = analytics && (analytics.taskTotal || progress.logged)
     ? rate(analytics.taskCompleted + progress.completed, analytics.taskTotal + progress.total) : null;
   const best = Math.max(0, ...definitions.map(habit => habitStreak(data.habitLogs, habit.id, today, data.customHabits)));
-  return <div className={styles.daily}>
-    <section className={`${styles.card} ${styles.habits}`}>
-      <div className={styles.cardHeader}><h2>Daily habits</h2><small>{progress.completed} of {progress.total} completed</small></div>
-      <div className={styles.habitStrip} aria-label="Daily habit progress">
-        {definitions.map(habit => {
-          const Icon = habitIcons[habit.id] ?? ListChecks;
-          const done = (logs.get(habit.id) ?? 0) >= habit.target;
-          return <button key={habit.id} data-completed={done}
-            aria-label={`${habit.label}: ${done ? 'completed' : 'not completed'}`}
-            onClick={() => go('my-tasks-habit-details?' + new URLSearchParams({habit: habit.id}))}>
-            <Icon size={16}/>{done && <Check size={9} className={styles.habitCheck}/>}
-          </button>;
-        })}
-      </div>
-    </section>
-    <button className={`${styles.card} ${styles.performance}`} onClick={() => go('my-tasks-analytics')}>
-      <span className={styles.performanceTitle}>Daily performance index</span>
-      <span className={styles.performanceBody}>
-        <span className={styles.indexRing} title="Share of today's tasks and habits completed">
-          <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
-            <Arc size={46} radius={19} ratio={(score ?? 0) / 100} color="#8db8f7" width={2.75}/>
-          </svg>
-          <strong>{score === null ? '—' : `${score}%`}</strong>
-        </span>
-        <span><b>{best} day{best === 1 ? '' : 's'}</b><small>Best habit streak</small></span>
+  return <section className={`${styles.card} ${styles.daily}`}>
+    <div className={styles.cardHeader}>
+      <h2><ListChecks size={17} aria-hidden="true"/>Daily habits</h2>
+      <button className={styles.actionLink} onClick={()=>go('my-tasks-habits')}>{progress.completed} of {progress.total} done <ChevronRight size={14} aria-hidden="true"/></button>
+    </div>
+    <div className={styles.habitStrip} role="group" aria-label="Daily habit progress">
+      {definitions.map(habit => {
+        const Icon = habitIcons[habit.id] ?? ListChecks;
+        const done = (logs.get(habit.id) ?? 0) >= habit.target;
+        return <button key={habit.id} data-completed={done}
+          aria-label={`${habit.label}: ${done ? 'completed' : 'not completed'}`}
+          onClick={() => go('my-tasks-habit-details?' + new URLSearchParams({habit: habit.id}))}>
+          <Icon size={17} aria-hidden="true"/><span>{habit.label}</span>{done && <Check size={14} aria-hidden="true" className={styles.habitCheck}/>}
+        </button>;
+      })}
+    </div>
+    <button className={styles.performance} onClick={() => go('my-tasks-analytics')}>
+      <span className={styles.indexRing}>
+        <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+          <Arc size={46} radius={19} ratio={(score ?? 0) / 100} color="#8db8f7" width={2.75}/>
+        </svg>
+        <strong>{score === null ? '—' : `${score}%`}</strong>
       </span>
+      <span>Tasks &amp; habits<small>Completed today</small></span>
+      <span>{best} day{best===1?'':'s'}<small>Best active streak</small></span>
+      <ChevronRight size={14} aria-hidden="true"/>
     </button>
-  </div>;
+  </section>;
 }
 
-export default function FigmaMobileHome({go, finance, overview}: {
-  overview: CourseOverview; go: (id: string) => void; finance: FinanceState | null;
+function budgetLabel(cents:number) {
+  const euros = cents / 100;
+  if (Math.abs(euros) >= 10000) return new Intl.NumberFormat('en-GB',{notation:'compact',maximumFractionDigits:0}).format(euros)+'€';
+  if (euros!==0 && Math.abs(euros)<1) return Math.round(cents)+'¢';
+  return Math.trunc(euros)+'€';
+}
+
+export default function FigmaMobileHome({go, name, finance, overview, today, retryBudget}: {
+  go: Go; name: string; finance: FinanceState | null; overview: CourseOverview; today: string; retryBudget?: () => void;
 }) {
-  const {data, demo, online, openAuth} = useFitness();
-  const today = useProfileDay(data.targets.timezone);
+  const {data, demo, online, account, openAuth} = useFitness();
+  const {value:{goals}} = useAcademicDevicePreferences(account?.id);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
+    const update = () => setNow(Date.now());
+    const timer = window.setInterval(update, 30_000);
+    document.addEventListener('visibilitychange',update);
+    window.addEventListener('focus',update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange',update);
+      window.removeEventListener('focus',update);
+    };
   }, []);
   const time = new Intl.DateTimeFormat('en-GB', {
     timeZone: data.targets.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).format(new Date(now));
-  const events = data.studyEvents.flatMap(event => {
-    const segment = eventDaySegment(event, today, data.targets.timezone);
-    return segment ? [segment] : [];
-  }).sort((a, b) => a.startTime.localeCompare(b.startTime));
-  const study = studyStats(data.studySessions, today);
+  const greeting = time<'12:00'?'Good morning':time<'18:00'?'Good afternoon':'Good evening';
+  const events = layoutDay(data.studyEvents,today,data.targets.timezone).map(row=>row.event);
+  const study = timerWeek(data.studySessions,today,goals);
   const habits = habitProgress(data.habitLogs, today, data.customHabits);
   const week = monday(today);
   const sessions = data.workouts.filter(workout => workout.status === 'completed' && workout.date >= week && workout.date <= today).length;
@@ -244,34 +279,40 @@ export default function FigmaMobileHome({go, finance, overview}: {
 
   return <div className={`fm-home ${styles.dashboard}`} data-figma-node="2:220">
     <header className={styles.header}>
-      <p className={styles.dateBadge}>{dateLabel(today, {weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'})}</p>
-      <div className={styles.titleRow}>
+      <div className={styles.heading}>
+        <span className={styles.greeting}>{greeting}, {name}</span>
         <h1>Today</h1>
-        {quote && (quote.length > 96
-          ? <details className={styles.quote}>
-              <summary><span>{quote}</span><ChevronRight size={14} aria-hidden="true"/></summary>
-            </details>
-          : <p className={styles.quote}>{quote}</p>)}
+        <time dateTime={today} className={styles.dateBadge}>{dateLabel(today, {weekday: 'short', day: 'numeric', month: 'short'})}</time>
       </div>
-      <div className={styles.headerMeta}><span>Your personal workspace</span>
-        {demo ? <button className={styles.status} onClick={openAuth}>Demo · Sign in <ChevronRight size={10}/></button>
-          : <span className={styles.status} data-online={online}><i/> System status · {online ? 'Online' : 'Offline'}</span>}
-      </div>
+      {quote && (quote.length > 96
+        ? <details className={styles.quote}>
+            <summary><span>{quote}</span><ChevronRight size={14} aria-hidden="true"/></summary>
+          </details>
+        : <p className={styles.quote}>{quote}</p>)}
+      {demo && <button className={styles.status} onClick={openAuth}>Demo · Sign in <ChevronRight size={14} aria-hidden="true"/></button>}
     </header>
     <div className={styles.metrics}>
-      <Metric label="Study" value={`${(study.week / 3600).toFixed(1)}h`} ratio={overview.goal > 0 ? overview.ratio : null} color={mint} onClick={() => go('academics')}/>
-      <Metric label="Budget" value={balance ? `${Math.round(balance.safe / 100)}€` : '—'} ratio={balance && finance ? balance.spent / finance.budget : null} color={lavender} onClick={() => go('financials')}/>
-      <Metric label="Workout" value={`${sessions}/${data.targets.weeklyWorkouts}`} ratio={data.targets.weeklyWorkouts > 0 ? sessions / data.targets.weeklyWorkouts : null} color={mint} onClick={() => go('training')}/>
-      {widgets.includes('habits') && <Metric label="Habits" value={`${habits.completed}/${habits.total}`} ratio={habits.total > 0 ? habits.percent / 100 : null} color="#83dccb" onClick={() => go('my-tasks-habits')}/>}
+      <Metric label="Study" caption="Last 7 days" description={'Focus timer over 7 days'+(study.goalMinutes?', goal '+durationLabel(study.goalMinutes*60):'')}
+        value={study.seconds<3600?Math.floor(study.seconds/60)+'m':(study.seconds/3600).toFixed(1)+'h'} spoken={durationLabel(study.seconds)}
+        ratio={study.goalMinutes>0 ? study.seconds/(study.goalMinutes*60) : null} color={mint} onClick={() => go('academics')}/>
+      <Metric label="Budget" value={balance ? budgetLabel(balance.safe) : '—'}
+        caption={balance ? balance.safe<0?'Over budget':'After bills' : retryBudget?'Retry':finance||demo?'Not set':online?'Loading…':'Offline'}
+        description={balance?`${(balance.safe/100).toFixed(2)} euros left this month after bills`:undefined}
+        ratio={balance && finance ? balance.safe / finance.budget : null} color={balance && balance.safe<0?'#ffaf92':lavender}
+        onClick={retryBudget || (()=>go('financials'))}/>
+      <Metric label="Workouts" caption="This week" value={`${sessions}/${data.targets.weeklyWorkouts}`} ratio={data.targets.weeklyWorkouts > 0 ? sessions / data.targets.weeklyWorkouts : null} color="#91bdff" onClick={() => go('training')}/>
+      {widgets.includes('habits') && <Metric label="Habits" caption="Today" value={`${habits.completed}/${habits.total}`} ratio={habits.total > 0 ? habits.percent / 100 : null} color="#83dccb" onClick={() => go('my-tasks-habits')}/>}
     </div>
     <div className={styles.quickActions}>
-      <button onClick={() => go('my-tasks')}><ListTodo size={16}/> Tasks &amp; Habits <ChevronRight size={14}/></button>
-      <button onClick={() => go('nutrition-log')}><Utensils size={15}/> Log Nutrition <Plus size={15}/></button>
+      <button onClick={() => go('my-tasks')}><ListTodo size={17} aria-hidden="true"/> Tasks &amp; Habits <ChevronRight size={14} aria-hidden="true"/></button>
+      <button onClick={() => go('nutrition-log')}><Utensils size={16} aria-hidden="true"/> Log Nutrition <Plus size={15} aria-hidden="true"/></button>
     </div>
-    <Agenda events={events} time={time} today={today} go={go}/>
-    {widgets.includes('nutrition') && <NutritionPreview today={today} go={go}/>}
-    <ExamRadar today={today} go={go}/>
-    {widgets.includes('weight') && <WeightSnapshot today={today} go={go}/>}
-    {widgets.includes('habits') && <DailySnapshot today={today} go={go}/>}
+    <div className={styles.widgets}>
+      <Agenda events={events} time={time} today={today} go={go}/>
+      {widgets.includes('nutrition') && <NutritionPreview today={today} go={go}/>}
+      <ExamRadar today={today} now={now} go={go} overview={overview}/>
+      {widgets.includes('weight') && <WeightSnapshot today={today} go={go}/>}
+      {widgets.includes('habits') && <DailySnapshot today={today} go={go}/>}
+    </div>
   </div>;
 }

@@ -10,9 +10,10 @@ import {AlertDialog,AlertDialogAction,AlertDialogCancel,AlertDialogContent,Alert
 import {Activity,Apple,BookOpen,ChevronDown,ChevronLeft,ChevronRight,Coffee,Flame,Moon,Pencil,Plus,Search,ShieldCheck,Sun,Sunrise,Sunset,Trash2,UtensilsCrossed} from 'lucide-react';
 import {NutritionSummary,MicroTiles} from './nutrition-summary';
 import {useFitness} from './store';
+import {useProfileDay} from './use-profile-day';
 import Hydration from './hydration';
 import {FoodEditor,LogFoodDialog,RecipeEditor} from './nutrition';
-import {Food,MealEntry,MealType,Recipe,dayKey,formatNumber,recipeConfidence,recipeNutrients,scaleNutrients,shiftDay,sumNutrients,uid,zeroNutrients,MICRONUTRIENTS} from '@/lib/fitness/model';
+import {Food,MealEntry,MealType,Recipe,formatNumber,recipeConfidence,recipeNutrients,scaleNutrients,shiftDay,sumNutrients,uid,zeroNutrients,MICRONUTRIENTS} from '@/lib/fitness/model';
 
 import {loggedNutrient,macros,NutritionWheel} from './nutrition-wheel';
 
@@ -23,8 +24,8 @@ const percent=(value:number,target:number)=>target>0?Math.max(0,Math.min(100,val
 const formatDate=(date:string)=>new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
 
 export default function OneNutrition({trainingOrigin=false,openLog=false,openNutrients=false,openDiary=false,onCloseDiaryRoute}:{trainingOrigin?:boolean;openLog?:boolean;openNutrients?:boolean;openDiary?:boolean;onCloseDiaryRoute?:()=>void}){
- const {data,remove,busy,demo}=useFitness();
- const today=dayKey(new Date(),data.targets.timezone);
+ const {data,remove,busy,demo,readStatus,online,refresh}=useFitness();
+ const today=useProfileDay(data.targets.timezone);
  const [periodMode,setPeriodMode]=useState<number|'custom'>(1);
  const [customStart,setCustomStart]=useState(()=>shiftDay(today,-6));
  const [date,setDate]=useState(today);
@@ -74,45 +75,42 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
  const {entries:periodEntries,total:periodTotal,loggedDays,hasUnknownFiber}=summarizeNutritionPeriod(data.entries,period);
  const days=period.days;
  const target=data.targets.calories;
- const remaining=target-total.calories;
+ const remaining=!demo&&target>0&&periodEntries.length&&periodEntries.every(entry=>Number.isFinite(entry.calories))?
+   target*days-periodTotal.calories:null;
  const newFood=()=>setFood({id:uid(),name:'',brand:'',unit:'g',servingSize:100,...zeroNutrients(),sugar:null,sodium:null,source:'Manually entered',confidence:'User defined'});
  const newRecipe=()=>setRecipe({id:uid(),name:'',portions:4,ingredients:[],notes:''});
  const logRecipe=(r:Recipe)=>{
    const nutrition=recipeNutrients(r,data.foods);
    setLog({meal:'Lunch',entry:{id:'',date,meal:'Lunch',foodId:null,recipeId:r.id,name:r.name,brand:'Recipe',quantity:1,unit:'portion',source:'Calculated from recipe ingredients',confidence:recipeConfidence(r,data.foods),...scaleNutrients(nutrition,1/Math.max(.1,r.portions))}});
  };
- const macroRows=[
-  {label:'Protein',value:total.protein,target:data.targets.protein,color:'#68eacb',tone:'mint'},
-  {label:'Carbs',value:total.carbs,target:data.targets.carbs,color:'#74c7f8',tone:'cyan'},
-  {label:'Fat',value:total.fat,target:data.targets.fat,color:'#bb9aff',tone:'purple'},
-  {label:'Fiber',value:total.fiber,target:data.targets.fiber,color:'#ffb572',tone:'orange'},
- ];
  const rangeControls=<>
-  <div className="v2-segments" aria-label="Nutrition reporting period">{([1,7,30,'custom'] as const).map(d=><button key={d} aria-pressed={d===periodMode} onClick={()=>{if(d==='custom')setCustomStart(shiftDay(date,-6));setPeriodMode(d);}}>{d===1?'Today':d==='custom'?'Custom':d+' days'}</button>)}</div>
+  <div className="v2-segments" aria-label="Nutrition reporting period">{([1,7,30,'custom'] as const).map(d=><button key={d} aria-pressed={d===periodMode} onClick={()=>{if(d==='custom')setCustomStart(shiftDay(date,-6));setPeriodMode(d);}}>{d===1?(date===today?'Today':'Day'):d==='custom'?'Custom':d+' days'}</button>)}</div>
   {periodMode==='custom'&&<section className="one-panel nutrition-custom-period"><label>From<input type="date" aria-label="Nutrition period start" min={shiftDay(date,1-MAX_CUSTOM_NUTRITION_DAYS)} max={date} value={period.start} onChange={e=>{if(e.target.value)setCustomStart(e.target.value);}}/></label><label>To<input type="date" aria-label="Nutrition period end" max={today} value={date} onChange={e=>{if(e.target.value&&e.target.value<=today)setDate(e.target.value);}}/></label></section>}
  </>;
- return <section className={`one-food-page ${showLibrary&&tab==='diary'?relay.diaryMode:''} ${trainingOrigin?relay.fitnessNutrition:''}`} aria-label="Nutrition diary" data-diary-view={showLibrary&&tab==='diary'?'true':undefined} data-library-view={showLibrary&&tab!=='diary'?'true':undefined} data-micros-view={showMicros?'true':undefined}>
-  <header className="fm-home fm-title fm-nutrition-title"><h1>Nutrition</h1>{!trainingOrigin&&<p>Energy, macros and micronutrients</p>}</header><header className="one-page-head one-food-head fm-nutrition-desktop">
+ if(demo&&readStatus!=='loaded')return <section><h1>Nutrition</h1><p>Food records unavailable.</p>
+   <button className="fm-primary" onClick={()=>void refresh()}>Retry loading</button></section>;
+ return <section className={`one-food-page ${showLibrary&&tab==='diary'?relay.diaryMode:''} ${relay.fitnessNutrition}`} aria-label="Nutrition diary" data-diary-view={showLibrary&&tab==='diary'?'true':undefined} data-library-view={showLibrary&&tab!=='diary'?'true':undefined} data-micros-view={showMicros?'true':undefined}>
+  <header className="fm-home fm-title fm-nutrition-title"><h1>Nutrition</h1></header><header className="one-page-head one-food-head fm-nutrition-desktop">
    <div><p className="one-kicker">DAILY INTAKE</p><h1>Nutrition</h1></div>
    <button className="one-food-log-button" onClick={()=>setLog({meal:'Lunch'})}><Plus size={18}/> Log food</button>
   </header>
 
-  <button className="fm-mobile-only fm-text-link" onClick={()=>setShowDate(v=>!v)} aria-expanded={showDate}>{date===today?(trainingOrigin?'Today · '+formatDate(date):'Today'):formatDate(date)} · Change date ›</button><div className={`one-food-date-bar ${showDate?'fm-date-open':''}`} aria-label="Nutrition date selector">
+  <button className="fm-mobile-only fm-text-link" onClick={()=>setShowDate(v=>!v)} aria-expanded={showDate}>{date===today?('Today · '+formatDate(date)):formatDate(date)} · Change date ›</button><div className={`one-food-date-bar ${showDate?'fm-date-open':''}`} aria-label="Nutrition date selector">
    <button className="one-food-date-arrow" onClick={()=>setDate(shiftDay(date,-1))} aria-label="Previous day"><ChevronLeft size={18}/></button>
-   <label className="one-food-date-label"><span>{date===today?'Today':formatDate(date)} <ChevronDown size={13}/></span><input type="date" aria-label="Choose nutrition date" value={date} max={today} onChange={e=>e.target.value&&setDate(e.target.value)}/></label>
+   <label className="one-food-date-label"><span>{date===today?'Today':formatDate(date)} <ChevronDown size={13}/></span><input type="date" aria-label="Choose nutrition date" value={date} max={today} onChange={e=>e.target.value&&e.target.value<=today&&setDate(e.target.value)}/></label>
    <button className="one-food-date-arrow" onClick={()=>setDate(shiftDay(date,1))} disabled={date>=today} aria-label="Next day"><ChevronRight size={18}/></button>
   </div>
 
   {!trainingOrigin&&rangeControls}
 
-  {demo&&<p className="one-food-coverage-note">DEMO · illustrative records, not account data</p>}
+  {demo?<p className="one-food-coverage-note">Preview · sample meals</p>:(!online||readStatus==='unavailable')&&<p className="one-food-coverage-note">Last loaded food log</p>}
  {(!trainingOrigin||(days>1&&loggedDays>0&&loggedDays<days))&&<p className="one-food-coverage-note">{loggedDays} of {days} {days===1?'day':'days'} with logged food. Targets cover the full selected period.</p>}
   <div className="fm-home fm-nutrition-dashboard" data-figma-node="133:4234">
-   <section className={`fm-card nutrition-fidelity-summary ${styles.energyCard} ${trainingOrigin?relay.fitnessEnergy:''}`} aria-label="Energy and macros" data-figma-node="133:4267">
+   <section className={`fm-card nutrition-fidelity-summary ${styles.energyCard} ${relay.fitnessEnergy}`} aria-label="Energy and macros" data-figma-node="133:4267">
     <header className={styles.panelHeading}><h2>Energy &amp; macros</h2>
       <button className={styles.textLink} onClick={e=>openDetail('diary',undefined,e.currentTarget)}>Diary <ChevronRight size={14}/></button>
     </header>
-    {trainingOrigin?<div className={relay.wheelSummary}>
+    <div className={relay.wheelSummary}>
       <div className={relay.wheelCenter}>
         <NutritionWheel calories={loggedNutrient(periodEntries,'calories',periodTotal.calories)}
           values={macros.map(macro=>({...macro,progress:!demo&&periodEntries.length&&periodEntries.every(entry=>Number.isFinite(entry[macro.key]))
@@ -123,22 +121,13 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
         const amount=loggedNutrient(periodEntries,key,periodTotal[key]);
         const goal=data.targets[key]*days;
         return <div key={key} data-macro={key}><dt>{label}</dt><dd>{amount}{amount!=='—'&&amount!=='Unknown'?' g':''}
-          {!demo&&Number.isFinite(goal)&&goal>0&&<small> / {formatNumber(goal)} g goal</small>}</dd></div>;
+          {!demo&&Number.isFinite(goal)&&goal>0&&<small> / {formatNumber(goal)} g</small>}</dd></div>;
       })}</dl>
-    </div>:<>    <div className={styles.energyValue}>
-      <strong>{loggedDays ? formatNumber(periodTotal.calories,1) : '—'} kcal</strong>
-      {Number.isFinite(target)&&target>0 && <small>of {formatNumber(target*days)} kcal</small>}
     </div>
-    {loggedDays>0 && target>0 && <span className={styles.energyBar} aria-hidden="true"><i style={{width:percent(periodTotal.calories,target*days)+'%'}}/></span>}
-    <dl className={styles.macroGrid}>{(['protein','carbs','fat'] as const).map((key,i)=>{
-      const goal=data.targets[key]*days;
-      return <div key={key}>
-        <dt>{['Protein','Carbs','Fat'][i]}</dt>
-        <dd>{loggedDays ? formatNumber(periodTotal[key],1) : '—'} g</dd>
-        {loggedDays>0 && goal>0 && <span className={styles.macroBar} aria-hidden="true"><i style={{width:percent(periodTotal[key],goal)+'%'}}/></span>}
-      </div>;
-    })}</dl>
-    </>}
+    {remaining!==null?<div className={relay.energyBalance}>
+       <span>{days>1?days+' days':date===today?'Today':formatDate(date)}</span>
+       <strong>{formatNumber(Math.abs(remaining),1)} kcal {remaining>=0?'left':'over target'}</strong>
+    </div>:!periodEntries.length&&<p>No meals logged for this {days===1?'day':'period'}.</p>}
    </section>
    <div className={styles.actions}>
      <button onClick={()=>setLog({meal:'Lunch'})}><Plus size={16} aria-hidden="true"/>Log food</button>
@@ -148,21 +137,21 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
      <header className={styles.panelHeading}><h2>Food diary</h2>
        <button className={styles.textLink} aria-label={`Open food diary for ${formatDate(date)}`} onClick={e=>openDetail('diary',undefined,e.currentTarget)}>{date===today?'Today':formatDate(date)} <ChevronRight size={14}/></button>
      </header>
-     <div className={`${styles.mealGrid} ${trainingOrigin?relay.fitnessMeals:''}`}>{meals.map((meal,i)=>{
+     <div className={`${styles.mealGrid} ${relay.fitnessMeals}`}>{meals.map((meal,i)=>{
        const MealIcon=fitnessMealIcons[i];
        const items=entries.filter(entry=>entry.meal===meal);
        return <div key={meal}>
          <button className={styles.mealLabel} onClick={e=>openDetail('diary',meal,e.currentTarget)}>
-           {trainingOrigin&&<MealIcon size={15} aria-hidden="true"/>}<b>{meal}</b><small>{items.length?formatNumber(sumNutrients(items).calories)+' kcal':'No entries'}</small>
+           <MealIcon size={15} aria-hidden="true"/><b>{meal}</b><small>{items.length?formatNumber(sumNutrients(items).calories)+' kcal':'No entries'}</small>
          </button>
-         <button className={styles.addMeal} aria-label={`Add food to ${meal}`} onClick={()=>setLog({meal})}><Plus size={13} aria-hidden="true"/>{trainingOrigin&&<span>Add</span>}</button>
+         <button className={styles.addMeal} aria-label={`Add food to ${meal}`} onClick={()=>setLog({meal})}><Plus size={13} aria-hidden="true"/><span>Add</span></button>
        </div>;
      })}</div>
    </section>
-  </div><div className="fm-nutrition-desktop">  <section className="one-panel goal-strip"><b>{days===1?'Daily':'Period'} goal · {(target*days).toLocaleString()} kcal</b><span>{Math.round(periodTotal.calories/(target*days)*100)}%</span></section>
+  </div><div className="fm-nutrition-desktop">  {remaining!==null&&<section className="one-panel goal-strip"><b>{days===1?'Daily':'Period'} goal · {(target*days).toLocaleString()} kcal</b><span>{Math.round(periodTotal.calories/(target*days)*100)}%</span></section>}
   <section className="one-panel"><h2>Macros &amp; Energy Summary</h2><NutritionSummary total={periodTotal} targets={data.targets} days={days}/></section>
   <section className="one-panel micro-detail"><h2>Micronutrient Grid</h2><MicroTiles total={periodTotal}/></section>
-  <section className="one-panel"><h2>Insights</h2><p>{Math.round(Math.abs(target*days-periodTotal.calories)).toLocaleString()} kcal {periodTotal.calories>target*days?'above':'below'} your goal for the selected period.</p></section>
+  {remaining!==null&&<section className="one-panel"><h2>Insights</h2><p>{formatNumber(Math.abs(remaining),1)} kcal {remaining<0?'above':'below'} your goal for the selected period.</p></section>}
   {hasUnknownFiber&&<p className="one-food-coverage-note">Fiber totals include recorded values only; some entries are missing fiber data.</p>}
 
 </div>
@@ -183,7 +172,7 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
 
   {tab==='diary'&&<div role="tabpanel" className={relay.diary} data-figma-node="72:2998">
    <button type="button" className={relay.diaryBack} onClick={closeDiary}><ChevronLeft size={16}/> Nutrition</button><div className={`one-food-section-heading one-food-list-title ${relay.diaryHeading}`}><div><h2 ref={diaryHeading} tabIndex={-1}>Food diary</h2><p>{date===today?'Today':formatDate(date)} · {entries.length} {entries.length===1?'entry':'entries'}</p></div>
-   {trainingOrigin&&showLibrary&&<div className={relay.diaryDates} aria-label="Diary date">
+   {showLibrary&&<div className={relay.diaryDates} aria-label="Diary date">
     <button type="button" onClick={()=>setDate(shiftDay(date,-1))} aria-label="Previous diary day"><ChevronLeft size={17}/></button>
     <button type="button" onClick={()=>setDate(shiftDay(date,1))} disabled={date>=today} aria-label="Next diary day"><ChevronRight size={17}/></button>
    </div>}</div>

@@ -83,3 +83,29 @@ html.dark .one-root { --weight-guide:#c4a8f3; }
 .recorded-weight-plot .goal-projection-estimate{stroke:var(--fm-violet,#c5a7f2);stroke-dasharray:5 4;stroke-width:2;opacity:1}
 
 .one-root .recorded-weight .recorded-weight-latest .weight-log{width:auto;min-width:44px;min-height:44px;padding-inline:12px}
+
+/* The chart and manual reference guide serve both Home and Training. */
+.one-root[data-screen=body-weight]:has(.weight-home) .one-back {display:none}
+.weight-home {display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--fm-cyan)}
+.one-root .recorded-weight .weight-plot {height:auto;min-height:0}
+.recorded-weight .weight-plot svg {height:auto;max-height:180px}
+.recorded-weight .weight-plot text {font-size:11px}
+.recorded-weight .weight-measured {stroke:var(--fm-cyan,#79e9db);stroke-width:1.75;fill:none;opacity:.7}
+.recorded-weight .weight-pace {stroke:var(--weight-guide);stroke-width:2;stroke-dasharray:1 5;stroke-linecap:round;fill:none}
+.recorded-weight .recorded-weight-periods {display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:3px;margin:6px 0}
+.recorded-weight-periods button {text-align:center!important;border-radius:8px;font-size:.775rem}
+.recorded-weight-periods button[aria-pressed=true],.recorded-weight-goal button[aria-expanded=true] {background:var(--fm-action,#205d64);color:var(--fm-text,#effaff)}
+.recorded-weight .weight-forecast-note,.recorded-weight .recorded-weight-inspection {font-size:.8125rem;line-height:1.4;margin:2px 0}
+html.dark .one-root .recorded-weight.fm-weight-detail .fm-card {background:#1b2232;border:1px solid #94b5dd35;box-shadow:none;border-radius:16px}
+html.dark .one-root .recorded-weight.fm-weight-detail .recorded-weight-latest {background:linear-gradient(112deg,#20394a,#1b2232)}
+.recorded-weight .weight-guide-settings form {font-size:.875rem}
+.recorded-weight .weight-guide-settings button {min-height:44px;min-width:44px}
+.recorded-weight .weight-guide-settings-toggle {display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap}
+.recorded-weight .recorded-weight-row [aria-pressed=true] {font-weight:700}
+.recorded-weight .recorded-weight-row [aria-pressed=true] strong {background:#6be1cd17;border-radius:8px;padding:4px 6px}
+@media(min-width:768px) {
+  .one-root .recorded-weight.fm-weight-detail {--fm-muted:var(--text-secondary,#a4adbf);--fm-cyan:var(--chart-1,#7fe2e5);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:14px}
+  .recorded-weight>:is(header,a,small,.recorded-weight-latest) {grid-column:1/-1}
+  .recorded-weight .fm-card {padding:16px}
+  .recorded-weight .weight-guide-settings {grid-column:1}
+}
