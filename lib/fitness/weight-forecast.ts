@@ -45,3 +45,31 @@ export function weightChart(points:readonly WeightPoint[],today:string,from:stri
  const xy=(p:WeightPoint)=>[4+(w-8)*(dayNumber(p.date)-a)/Math.max(1,b-a),h/2-(h-14)*(p.weight-center)/range] as const;
  return {actual:observed.map(p=>({date:p.date,xy:xy(p)})),trend,trendLine:trend?.series.map(xy)??[],end,todayX:4+(w-8)*(dayNumber(today)-a)/Math.max(1,b-a)};
 }
+
+type GoalProjection =
+ | {kind:'missing'|'sparse'|'crossed'|'flat'|'away'|'conflicting'|'distant'}
+ | {kind:'estimate';from:WeightPoint;to:WeightPoint;days:WeightPoint[]};
+
+export function estimateWeightGoal(records:readonly WeightRow[],today:string,goal:number|null):GoalProjection {
+ if(goal===null||!Number.isFinite(goal)||goal<=0)return {kind:'missing'};
+ const days=dailyWeights(records,today).filter(day=>day.date>=shiftDay(today,-41));
+ const first=days[0],latest=days.at(-1);
+ if(!first||!latest)return {kind:'sparse'};
+ const latestReadings=records.filter(row=>row.date===latest.date&&row.weight!==null&&Number.isFinite(row.weight)&&row.weight>0);
+ if(latestReadings.some(row=>row.weight===goal))return {kind:'crossed'};
+ if(latestReadings.some(row=>row.weight!<goal)&&latestReadings.some(row=>row.weight!>goal))return {kind:'conflicting'};
+ if(days.some(day=>(day.weight-goal)*(latest.weight-goal)<0))return {kind:'crossed'};
+ if(days.length<6||dayNumber(latest.date)-dayNumber(first.date)<21||dayNumber(today)-dayNumber(latest.date)>14)return {kind:'sparse'};
+ const slopes=days.flatMap((day,i)=>days.slice(i+1).map(next=>(next.weight-day.weight)/(dayNumber(next.date)-dayNumber(day.date))))
+  .sort((a,b)=>a-b);
+ const middle=Math.floor(slopes.length/2);
+ const slope=slopes.length%2?slopes[middle]:(slopes[middle-1]+slopes[middle])/2;
+ const direction=Math.sign(goal-latest.weight);
+ if(Math.abs(slope)<0.005)return {kind:'flat'};
+ if(Math.sign(slope)!==direction)return {kind:'away'};
+ if(slopes.filter(value=>Math.sign(value)===direction).length/slopes.length<2/3)return {kind:'conflicting'};
+ const elapsed=Math.ceil((goal-latest.weight)/slope);
+ const reach=shiftDay(latest.date,elapsed);
+ if(elapsed<1||elapsed>180||reach<=today)return {kind:'distant'};
+ return {kind:'estimate',from:latest,to:{date:reach,weight:goal},days};
+}

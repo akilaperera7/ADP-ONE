@@ -28,7 +28,7 @@ test('module source is wired to existing prefix route and has real write, not fa
 
 test('habit-details shell route has one back action, no dock, and preserves Academics origin',()=>{
  const shell=readFileSync('components/fitness/one.tsx','utf8'),detail=readFileSync('components/fitness/daily-habit-details.tsx','utf8'),css=readFileSync('components/fitness/daily-views.module.css','utf8');
- assert.ok(shell.includes("const habitDetails=page==='my-tasks-habit-details';"));assert.match(shell,/data-subscreen=\{habitDetails\?'habit-details':(?:settingsSurface\?page:)?undefined\}/,"Habit Details retains its own subscreen identifier");assert.ok(shell.includes('{!habitDetails&&<nav className="one-tabbar"'));assert.match(shell,/\{legacy&&!habitDetails(?:&&!settingsSurface)?&&<button className="one-back"/,"Legacy back button must exclude Habit Details");assert.ok(shell.includes("get('from')==='academics'?'?from=academics':''"));assert.ok(shell.includes('className="one-habit-details-back" onClick={backToHabits}'));assert.ok(!detail.includes('onClick={back}'));assert.ok(css.includes('[data-subscreen="habit-details"] .one-content'));assert.ok(detail.indexOf('<AddHabit/>')<detail.indexOf('aria-label="Habit detail pages"'));
+ assert.ok(shell.includes("const habitDetails=page==='my-tasks-habit-details';"));assert.match(shell,/data-subscreen=\{habitDetails\?'habit-details':(?:settingsSurface\?page:)?undefined\}/,"Habit Details retains its own subscreen identifier");assert.ok(shell.includes('{!habitDetails&&<nav className="one-tabbar"'));assert.match(shell,/\{legacy&&\(!trainingOrigin\|\|viewPage==='workout'\)&&!habitDetails(?:&&!settingsSurface)?&&<button className="one-back"/,"Legacy back button must exclude Habit Details");assert.ok(shell.includes("get('from')==='academics'?'?from=academics':''"));assert.ok(shell.includes('className="one-habit-details-back" onClick={backToHabits}'));assert.ok(!detail.includes('onClick={back}'));assert.ok(css.includes('[data-subscreen="habit-details"] .one-content'));assert.ok(detail.indexOf('<AddHabit/>')<detail.indexOf('aria-label="Habit detail pages"'));
 });
 test('four synthetic custom habits occupy a full four-card page with independent eligible histories',()=>{
  const customs=[habit,...['Study','Exercise','Hydration'].map((label,i)=>({id:'custom-'+label.toLowerCase(),label,period:'Daytime',target:1,unit:'done',startDate:'2026-11-01'}))];
@@ -40,7 +40,7 @@ test('four synthetic custom habits occupy a full four-card page with independent
 test('Settings routes use their own subscreen marker without replacing Habit Details navigation',()=>{
  const shell=readFileSync('components/fitness/one.tsx','utf8'),css=readFileSync('app/figma-mobile.css','utf8');
  assert.ok(shell.includes("data-subscreen={habitDetails?'habit-details':settingsSurface?page:undefined}"));
- assert.ok(shell.includes('{legacy&&!habitDetails&&!settingsSurface&&<button className="one-back"'));
+ assert.match(shell,/\{legacy&&\(!trainingOrigin\|\|viewPage==='workout'\)&&!habitDetails&&!settingsSurface&&<button className="one-back"/);
  assert.ok(shell.includes("settingsSurface?<button className=\"settings-header-back\""));
  assert.ok(css.includes('[data-screen="settings-detail"],[data-screen="notifications"]) .one-tabbar{display:none!important}'));
 });

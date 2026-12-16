@@ -9,7 +9,7 @@ const root=mkdtempSync(join(tmpdir(),'adp-weight-'));
 writeFileSync(join(root,'package.json'),'{"type":"commonjs"}');
 for(const name of ['model','weight-forecast'])writeFileSync(join(root,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
 const require=createRequire(join(root,'index.js'));
-const {dailyWeights,weightChart,weightPaceGuide}=require('./weight-forecast.js');
+const {dailyWeights,weightChart,weightPaceGuide,estimateWeightGoal}=require('./weight-forecast.js');
 const today='2026-12-04';
 const records=(rows)=>rows.map(([date,weight],i)=>({id:String(i),date,weight}));
 const example=dailyWeights(records([['2026-11-20',93],['2026-11-27',92.5],[today,92]]),today);
@@ -41,3 +41,21 @@ test('the seven-day chart clips the line without moving its anchor or changing t
  assert.equal(weightChart([],today,'2026-11-20',75).actual.length,0);
 });
 test.after(()=>rmSync(root,{recursive:true,force:true}));
+
+test('goal estimates use measured days and work toward higher and lower goals',()=>{
+ const dates=['2026-10-30','2026-11-06','2026-11-13','2026-11-20','2026-11-27',today];
+ const low=records(dates.map((date,i)=>[date,90-i]));
+ const high=records(dates.map((date,i)=>[date,60+i]));
+ const lower=estimateWeightGoal([...low,{id:'same-day',date:'2026-11-13',weight:88}],today,82);
+ assert.equal(lower.kind,'estimate');assert.equal(lower.days.length,6);assert.equal(lower.to.date,'2026-12-25');
+ const higher=estimateWeightGoal(high,today,68);
+ assert.equal(higher.kind,'estimate');assert.equal(higher.to.date,'2026-12-25');
+ assert.equal(estimateWeightGoal(low.slice(0,5),today,82).kind,'sparse');
+ assert.equal(estimateWeightGoal(records(dates.map((date,i)=>[date,90-i*.05])),today,70).kind,'distant');
+ assert.equal(estimateWeightGoal(low,today,92).kind,'away');
+ assert.equal(estimateWeightGoal(low,today,85).kind,'crossed');
+ assert.equal(estimateWeightGoal(low,today,86.5).kind,'crossed');
+ assert.equal(estimateWeightGoal(records(dates.map(date=>[date,83])),today,82).kind,'flat');
+ assert.equal(estimateWeightGoal(low,'2026-12-20',82).kind,'sparse');
+ assert.equal(estimateWeightGoal([...low,{id:'same-day-other-side',date:today,weight:80}],today,82).kind,'conflicting');
+});

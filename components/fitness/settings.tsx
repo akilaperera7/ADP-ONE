@@ -6,21 +6,40 @@ import {toast} from 'sonner';
 import {useFitness} from './store';
 import {Panel,PanelHead,Button,Modal,Field,NumberField,Pick} from './common';
 import {Measurement,Targets,dayKey,uid,DEFAULT_QUOTE} from '@/lib/fitness/model';
-export function WeightDialog({open, onClose, record}: {open: boolean; onClose: () => void; record?: Measurement}) {
+export function WeightDialog({open, onClose, record, compact = false}: {open: boolean; onClose: () => void; record?: Measurement; compact?: boolean}) {
   const {data, save, busy, demo} = useFitness();
   const timezone = data.targets.timezone;
   const today = dayKey(new Date(), timezone);
   const [form, setForm] = useState<Measurement | null>(null);
-  React.useEffect(() => {
-    if (open) setForm(record ? {...record} : {
-      id: uid(), date: dayKey(new Date(), timezone), weight: null, bodyFat: null, waist: null, chest: null,
+  const measurements=React.useRef(data.measurements);
+  measurements.current=data.measurements;
+  function forDate(date:string): Measurement {
+    const existing=measurements.current.find(item=>item.date===date);
+    return existing ? {...existing} : {
+      id: uid(), date, weight: null, bodyFat: null, waist: null, chest: null,
       arms: null, thighs: null, hips: null, notes: '',
-    });
+    };
+  }
+  React.useEffect(() => {
+    if (open) setForm(record ? {...record} : forDate(dayKey(new Date(),timezone)));
   }, [open, record, timezone]);
 
   function update<K extends keyof Measurement>(key: K, value: Measurement[K]) {
     setForm(current => current ? {...current, [key]: value} : current);
   }
+
+  const optionalFields=form&&<>
+    <div className="form-grid">
+      <NumberField label="Body fat" value={form.bodyFat} onChange={value => update('bodyFat', value)} optional max={70} unit="%"/>
+      {(['waist', 'chest', 'arms', 'thighs', 'hips'] as const).map(key =>
+        <NumberField key={key} label={key.charAt(0).toUpperCase() + key.slice(1)} value={form[key]}
+          onChange={value => update(key, value)} optional min={1} max={300} unit="cm"/>
+      )}
+    </div>
+    <Field label="Notes (optional)">
+      <input maxLength={500} value={form.notes} onChange={event => update('notes', event.target.value)} placeholder="Morning, before breakfast"/>
+    </Field>
+  </>;
 
   return <Modal open={open} onClose={() => { if (!busy) onClose(); }} fixedActions
     detail="standard" figmaNode="19:1702" parentLabel="Body weight"
@@ -33,7 +52,11 @@ export function WeightDialog({open, onClose, record}: {open: boolean; onClose: (
         return;
       }
       const existing = data.measurements.find(measurement => measurement.date === form.date);
-      if (await save('measurements', {...form, id: existing?.id || form.id})) {
+      if (existing && existing.id!==form.id) {
+        toast.error('A measurement already exists for this date. Reopen it to edit.');
+        return;
+      }
+      if (await save('measurements',form)) {
         toast.success(demo ? 'Measurement added to preview' : 'Measurement saved');
         onClose();
       }
@@ -41,18 +64,14 @@ export function WeightDialog({open, onClose, record}: {open: boolean; onClose: (
       <div className="fitness-modal-fields">
         <div className="form-grid">
           <Field label="Date">
-            <input type="date" required value={form.date} max={today} onChange={event => update('date', event.target.value)}/>
+            <input type="date" required value={form.date} max={today} onChange={event => record ? update('date',event.target.value) : setForm(forDate(event.target.value))}/>
           </Field>
           <NumberField label="Body weight" value={form.weight} onChange={value => update('weight', value)} optional min={20} max={500} unit="kg"/>
-          <NumberField label="Body fat" value={form.bodyFat} onChange={value => update('bodyFat', value)} optional max={70} unit="%"/>
-          {(['waist', 'chest', 'arms', 'thighs', 'hips'] as const).map(key =>
-            <NumberField key={key} label={key.charAt(0).toUpperCase() + key.slice(1)} value={form[key]}
-              onChange={value => update(key, value)} optional min={1} max={300} unit="cm"/>
-          )}
         </div>
-        <Field label="Notes (optional)">
-          <input maxLength={500} value={form.notes} onChange={event => update('notes', event.target.value)} placeholder="Morning, before breakfast"/>
-        </Field>
+        {compact ? <details key={form.date} className="fitness-optional-measurements"
+          onInvalidCapture={event=>{event.currentTarget.open=true;}}>
+          <summary>Optional measurements</summary>{optionalFields}
+        </details> : optionalFields}
       </div>
       <div className="form-actions">
         <Button type="button" secondary onClick={onClose}>Cancel</Button>

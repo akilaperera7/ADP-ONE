@@ -2,17 +2,18 @@
 
 import React from 'react';
 
-// The same primary-muscle set totals, shown on a softer, curved schematic.
-export function MuscleMap({counts,max}:{counts:Record<string,number>;max:number}) {
-  const fill=(muscle:string)=>counts[muscle]?`rgba(83,131,58,${.2+.75*counts[muscle]/max})`:'#e0e7d9';
-  const region=(muscle:string,path:string)=><path d={path} fill={fill(muscle)} stroke="#fafcf7" strokeWidth="1.8" strokeLinejoin="round">
+export function MuscleMap({counts,selected,onSelect}:{counts:Record<string,number>;selected:string;onSelect:(muscle:string)=>void}) {
+  const max=Math.max(1,...Object.values(counts));
+  const region=(muscle:string,path:string)=><path d={path} className="map-region" data-muscle={muscle}
+    data-selected={selected===muscle||undefined} fill="var(--map-accent)" fillOpacity={counts[muscle] ? .22+.78*counts[muscle]/max : .05}
+    stroke="var(--map-edge)" strokeWidth="1.8" strokeLinejoin="round" onClick={()=>onSelect(muscle)}>
     <title>{`${muscle}: ${counts[muscle]||0} completed sets`}</title>
   </path>;
   const pair=(muscle:string,path:string)=><g>
     {region(muscle,path)}
     <g transform="translate(120 0) scale(-1 1)">{region(muscle,path)}</g>
   </g>;
-  const silhouette=<g fill="#e0e7d9">
+  const silhouette=<g fill="var(--map-body)">
     <ellipse cx="60" cy="23" rx="13" ry="16"/>
     <path d="M53 37 Q60 41 67 37 L69 45 C75 48 82 48 87 55 C94 65 96 78 99 91 L108 125 C111 133 113 140 110 145 Q106 150 102 144 L96 133 L84 96 L81 112 C80 124 85 135 84 148 L81 174 C82 188 78 206 78 221 L82 231 C85 237 80 240 74 240 L69 240 Q64 240 64 234 L63 216 L60 181 L57 216 L56 234 Q56 240 51 240 L46 240 C40 240 35 237 38 231 L42 221 C42 206 38 188 39 174 L36 148 C35 135 40 124 39 112 L36 96 L24 133 L18 144 Q14 150 10 145 C7 140 9 133 12 125 L21 91 C24 78 26 65 33 55 C38 48 45 48 51 45Z"/>
   </g>;

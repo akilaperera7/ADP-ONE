@@ -67,8 +67,8 @@ export async function verifyNutritionDetails({page,call,route,capture,day,ownerB
       await button(card,'Log a portion').click();
       const portion=dialog.locator('fieldset input');
       await portion.fill('2');await focused(portion,prefix+'-portion-focus');
-      await reachable(button(dialog,'Save entry'));await capture(prefix+'-portion-log','current');
-      await button(dialog,'Save entry').click();await dialog.waitFor({state:'hidden'});
+      await reachable(button(dialog,/^(Add to diary|Save entry)$/));await capture(prefix+'-portion-log','current');
+      await button(dialog,/^(Add to diary|Save entry)$/).click();await dialog.waitFor({state:'hidden'});
       let entry=(await state()).entries.find(e=>e.recipeId===recipe.id);
       assert.ok(entry);assert.deepEqual([entry.quantity,entry.calories,entry.protein,entry.fiber],[2,200,10,3]);
       await button(card,'Edit '+name).click();
@@ -81,7 +81,7 @@ export async function verifyNutritionDetails({page,call,route,capture,day,ownerB
       await page.reload();await openDiary();await total(200);
       await button(page,'Edit '+name).click();await portion.fill('1');
       await focused(portion,prefix+'-portion-edit-focus');
-      await reachable(button(dialog,'Save entry'));await capture(prefix+'-portion-edit','current');await button(dialog,'Save entry').click();
+      await reachable(button(dialog,/^(Add to diary|Save entry)$/));await capture(prefix+'-portion-edit','current');await button(dialog,/^(Add to diary|Save entry)$/).click();
       await total(100);
       entry=(await state()).entries.find(e=>e.id===entry.id);
       assert.deepEqual([entry.quantity,entry.calories,entry.protein,entry.fiber],[1,100,5,1.5],'Historical portion scales its saved snapshot, not updated recipe');

@@ -4,11 +4,11 @@ export type WaterDay={date:string;entries:WaterEntry[];totalMl:number};
 export type WaterAction={action:'save';expectedOwner:string;value:WaterEntry}|{action:'delete';expectedOwner:string;value:{id:string;date:string}};
 export type WaterState={day:WaterDay|null;busy:boolean;error:string|null;pending:WaterAction|null};
 export const WATER_AMOUNTS=[250,500,750] as const;
-export type WaterAmount=typeof WATER_AMOUNTS[number];
+export const validWaterAmount=(value:unknown):value is number=>typeof value==='number'&&Number.isInteger(value)&&value>=1&&value<=5000;
 type Journal=Pick<Storage,'getItem'|'setItem'|'removeItem'>;
 const journalKey=(owner:string,date:string)=>`adp-hydration-pending-v1:${encodeURIComponent(owner)}:${date}`;
 function restored(journal:Journal|undefined,owner:string,date:string):WaterAction|null{
- try{const p=JSON.parse(journal?.getItem(journalKey(owner,date))||'null');if(p?.expectedOwner===owner&&p.value?.date===date&&typeof p.value.id==='string'&&p.value.id&&(p.action==='delete'||p.action==='save'&&WATER_AMOUNTS.includes(p.value.amountMl)))return p;}catch{}return null;
+ try{const p=JSON.parse(journal?.getItem(journalKey(owner,date))||'null');if(p?.expectedOwner===owner&&p.value?.date===date&&typeof p.value.id==='string'&&p.value.id&&(p.action==='delete'||p.action==='save'&&validWaterAmount(p.value.amountMl)))return p;}catch{}return null;
 }
 function parseDay(v:unknown,date:string):WaterDay{
  const d=v as WaterDay;
@@ -27,7 +27,7 @@ export class HydrationClient{
  deactivate(){this.active=false;this.generation++;}
  private async read(){const q=new URLSearchParams({date:this.date,expectedOwner:this.owner});const response=await this.request(`/api/hydration?${q}`,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Could not load water records.');return parseDay(await response.json(),this.date);}
  async load(){if(!this.active||this.state.busy)return;const g=this.generation;this.update({busy:true,error:null});try{const day=await this.read();if(this.current(g))this.update({day});}catch{if(this.current(g))this.update({error:'Could not load water records. Try again.'});}finally{if(this.current(g))this.update({busy:false});}}
- add(amountMl:WaterAmount){if(!this.active||this.state.busy||this.state.pending||!this.state.day||!WATER_AMOUNTS.includes(amountMl))return;return this.run({action:'save',expectedOwner:this.owner,value:{id:this.makeId(),date:this.date,amountMl}});}
+ add(amountMl:number){if(!this.active||this.state.busy||this.state.pending||!this.state.day||!validWaterAmount(amountMl))return;return this.run({action:'save',expectedOwner:this.owner,value:{id:this.makeId(),date:this.date,amountMl}});}
  remove(id:string){if(!this.active||this.state.busy||this.state.pending||!this.state.day?.entries.some(e=>e.id===id))return;return this.run({action:'delete',expectedOwner:this.owner,value:{id,date:this.date}});}
  retry(){if(!this.active||this.state.busy||!this.state.pending)return;return this.run(this.state.pending);}
  private async run(pending:WaterAction){

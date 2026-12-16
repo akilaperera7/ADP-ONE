@@ -44,3 +44,39 @@
  .summaryPair :global(.fm-card-heading) b{font-size:15px;line-height:1.25}
 }
 @media(max-width:349px){.summaryPair{grid-template-columns:minmax(0,1fr)}}
+
+@media(max-width:767px) {
+ .energyCard,.mealCard {
+  border:1px solid #6f91a5 !important;
+  background:linear-gradient(138deg,#22495a,#182433 28%,#1b2031 72%,#44345d) !important;
+  padding:8px 12px 11px !important;
+ }
+ :global(html.light) :is(.energyCard,.mealCard) {
+  background:linear-gradient(138deg,#e0f5f5,#fafbff 48%,#ede5fb) !important;
+  border-color:#a4bbc9 !important;
+ }
+ .panelHeading {display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px}
+ .panelHeading h2 {font-size:1rem;line-height:1.2;margin:0;font-weight:700}
+ .textLink,.addMeal,.mealLabel {background:none;border:0;min-height:44px}
+ .textLink {display:inline-flex;align-items:center;gap:3px;color:var(--fm-cyan)!important;padding:2px 0;font-size:.8rem;text-align:right}
+ .textLink svg {flex:none}
+ .energyValue {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+ .energyValue strong,.macroGrid dd {font-variant-numeric:tabular-nums}
+ .energyValue strong {font-size:1.65rem;line-height:1.1}
+ .energyValue small,.mealLabel small {color:var(--fm-muted);font-size:.75rem}
+ .energyBar,.macroBar {display:block;height:4px;background:#73879b45;border-radius:6px;overflow:hidden}
+ .energyBar {margin-top:7px}
+ .energyBar i,.macroBar i {display:block;height:100%;border-radius:inherit;background:var(--fm-cyan)}
+ .macroGrid,.mealGrid,.actions {display:grid;gap:6px;min-width:0}
+ .macroGrid {grid-template-columns:repeat(3,minmax(0,1fr));margin:11px 0 0;font-size:.81rem}
+ .macroGrid dt {color:var(--fm-muted)}
+ .macroGrid dd {margin:3px 0 5px;font-weight:700;font-size:1rem}
+ .macroGrid>div:nth-child(2) i {background:#b8a0ff}
+ .macroGrid>div:nth-child(3) i {background:#e9ad73}
+ .actions,.mealGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actions button {display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border:1px solid #79929d;border-radius:999px;background:linear-gradient(180deg,#303847,#202634);color:#f1f6ff;padding:4px 8px;font-size:.84rem;font-weight:650;text-align:center}
+ .actions button:first-child {background:linear-gradient(180deg,#2c545e,#173943);border-color:#79b4b9;color:#d9fffa}
+ .mealGrid>div {display:flex;align-items:center;justify-content:space-between;border:1px solid #829ab64d;border-radius:10px;background:#657b951d;min-width:0}
+ .mealLabel {display:grid;justify-items:start;align-content:center;flex:1;text-align:left;padding:4px 0 4px 6px;font-size:.8rem;overflow-wrap:anywhere}
+ .addMeal {display:grid;place-items:center;flex:0 0 44px;color:var(--fm-cyan)!important;border-left:1px solid #829ab64d}
+}

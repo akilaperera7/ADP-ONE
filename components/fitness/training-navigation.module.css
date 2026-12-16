@@ -1,0 +1,23 @@
+.navigation { display:grid; gap:2px; margin-block:0 4px; }
+.destinations {
+  display:grid; grid-template-columns:repeat(4,minmax(44px,1fr));
+  border:1px solid #8098bc65; border-radius:10px; overflow:auto;
+  font-family:var(--adp-mobile-font,-apple-system,BlinkMacSystemFont,system-ui,sans-serif);
+}
+.destinations a, .back {
+  display:flex; align-items:center; justify-content:center; gap:3px;
+  min-height:44px; min-width:44px; color:inherit; text-decoration:none;
+}
+.destinations a {
+  flex-direction:column; padding:4px 2px; border-radius:7px;
+  font-size:.75rem; line-height:1.15; text-align:center; overflow-wrap:anywhere;
+}
+.destinations a svg {flex:none}
+.destinations a[aria-current="page"] { background:#7d68ba30; box-shadow:inset 0 -2px currentColor; font-weight:700; }
+.destinations a:focus-visible,.back:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+.back { justify-self:start; padding-inline:8px; font-size:.875rem; }
+
+.navigation {container:training-nav / inline-size}
+@container training-nav (max-width:13rem) {
+  .destinations {grid-template-columns:repeat(2,minmax(44px,1fr))}
+}

@@ -29,3 +29,10 @@
  .sheet[data-hydration-sheet][data-slot='dialog-content']{position:fixed!important;top:auto!important;bottom:max(8px,env(safe-area-inset-bottom))!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;transform:none!important;translate:none!important;max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;padding:12px 12px 2px!important;gap:14px!important;animation:none!important}
 }
 @media (min-width:350px) and (max-width:767px){.heading{flex-wrap:wrap}}
+
+.quick{display:flex;flex-wrap:wrap;gap:4px}
+.quick button,.custom button{min-height:44px;min-width:44px;padding:4px 6px;border:1px solid #849ab15f;border-radius:8px;background:transparent;color:inherit;font-size:.75rem}
+.quick button:disabled,.custom button:disabled{opacity:.5}
+.custom{display:flex;flex-wrap:wrap;align-items:end;gap:6px}
+.custom label{display:grid;gap:3px;flex:1 1 9rem;font-size:.875rem}
+.custom input{min-width:0;min-height:44px;padding:4px 8px;color:inherit;background:transparent;border:1px solid #849ab15f;border-radius:8px}

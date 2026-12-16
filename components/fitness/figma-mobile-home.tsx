@@ -45,12 +45,15 @@ function Arc({size, radius, ratio, color, width = 4.25}: {
 }
 
 function Metric({label, value, ratio, color, onClick}: {
-  label: string; value: string; ratio: number; color: string; onClick: () => void;
+  label: string; value: string; ratio: number | null; color: string; onClick: () => void;
 }) {
   return <button className={styles.metric} onClick={onClick} aria-label={`${label}: ${value}`}>
     <span className={styles.metricRing}>
-      <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
-        <Arc size={52} radius={22} ratio={ratio} color={color}/>
+      <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
+        <circle cx="29" cy="29" r="28" className={styles.dialRim}/>
+        <Arc size={58} radius={25} ratio={ratio ?? 0} color={color} width={2.75}/>
+        <circle cx="29" cy="29" r="21.5" pathLength="60" strokeDasharray=".23 .77" className={styles.dialTicks}/>
+        <path d="M29 6v5 M29 47v5 M6 29h5 M47 29h5" className={styles.dialTicks}/>
       </svg>
       <strong>{value}</strong>
     </span>
@@ -74,7 +77,7 @@ function Agenda({events, time, today, go}: {events: StudyEvent[]; time: string; 
   const more = events.length - other.length - Number(!!next);
   return <section className={`${styles.card} ${styles.agenda}`}>
     <div className={styles.cardHeader}>
-      <h2><CalendarDays size={15}/> What’s next &amp; agenda</h2>
+      <h2><CalendarDays size={15}/> What’s next</h2>
       <button className={styles.softButton} onClick={() => go('calendar')}>
         Calendar{more > 0 && ` +${more}`}<ChevronRight size={11}/>
       </button>
@@ -134,7 +137,7 @@ function NutritionPreview({today, go}: {today: string; go: (id: string) => void}
   const balance = Math.round(data.targets.calories - total.calories);
   return <section className={`${styles.card} ${styles.nutrition}`}>
     <div className={styles.nutritionSummary}>
-      <h2><button className={styles.actionLink} onClick={() => go('nutrition')}>Nutrition</button></h2>
+      <h2><button className={styles.actionLink} onClick={() => go('nutrition')}><Utensils size={15} aria-hidden="true"/> Nutrition</button></h2>
       <strong>{formatNumber.format(Math.round(total.calories))} / {formatNumber.format(data.targets.calories)} <span>kcal</span></strong>
       <small>{formatNumber.format(Math.abs(balance))} kcal {balance < 0 ? 'over goal' : 'remaining'}</small>
       <span className={styles.macroLegend}>{macroRings.map(({key, label, color}) =>
@@ -227,7 +230,6 @@ export default function FigmaMobileHome({go, finance, overview}: {
   const time = new Intl.DateTimeFormat('en-GB', {
     timeZone: data.targets.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).format(new Date(now));
-  const hour = Number(time.slice(0, 2));
   const events = data.studyEvents.flatMap(event => {
     const segment = eventDaySegment(event, today, data.targets.timezone);
     return segment ? [segment] : [];
@@ -243,21 +245,24 @@ export default function FigmaMobileHome({go, finance, overview}: {
   return <div className={`fm-home ${styles.dashboard}`} data-figma-node="2:220">
     <header className={styles.header}>
       <p className={styles.dateBadge}>{dateLabel(today, {weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'})}</p>
-      <h1>Today</h1>
+      <div className={styles.titleRow}>
+        <h1>Today</h1>
+        {quote && (quote.length > 96
+          ? <details className={styles.quote}>
+              <summary><span>{quote}</span><ChevronRight size={14} aria-hidden="true"/></summary>
+            </details>
+          : <p className={styles.quote}>{quote}</p>)}
+      </div>
       <div className={styles.headerMeta}><span>Your personal workspace</span>
         {demo ? <button className={styles.status} onClick={openAuth}>Demo · Sign in <ChevronRight size={10}/></button>
           : <span className={styles.status} data-online={online}><i/> System status · {online ? 'Online' : 'Offline'}</span>}
       </div>
     </header>
-    <section className={`${styles.card} ${styles.greeting}`}>
-      <h2>{hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}</h2>
-      {quote && <p>{quote}</p>}
-    </section>
     <div className={styles.metrics}>
-      <Metric label="Study" value={`${(study.week / 3600).toFixed(1)}h`} ratio={overview.ratio} color={mint} onClick={() => go('academics')}/>
-      <Metric label="Budget" value={balance ? `${Math.round(balance.safe / 100)}€` : '—'} ratio={balance && finance ? balance.spent / finance.budget : 0} color={lavender} onClick={() => go('financials')}/>
-      <Metric label="Workout" value={`${sessions}/${data.targets.weeklyWorkouts}`} ratio={sessions / data.targets.weeklyWorkouts} color={mint} onClick={() => go('training')}/>
-      {widgets.includes('habits') && <Metric label="Habits" value={`${habits.completed}/${habits.total}`} ratio={habits.percent / 100} color="#83dccb" onClick={() => go('my-tasks-habits')}/>}
+      <Metric label="Study" value={`${(study.week / 3600).toFixed(1)}h`} ratio={overview.goal > 0 ? overview.ratio : null} color={mint} onClick={() => go('academics')}/>
+      <Metric label="Budget" value={balance ? `${Math.round(balance.safe / 100)}€` : '—'} ratio={balance && finance ? balance.spent / finance.budget : null} color={lavender} onClick={() => go('financials')}/>
+      <Metric label="Workout" value={`${sessions}/${data.targets.weeklyWorkouts}`} ratio={data.targets.weeklyWorkouts > 0 ? sessions / data.targets.weeklyWorkouts : null} color={mint} onClick={() => go('training')}/>
+      {widgets.includes('habits') && <Metric label="Habits" value={`${habits.completed}/${habits.total}`} ratio={habits.total > 0 ? habits.percent / 100 : null} color="#83dccb" onClick={() => go('my-tasks-habits')}/>}
     </div>
     <div className={styles.quickActions}>
       <button onClick={() => go('my-tasks')}><ListTodo size={16}/> Tasks &amp; Habits <ChevronRight size={14}/></button>

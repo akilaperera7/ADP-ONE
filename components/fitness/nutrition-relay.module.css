@@ -32,3 +32,121 @@
 }
 
 @media(max-width:767px){.diary :global([data-selected-meal="true"]){outline:1px solid #71cbd377;outline-offset:1px}}
+
+@media(max-width:767px) {
+ .logSheet[data-nutrition-sheet][data-slot='dialog-content'] {
+  background:linear-gradient(145deg,#293543,#1c2534 54%,#23263b) !important;
+  border:1px solid #8698aa !important;
+  color:#eff5ff;
+ }
+ .logSheet.portion :global(.selected-food),.logSheet.portion fieldset,.logSheet.portion :global(.nutrition-calculation) {
+  border:1px solid #68839c;
+  border-radius:14px;
+  padding:10px;
+  background:linear-gradient(145deg,#254553,#192333 62%,#302843);
+ }
+ .logSheet.portion :global(.form-actions) button:last-child {
+  background:linear-gradient(#2f5661,#1b3c46)!important;
+  border:1px solid #79aeb8;
+  border-radius:999px;
+  color:#ecfffc!important;
+ }
+ .logSheet.portion :global(.selected-food) button,.logSheet .close {min-width:44px;min-height:44px}
+}
+@media(max-width:767px) {
+ .logSheet.portion[data-nutrition-sheet] :global(.nutrition-calculation) b {color:#eff5ff!important;font-variant-numeric:tabular-nums}
+ .logSheet.portion[data-nutrition-sheet] :global(.nutrition-calculation) span {color:#b9cbe0!important}
+ .logSheet.portion[data-nutrition-sheet] :global(.form-actions) {background:transparent!important;box-shadow:none!important}
+ .logSheet.portion[data-nutrition-sheet] :global(.form-actions) button:first-child:not(:last-child) {
+  background:#202b3b!important;color:#dbeaff!important;border-radius:999px;
+ }
+ .logSheet.portion .calculated {color:#eff5ff!important;font-weight:650}
+}
+
+.entryDate{color:#b9cbe0;font-size:.8125rem}
+.portionDetails{font-size:.8125rem;color:#b9cbe0}
+.portionDetails summary{min-height:44px;align-content:center;cursor:pointer}
+.portionDetails p{margin:3px 0}
+.diaryDates{display:flex;gap:2px}
+.diaryDates button{min-width:44px;min-height:44px;border-radius:8px;color:inherit;background:transparent;border:1px solid #8299b555;display:grid;place-items:center}
+.diaryDates button:disabled{opacity:.45}
+@media(max-width:767px){
+ .fitnessNutrition .diaryHeading{margin:4px 0 7px!important;gap:8px;align-items:center;flex-wrap:wrap}
+ .fitnessNutrition .diaryHeading p{margin:2px 0 0;font-size:.8125rem}
+ .fitnessNutrition .diaryTotal{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;min-height:0;padding:9px 12px;margin:0 0 8px}
+ .fitnessNutrition .diaryTotal strong{font-size:1.3rem}
+ .fitnessNutrition .diaryTotal p{font-size:.75rem;margin:0}
+ .logSheet.portionCompact[data-nutrition-sheet][data-slot='dialog-content']{min-height:0;gap:5px!important}
+ .logSheet.portionCompact .close{top:14px}
+ .logSheet.portionCompact :global(.selected-food){margin:4px 0;padding:4px 8px;gap:2px 6px;overflow-wrap:anywhere}
+ .logSheet.portionCompact :global(.selected-food) h3{font-size:1rem;min-width:0}
+ .logSheet.portionCompact fieldset{grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px;gap:6px;margin:5px 0}
+ .logSheet.portionCompact fieldset :global(.field){min-width:0;margin:0}
+ .logSheet.portionCompact fieldset :is(input,select){min-width:0;min-height:44px}
+ .logSheet.portionCompact :global(.nutrition-calculation){grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px}
+ .logSheet.portionCompact :global(.nutrition-calculation) div{min-width:0;overflow-wrap:anywhere}
+ .logSheet.portionCompact :global(.nutrition-calculation) b{font-size:1rem}
+ .logSheet.portionCompact :global(.nutrition-calculation) span{font-size:.6875rem}
+ .logSheet.portionCompact .calculated{margin:7px 0 3px;font-size:.875rem}
+ .logSheet.portionCompact :global(.form-actions){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 0}
+ .logSheet.portionCompact :global(.form-actions) button:last-child{grid-row:auto}
+}
+@media(max-width:21rem){
+ .logSheet.portionCompact :global(.nutrition-calculation){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .logSheet.portionCompact fieldset{grid-template-columns:minmax(0,1fr)}
+}
+.wheelSummary{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,1.45fr);align-items:center;gap:10px}
+.wheelCenter{display:grid;justify-items:center;min-width:0;text-align:center}
+.wheelCenter>small{font-size:.6875rem;color:var(--fm-muted)}
+.wheelMacros{margin:0;border-inline-start:1px solid #8299b555;padding-inline-start:8px}
+.wheelMacros>div{display:flex;align-items:baseline;justify-content:space-between;gap:1px 5px;flex-wrap:wrap;padding:3px 0;font-size:.8125rem;overflow-wrap:anywhere}
+.wheelMacros dt::before{content:"";display:inline-block;width:7px;height:7px;margin-inline-end:4px;border-radius:50%;background:var(--macro)}
+.wheelMacros dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.wheelMacros small{color:var(--fm-muted);font-size:.6875rem;font-weight:400}
+.wheelMacros [data-macro=protein]{--macro:#67e8dc}
+.wheelMacros [data-macro=carbs]{--macro:#c6a5f1}
+.wheelMacros [data-macro=fat]{--macro:#f1bf8a}
+.wheelCenter [data-testid=nutrition-wheel] small{color:inherit;opacity:.8}
+
+.nutritionRanges summary{min-height:44px;align-content:center;cursor:pointer;font-size:.8125rem}
+.recentFood{padding:6px 10px;border:1px solid #8299b555;border-radius:12px}
+.recentFood h3,.recentFood p{margin:0;font-size:.8125rem}
+.recentFood button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:44px;border:0;border-top:1px solid #8299b555;color:inherit;background:none;text-align:left;overflow-wrap:anywhere}
+@media(max-width:767px){
+ .diaryMode>.nutritionRanges,:global([data-library-view=true])>.nutritionRanges,:global([data-micros-view=true])>.nutritionRanges{display:none}
+ .fitnessNutrition>:global(.fm-nutrition-title){margin-bottom:0}
+ .fitnessNutrition>:global(.fm-text-link){min-height:44px;align-items:center;margin-bottom:0}
+ .fitnessNutrition .wheelSummary{gap:7px}
+ .fitnessNutrition .wheelCenter :global([data-testid=nutrition-wheel]){width:min(100%,5.75rem)}
+}
+
+@media(max-width:767px){
+ .fitnessNutrition{container:nutrition-detail / inline-size}
+ .fitnessNutrition .wheelCenter :global([data-testid=nutrition-wheel]){width:min(100%,120px)}
+ :global(html.dark) .fitnessNutrition .fitnessEnergy{background:linear-gradient(135deg,#17283b,#141e2e 73%,#231f37)!important}
+ .fitnessNutrition>.dashboardPair{margin-top:9px}
+ .fitnessMeals>div>button:first-child{grid-template-columns:auto minmax(0,1fr);column-gap:5px;padding:3px 3px 3px 5px}
+ .fitnessMeals>div>button:first-child svg{grid-row:1/3;align-self:center;color:var(--fm-cyan)}
+ .fitnessMeals>div>button:first-child small{grid-column:2}
+ .fitnessMeals>div>button:last-child{display:flex;justify-content:center;align-items:center;gap:1px;flex-basis:49px;min-width:44px;font-size:.6875rem}
+}
+@container nutrition-detail (max-width:15rem){
+ .fitnessNutrition .fitnessMeals,.fitnessNutrition>.dashboardPair{grid-template-columns:minmax(0,1fr)}
+}
+
+.micronutrientTitle{margin:0;font-size:.9375rem;font-weight:650}
+@media(max-width:767px){
+ .fitnessNutrition .fitnessEnergy .wheelSummary{margin-top:-10px;grid-template-columns:minmax(132px,1fr) minmax(0,1.45fr)}
+ .fitnessNutrition .wheelCenter :global([data-testid=nutrition-wheel]){width:min(100%,132px)}
+ .fitnessNutrition :is(.fitnessEnergy,.dashboardPair,:global([data-figma-node="133:4234"])) h2{
+  margin:0;font-size:1rem!important;font-weight:700;line-height:1.2
+ }
+ .fitnessNutrition>.dashboardPair>:global(section),.fitnessNutrition>.dashboardPair :global(.fm-card){
+  padding:16px 12px 8px!important
+ }
+ .fitnessNutrition .dashboardPair :global(.fm-card-heading){align-items:flex-start;flex-direction:column;gap:0}
+}
+@container nutrition-detail (max-width:20rem){
+ .fitnessNutrition .fitnessEnergy .wheelSummary{grid-template-columns:minmax(80px,1fr) minmax(0,1.45fr)}
+ .fitnessNutrition .wheelCenter :global([data-testid=nutrition-wheel]){width:min(100%,120px)}
+}

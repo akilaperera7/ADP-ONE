@@ -15,22 +15,34 @@ const journal=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setIt
 const eventually=async(fn)=>{for(let i=0;i<500;i++){if(fn())return;await new Promise(r=>setTimeout(r,10));}assert.fail('state did not settle');};
 const ready=async(c)=>{c.activate();await eventually(()=>!c.getSnapshot().busy);assert.ok(c.getSnapshot().day);};
 const total=c=>c.getSnapshot().day?.totalMl;
-test('HTTP contract fixture: lost save response, reload, same UUID retry, delete, account and date isolation',async()=>{
+test('HTTP contract fixture: lost custom response, reload, same UUID retry, delete, account and date isolation',async()=>{
  const records=new Map(),posts=[],queries=[];let lose=true;let signedIn=a;
  const server=createServer(async(req,res)=>{const u=new URL(req.url,'http://localhost');const send=(status,obj)=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(obj));};assert.equal(u.pathname,'/api/hydration');
   if(req.method==='GET'){const owner=u.searchParams.get('expectedOwner'),d=u.searchParams.get('date');queries.push({owner,d});if(owner!==signedIn)return send(409,{});const entries=[...records.values()].filter(e=>e.owner===owner&&e.date===d).map(({owner,...e})=>e);return send(200,{date:d,entries,totalMl:entries.reduce((n,e)=>n+e.amountMl,0)});}
   assert.equal(req.method,'POST');let raw='';for await(const chunk of req)raw+=chunk;const body=JSON.parse(raw);posts.push(body);const {action,expectedOwner,value}=body;if(expectedOwner!==signedIn)return send(409,{});const key=expectedOwner+':'+value.id;
-  if(action==='save'){const old=records.get(key);if(old)assert.deepEqual(old,{...value,owner:expectedOwner});records.set(key,{...value,owner:expectedOwner});if(value.amountMl===750&&lose){lose=false;req.socket.destroy();return;}}
+  if(action==='save'){const old=records.get(key);if(old)assert.deepEqual(old,{...value,owner:expectedOwner});records.set(key,{...value,owner:expectedOwner});if(value.amountMl===333&&lose){lose=false;req.socket.destroy();return;}}
   else if(action==='delete'){assert.equal(records.get(key)?.date,value.date);records.delete(key);}else assert.fail('unexpected action');send(200,{ok:true});
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));try{
  const request=(path,init)=>fetch(`http://127.0.0.1:${server.address().port}${path}`,init),j=journal();let ids=0;
  const client=(owner,d)=>new HydrationClient(owner,d,request,j,()=>{ids++;return randomUUID();});
  let c=client(a,date);await ready(c);assert.equal(total(c),0);
- await c.add(250);assert.equal(total(c),250);await c.add(500);assert.equal(total(c),750);await c.add(750);assert.ok(c.getSnapshot().pending);assert.match(c.getSnapshot().error,/not confirmed/);assert.equal(ids,3);assert.equal(total(c),750);assert.equal(j.map.size,1);
- const first=posts.at(-1);c.deactivate();c=client(a,date);await ready(c);assert.equal(total(c),1500);assert.deepEqual(c.getSnapshot().pending,first);await c.retry();assert.equal(total(c),1500);assert.deepEqual(posts.at(-1),first);assert.equal(ids,3);assert.equal(records.size,3);assert.equal(j.map.size,0);
- const five=c.getSnapshot().day.entries.find(e=>e.amountMl===500);await c.remove(five.id);assert.equal(total(c),1000);assert.deepEqual(posts.at(-1),{action:'delete',expectedOwner:a,value:{id:five.id,date}});c.deactivate();c=client(a,date);await ready(c);assert.equal(total(c),1000);c.deactivate();
- signedIn=b;const second=client(b,date);await ready(second);assert.equal(total(second),0);assert.equal(second.getSnapshot().pending,null);second.deactivate();signedIn=a;const yesterday=client(a,otherDay);await ready(yesterday);assert.equal(total(yesterday),0);yesterday.deactivate();assert.ok(queries.some(q=>q.owner===b&&q.d===date));
+ await c.add(250);assert.equal(total(c),250);await c.add(500);assert.equal(total(c),750);
+ assert.equal(c.add(0),undefined);assert.equal(c.add(5001),undefined);assert.equal(c.add(12.5),undefined);
+ await c.add(333);assert.ok(c.getSnapshot().pending);assert.match(c.getSnapshot().error,/not confirmed/);
+ assert.equal(ids,3);assert.equal(total(c),750);assert.equal(j.map.size,1);
+ const first=posts.at(-1);c.deactivate();
+ signedIn=b;const second=client(b,date);await ready(second);assert.equal(total(second),0);
+ assert.equal(second.getSnapshot().pending,null);assert.equal(posts.length,3);second.deactivate();
+ signedIn=a;const yesterday=client(a,otherDay);await ready(yesterday);assert.equal(total(yesterday),0);
+ assert.equal(yesterday.getSnapshot().pending,null);assert.equal(posts.length,3);yesterday.deactivate();
+ c=client(a,date);await ready(c);assert.equal(total(c),1083);assert.deepEqual(c.getSnapshot().pending,first);
+ await c.retry();assert.equal(total(c),1083);assert.deepEqual(posts.at(-1),first);
+ assert.equal(posts.length,4);assert.equal(ids,3);assert.equal(records.size,3);assert.equal(j.map.size,0);
+ const five=c.getSnapshot().day.entries.find(e=>e.amountMl===500);await c.remove(five.id);
+ assert.equal(total(c),583);assert.deepEqual(posts.at(-1),{action:'delete',expectedOwner:a,value:{id:five.id,date}});
+ c.deactivate();c=client(a,date);await ready(c);assert.equal(total(c),583);c.deactivate();
+ assert.ok(queries.some(q=>q.owner===b&&q.d===date));
  }finally{await new Promise(resolve=>server.close(resolve));}
 });
 const dayResponse=(d,totalMl)=>new Response(JSON.stringify({date:d,entries:[],totalMl}),{status:200});

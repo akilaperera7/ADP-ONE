@@ -40,16 +40,22 @@ function SessionScope({storageKey,children}:{storageKey:string;children:React.Re
  },[loaded,fitness.data.workouts,session]);
  useEffect(()=>{
    if(!loaded||!fitness.online||fitness.busy||session.conflict||!session.value?.dirty&& !session.value?.pending)return;
-   const timer=setTimeout(()=>void session.flush(),session.error?10000:650);
+   const timer=setTimeout(()=>{
+     if(document.visibilityState==='visible')void session.flush();
+   },session.error?10000:650);
    return()=>clearTimeout(timer);
  },[tick,loaded,fitness.online,fitness.busy,session]);
  useEffect(()=>{
-   const flush=()=>{if(!staging&&latest.current.online)void session.flush();};
+   // Edits are journaled synchronously. Starting a fresh request on pagehide
+   // races document teardown and can send an old account’s pending write.
+   const flush=()=>{
+     if(!staging&&loaded&&document.visibilityState==='visible'&&navigator.onLine)void session.flush();
+   };
    const storage=(event:StorageEvent)=>{if(!staging&&event.key===storageKey&&session.value&&event.newValue!==JSON.stringify(session.value))session.markConflict('This workout is open in another tab. Your current copy is kept. Reload the saved version to continue in this tab.');};
    const before=(e:BeforeUnloadEvent)=>{if(session.storageError&&(session.value?.dirty||session.value?.pending)){e.preventDefault();e.returnValue='';}};
-   window.addEventListener('online',flush);window.addEventListener('pagehide',flush);window.addEventListener('beforeunload',before);window.addEventListener('storage',storage);document.addEventListener('visibilitychange',flush);
-   return()=>{window.removeEventListener('online',flush);window.removeEventListener('pagehide',flush);window.removeEventListener('beforeunload',before);window.removeEventListener('storage',storage);document.removeEventListener('visibilitychange',flush);};
- },[session,storageKey,staging]);
+   window.addEventListener('online',flush);window.addEventListener('beforeunload',before);window.addEventListener('storage',storage);document.addEventListener('visibilitychange',flush);
+   return()=>{window.removeEventListener('online',flush);window.removeEventListener('beforeunload',before);window.removeEventListener('storage',storage);document.removeEventListener('visibilitychange',flush);};
+ },[session,storageKey,staging,loaded]);
  return <Context.Provider value={{session,tick,loaded}}>{children}</Context.Provider>;
 }
 
@@ -69,5 +75,5 @@ export function useTrainingJourney(){
   if(fitness.online)void session.flush();
   return workout;
  };
- return {active,start};
+ return {active,start,loaded:scope?.loaded??false};
 }

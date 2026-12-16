@@ -564,14 +564,14 @@ async function verifyNutrition(){
   await dialog.getByRole('option',{name:/Fixture oats/}).click();
   const amount=dialog.locator('fieldset input');
   await amount.fill('150');
-  await dialog.getByRole('button',{name:'Save entry'}).click();
+  await dialog.getByRole('button',{name:/^(Add to diary|Save entry)$/}).click();
   await diaryTotal(300);
   const edit=page.getByRole('button',{name:'Edit Fixture oats'});
   await edit.click();
   await amount.fill('50');
   await dialog.getByRole('combobox',{name:'Meal'}).click();
   await page.getByRole('option',{name:'Dinner'}).click();
-  await dialog.getByRole('button',{name:'Save entry'}).click();
+  await dialog.getByRole('button',{name:/^(Add to diary|Save entry)$/}).click();
   await diaryTotal(100);
   await page.reload();
   await openDiary();

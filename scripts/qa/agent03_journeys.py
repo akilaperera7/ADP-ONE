@@ -116,7 +116,7 @@ with sync_playwright() as p:
     dialog=page.get_by_role('dialog'); dialog.get_by_placeholder('Search foods, brands or recipes').fill('Synthetic recipe')
     dialog.get_by_text('Synthetic recipe',exact=True).click()
     dialog.get_by_label('Exact amount').fill('1')
-    dialog.get_by_role('button',name='Save entry',exact=True).click()
+    dialog.get_by_role('button',name=re.compile(r'^(Add to diary|Save entry)$')).click()
     expect(dialog.get_by_role('button',name='Retry save')).to_be_visible()
     expect(dialog.get_by_label('Exact amount')).to_be_disabled()
     dialog.get_by_role('button',name='Retry save').click()
@@ -130,7 +130,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Edit Synthetic recipe').click()
     dialog=page.get_by_role('dialog'); dialog.get_by_label('Exact amount').fill('1.5')
     dialog.get_by_role('combobox',name='Meal').click(); page.get_by_role('option',name='Dinner').click()
-    dialog.get_by_role('button',name='Save entry',exact=True).click(); expect(dialog).to_have_count(0)
+    dialog.get_by_role('button',name=re.compile(r'^(Add to diary|Save entry)$')).click(); expect(dialog).to_have_count(0)
     expect(page.locator('.fm-goal-value')).to_contain_text('300 /')
     assert states[A]['entries'][0]['calories']==300 and states[A]['entries'][0]['meal']=='Dinner'
     page.get_by_role('button',name='Delete Synthetic recipe').click(); page.get_by_role('button',name='Cancel',exact=True).click()
@@ -140,7 +140,7 @@ with sync_playwright() as p:
     page.reload(); expect(page.locator('.fm-goal-value')).to_contain_text('0 /')
     # Independent fresh food entry after recipe deletion, current library is 500 kcal per 100 g.
     page.locator('.fm-nutrition-dashboard').get_by_role('button',name='Log food').click(); dialog=page.get_by_role('dialog')
-    dialog.get_by_placeholder('Search foods, brands or recipes').fill('Synthetic dry rice'); dialog.get_by_role('option',name=re.compile('Synthetic dry rice')).click(); dialog.get_by_label('Exact amount').fill('50'); dialog.get_by_role('button',name='Save entry',exact=True).click(); expect(dialog).to_have_count(0)
+    dialog.get_by_placeholder('Search foods, brands or recipes').fill('Synthetic dry rice'); dialog.get_by_role('option',name=re.compile('Synthetic dry rice')).click(); dialog.get_by_label('Exact amount').fill('50'); dialog.get_by_role('button',name=re.compile(r'^(Add to diary|Save entry)$')).click(); expect(dialog).to_have_count(0)
     expect(page.locator('.fm-goal-value')).to_contain_text('250 /'); assert states[A]['entries'][0]['calories']==250
     reload_as(B,'nutrition'); expect(page.locator('.fm-goal-value')).to_contain_text('0 /'); assert not states[B]['entries']
     print('PASS UI recipe / exact retry / historical edit / delete / totals / fresh food / owner isolation (mock API)')

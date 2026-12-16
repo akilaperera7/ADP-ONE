@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import re
 """WebKit smoke test for the built, disposable local account preview only."""
 import json
 import os
@@ -220,7 +221,7 @@ def verify_food(page, context):
     dialog.get_by_role('button', name='Select ›', exact=True).tap()
     dialog.get_by_role('option', name=name, exact=False).tap()
     dialog.locator('fieldset input').fill('150')
-    dialog.get_by_role('button', name='Save entry').tap()
+    dialog.get_by_role('button', name=re.compile(r'^(Add to diary|Save entry)$')).tap()
     expect(dialog).to_be_hidden(timeout=20000)
     expect(page.get_by_role('button', name='Edit ' + name)).to_be_visible()
     records = saved_entries()
@@ -229,7 +230,7 @@ def verify_food(page, context):
     dialog.locator('fieldset input').fill('50')
     dialog.get_by_role('combobox', name='Meal').tap()
     page.get_by_role('option', name='Dinner', exact=True).tap()
-    dialog.get_by_role('button', name='Save entry').tap()
+    dialog.get_by_role('button', name=re.compile(r'^(Add to diary|Save entry)$')).tap()
     expect(dialog).to_be_hidden(timeout=20000)
     page.reload()
     open_diary()

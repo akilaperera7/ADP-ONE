@@ -219,3 +219,34 @@
  :global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.page-title .period-tabs button){background:var(--progress-chip)!important;color:var(--progress-text)!important}
  :global(html:is(.dark,.light) .one-root[data-screen="progress"]) .progress :global(.page-title .period-tabs button[aria-selected="true"]){background:var(--progress-action)!important}
 }
+
+.workoutTabs button { min-height:44px; }
+
+.weeklyLink{display:inline-flex;align-items:center;min-height:44px;padding:4px 10px;color:inherit;font-weight:650}
+
+.strengthOnly{display:grid;gap:8px}
+.muscleLink{display:flex;align-items:center;min-height:44px;font-size:.875rem;font-weight:650;color:inherit}
+@media(max-width:767px){
+ .active :global(.workout-title){margin-bottom:4px;align-items:center}
+ .active :global(.workout-title) button{min-width:44px;min-height:44px}
+ .active :global(.workout-toolbar){padding:4px 8px;margin-bottom:4px;min-height:44px;flex-wrap:wrap}
+ .active :global(.workout-toolbar) button{min-height:44px;min-width:44px}
+ .active :global(.workout-save-state){margin:3px 0}
+ .active :global(.training-exercise-context) button{min-height:44px}
+ .active .finishAction{margin:8px 0}
+ .active :global(.training-rest) button{min-width:44px;min-height:44px}
+ .plan :global(.fm-routine-exercises){padding-block:6px}
+ .plan :global(.fm-routine-goal){min-height:0;padding-block:8px}
+ .historyOverview{min-height:0;margin-bottom:7px;padding:8px 10px;gap:4px}
+ .history :global(.page-title){margin-bottom:6px}
+}
+.liftHistory section{margin-block:7px}
+.liftHistory h3{font-size:.875rem;margin:0 0 4px}
+.liftHistory section>div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #8395b655;padding-block:4px;font-size:.8125rem;font-variant-numeric:tabular-nums}
+.strengthOnly :global(.chart-controls){display:flex;flex-wrap:wrap;gap:6px}
+.strengthOnly :global(.chart-controls) select{min-height:44px;min-width:0;max-width:100%}
+@media(max-width:767px){
+ .active:has(:global(.training-rest)) .finishAction{margin-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+
+.liftPicker select{width:100%;min-height:44px;font-size:.875rem}

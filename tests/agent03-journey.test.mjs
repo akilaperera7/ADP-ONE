@@ -12,7 +12,7 @@ for(const name of ['model','nutrition-draft','nutrition-entry','nutrition-period
 const require=createRequire(join(dir,'test.cjs'));
 const {workoutJournalKey,recoverableWorkout,createWorkoutDraft}=require('./workout-journey.js');
 const {filterWorkoutHistory}=require('./workout-history.js');
-const {diaryEntryNutrients}=require('./nutrition-entry.js');
+const {diaryEntryNutrients,recentSavedFoodPortions}=require('./nutrition-entry.js');
 const {nutritionPeriod,summarizeNutritionPeriod}=require('./nutrition-period.js');
 const {sumNutrients,workoutVolume}=require('./model.js');
 const food={id:'food-a',name:'Synthetic dry rice',unit:'g',calories:200,protein:20,carbs:10,fat:8,fiber:2,sugar:null,sodium:100,micronutrients:{iron:2}};
@@ -45,4 +45,13 @@ test('new routine draft starts revision zero, owns distinct IDs and completed-on
  const data={targets:{timezone:'Europe/Rome'},workouts:[]};const w=createWorkoutDraft(data,routine,Date.parse('2026-11-26T09:00:00Z'));
  assert.equal(w.revision,0);assert.equal(w.date,date);assert.equal(w.status,'active');assert.equal(w.templateId,'r');assert.equal(w.exercises[0].sets.length,2);assert.notEqual(w.exercises[0].sets[0].id,w.exercises[0].sets[1].id);assert.equal(filterWorkoutHistory([w],'','').length,0);
  w.exercises[0].sets[0].completed=true;const done={...w,status:'completed',finishedAt:w.startedAt+1000};assert.equal(workoutVolume(done),100);assert.deepEqual(filterWorkoutHistory([done],'','r').map(x=>x.id),[w.id]);
+});
+
+test('recent portions require matching nutrition, unit and saved identity',()=>{
+ const candidate={...entry('recent',175,'food'),name:food.name,brand:food.brand,source:food.source,confidence:food.confidence};
+ const stale={...candidate,id:'stale',calories:candidate.calories+10,date:'2026-11-27'};
+ assert.deepEqual(recentSavedFoodPortions([stale,candidate],[food],'2026-11-27'),[{food,quantity:175}]);
+ assert.deepEqual(recentSavedFoodPortions([candidate],[{...food,calories:300}],date),[]);
+ assert.deepEqual(recentSavedFoodPortions([{...candidate,unit:'ml'}],[food],date),[]);
+ assert.deepEqual(recentSavedFoodPortions([candidate],[food],'2026-11-25'),[]);
 });

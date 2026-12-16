@@ -1,5 +1,6 @@
 'use client';
 
+import RecordedWeight from './recorded-weight';
 import {useState} from 'react';
 import {dayKey, shiftDay, formatNumber, shortDate, type Measurement} from '@/lib/fitness/model';
 import {useFitness} from './store';
@@ -8,7 +9,11 @@ import {WeightDialog} from './settings';
 import {dailyWeights,weightChart} from '@/lib/fitness/weight-forecast';
 import {WeightForecastPlot} from './weight-forecast-plot';
 
-export default function BodyWeightView() {
+export default function BodyWeightView({trainingOrigin=false}:{trainingOrigin?:boolean}={}) {
+  return trainingOrigin?<RecordedWeight/>:<LegacyBodyWeight/>;
+}
+
+function LegacyBodyWeight() {
   const {data,busy,save} = useFitness();
   const today = dayKey(new Date(), data.targets.timezone);
   const savedGuide=data.targets.weightPaceGuide;
