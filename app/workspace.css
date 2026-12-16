@@ -84,3 +84,4 @@ html body .one-root:is([data-screen=projects],[data-screen=cardio],[data-screen=
 }
 html body .one-root:is([data-screen=projects],[data-screen=cardio],[data-screen=course]) a {display:inline-flex;align-items:center}
 html .one-root .settings-option-row[aria-pressed=true] .theme-choice {color:var(--ui-layer)!important;font-size:15px!important}
+html body .one-root[data-screen=training-tools] .search-field,html body .one-root[data-screen=training-tools] input[aria-label="Search exercises"] {min-height:44px!important}

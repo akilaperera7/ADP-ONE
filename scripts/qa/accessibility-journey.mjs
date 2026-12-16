@@ -94,6 +94,7 @@ async function journey(width,height){
     const dialog=page.getByRole('dialog');
     await dialog.waitFor();
     await page.waitForFunction(()=>document.activeElement?.closest('[role=dialog]')!==null);
+    if(name==='weight-editor')await dialog.getByText('Optional measurements',{exact:true}).click();
     await scan(name);
     await page.keyboard.press('Tab');
     assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),name+' keyboard focus');
@@ -232,6 +233,7 @@ async function journey(width,height){
     await sheet(byButton(page,'+ Add task'),'course-task-editor');
     for(const tab of ['Topics','Notes','Resources','Details']){
       await button(page,tab);
+      if(tab==='Topics')await page.locator('summary').filter({hasText:'Add topic'}).click();
       await scan('course-'+tab.toLowerCase());
       if(tab!=='Details')await button(page,'Overview');
     }

@@ -549,3 +549,10 @@ Local evidence: container still cannot resolve github.com; complete authenticate
 - Owner approved deployment to private staging only. Exact deployed commit `93b769e240f436243e114f81ee4b12fa7ee1384c`, Cloudflare deployment `85dc9158-04e7-4fb8-9076-ebec5fcc364c` serves 100% via version `ffa67760-9be8-424b-911e-11257674bcfb`. Prior active rollback version: `7a2b8e37-577d-4247-9db1-bcd66fbf13b7`.
 - Rebuilt exact Git tree, stamped revision, passed Wrangler dry run and disposable local Worker verification. All 13 bindings and versioned runtime settings were confirmed unchanged before promotion. No database changes, migrations or live data writes.
 - Verified live HTTPS 200 and revision marker, exact Academics JS digest `9b410e0dae2a9941c65e0293b1d4bfc86a1cd6ce583aef5090ebceb4a80b655c`, and 401 for anonymous fitness, courses, and projects. Authenticated owner UI and physical Safari were not tested on live staging. This follow-up edits documentation only and is not a second release.
+
+## 2026-12-16 · Private iPhone quality pass
+
+- Recovered the app from fix/academics-course-roster 4942784d480cf5c1639de031bfa9249fd9f24dfd and December changes including the Weight and Nutrition patches. Saved the baseline at 989f8ff830e9699cf3aa5cf2f1419979395c58f7 on quality/iphone-20261216.
+- Implemented Home, Fitness, Academics, Finance, Calendar and Settings changes at 72ec5a00761c891e0ab44cc5426ced925e92b2e9. Reproduced and fixed small controls, hidden Study plans and missing recurring and overnight agenda items in private fixtures. Follow-up fixes keyboard return from course tasks and exercise search sizing.
+- TypeScript, build, 199 regression tests and local Worker checks passed. Both browsers captured 22 routes at three sizes with no undersized controls detected in the updated matrix. See docs/handover/iphone-quality-20261216.md for coverage and release hold.
+- No deploy or production writes. Recover the exact source for staging marker a7c6207f52082f65f90935f724e228a12f2bad28 and verify parity before considering release.
