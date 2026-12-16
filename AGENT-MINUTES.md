@@ -556,3 +556,7 @@ Local evidence: container still cannot resolve github.com; complete authenticate
 - Implemented Home, Fitness, Academics, Finance, Calendar and Settings changes at 72ec5a00761c891e0ab44cc5426ced925e92b2e9. Reproduced and fixed small controls, hidden Study plans and missing recurring and overnight agenda items in private fixtures. Follow-up fixes keyboard return from course tasks and exercise search sizing.
 - TypeScript, build, 199 regression tests and local Worker checks passed. Both browsers captured 22 routes at three sizes with no undersized controls detected in the updated matrix. See docs/handover/iphone-quality-20261216.md for coverage and release hold.
 - No deploy or production writes. Recover the exact source for staging marker a7c6207f52082f65f90935f724e228a12f2bad28 and verify parity before considering release.
+
+## 2026-12-16 · Nutrition button preference
+
+Restored the original teal and slate outlined pill buttons for Log food and Saved foods & recipes. Kept 44px minimum height. Production build passed and the 390px Chromium render was reviewed. Private branch only.
