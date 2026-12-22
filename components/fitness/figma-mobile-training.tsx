@@ -126,8 +126,8 @@ export default function FigmaMobileTraining({go}:{go:(id:string)=>void}) {
         {!nutrition.entries.length && <p>{stale?'No food in last loaded log':'No food logged today'}</p>}
         {stale && nutrition.entries.length>0 && <p>Last loaded food log</p>}
         <div className={styles.foodActions}>
-          <button className={styles.primary} onClick={()=>setLoggingDate(today)}><Plus size={17} aria-hidden/>Log food</button>
-          <button className={styles.secondary} onClick={()=>go('nutrition?view=diary')}>Food diary <ChevronRight size={14} aria-hidden/></button>
+          <button data-pill="teal" className={styles.primary} onClick={()=>setLoggingDate(today)}><Plus size={17} aria-hidden/>Log food</button>
+          <button data-pill="slate" className={styles.secondary} onClick={()=>go('nutrition?view=diary')}>Food diary <ChevronRight size={14} aria-hidden/></button>
         </div>
       </> : signedOut ? <><p>Sign in to see your food and workouts.</p>
         <button className={styles.primary} onClick={openAuth}>Sign in to log food</button></> : <><p>Nutrition unavailable</p><button className={styles.primary} onClick={()=>void refresh()}>Retry loading</button></>}

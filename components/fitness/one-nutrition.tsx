@@ -130,8 +130,8 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
     </div>:!periodEntries.length&&<p>No meals logged for this {days===1?'day':'period'}.</p>}
    </section>
    <div className={styles.actions}>
-     <button onClick={()=>setLog({meal:'Lunch'})}><Plus size={16} aria-hidden="true"/>Log food</button>
-     <button onClick={e=>openDetail('foods',undefined,e.currentTarget)}>Saved foods &amp; recipes</button>
+     <button data-pill="teal" onClick={()=>setLog({meal:'Lunch'})}><Plus size={16} aria-hidden="true"/>Log food</button>
+     <button data-pill="slate" onClick={e=>openDetail('foods',undefined,e.currentTarget)}>Saved foods &amp; recipes</button>
    </div>
    <section className={`fm-card ${styles.mealCard}`}>
      <header className={styles.panelHeading}><h2>Food diary</h2>

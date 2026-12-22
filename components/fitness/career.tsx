@@ -201,7 +201,7 @@ export default function CareerView(){
   <div className="planner-page-head">
    <div><h1>Calendar</h1><p>{zone.replaceAll('_',' ')}</p></div>
    {mobile?<div className="fm-calendar-actions">
-    <button onClick={()=>addEvent()}><Plus size={18} aria-hidden="true"/>Event</button>
+    <button data-pill="teal" onClick={()=>addEvent()}><Plus size={18} aria-hidden="true"/>Event</button>
     <button aria-label="Prefs" title="Search, filter and calendar options" aria-controls="calendar-options"
       onClick={()=>setShowTools(v=>!v)} aria-expanded={showTools}><SlidersHorizontal size={19} aria-hidden="true"/></button>
    </div>:<a href="#my-tasks" className="planner-my-tasks">My Tasks <ArrowUpRight size={16}/></a>}

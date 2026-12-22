@@ -133,7 +133,7 @@ export function FigmaMobileAcademicsView({go,index,dayStrip,selectedDay}:{go:(id
      </div>
      <div className="hero-row">
        <div className="hero-task"><strong>{label}</strong><span>{next?(oldPlan?'Last known · ':'')+next.title:hint}</span></div>
-       {next&&!oldPlan?<button className="primary plan-start" aria-label="Start" aria-description="25 minutes logged to the selected subject" type="button" onClick={start}>
+       {next&&!oldPlan?<button data-pill="teal" className="primary plan-start" aria-label="Start" aria-description="25 minutes logged to the selected subject" type="button" onClick={start}>
            <span><i className="play" aria-hidden="true"/>Start</span><small>25 min</small>
          </button>:next?<button className="link sync-review" type="button" onClick={()=>setSheet('review')} aria-label="Review last copied task"><span>↻ Review</span></button>:
          <button className="secondary" type="button" onClick={()=>focus.setFull(true)}>Study timer</button>}

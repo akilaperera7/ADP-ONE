@@ -1,5 +1,5 @@
 'use client';
-import React, {useState} from 'react';
+import React, {useRef,useState} from 'react';
 import {User, Palette, Bell, Target, Download, Shield, ChevronRight, Globe, LayoutGrid,
   PanelsTopLeft, Dumbbell, Apple, Link2, Search, GraduationCap, Quote, X, type LucideIcon} from 'lucide-react';
 import {useFitness} from './store';
@@ -9,6 +9,7 @@ type Entry = [label:string, icon:LucideIcon, to:string, detail?:string, keywords
 export default function SettingsHub(){
   const {account,demo,data}=useFitness();
   const [query,setQuery]=useState('');
+  const search=useRef<HTMLInputElement>(null);
   const theme=data.targets.theme||'dark';
   const sections: {title:string, rows:Entry[]}[]=[
     {title:'Preferences',rows:[
@@ -21,6 +22,7 @@ export default function SettingsHub(){
     ]},
     {title:'Study & training',rows:[
       ['Manage subjects',GraduationCap,'academic-courses?manage=1',undefined,'academics add hide courses'],
+      ...(query.trim()?[['Study plans',GraduationCap,'academic-courses?plans=1',undefined,'academics copy copied plan import tasks'] as Entry]:[]),
       ['Training settings',Dumbbell,'settings-training',data.targets.weeklyWorkouts+' / week','plans rest timer exercise workout'],
       ['Nutrition settings',Apple,'settings-nutrition',data.targets.calories+' kcal','macros protein carbs fat fiber'],
       ['Goals & targets',Target,'settings-targets',undefined,'body weight time zone daily calories'],
@@ -34,7 +36,8 @@ export default function SettingsHub(){
   ];
   const words=query.trim().toLowerCase().split(/\s+/);
   const groups=sections.map(({title,rows})=>({title,rows:rows.filter(([label,,,detail,keywords])=>
-    words.every(word=>[title,label,detail,keywords].join(' ').toLowerCase().includes(word)))})).filter(g=>g.rows.length);
+    words.every(word=>[label,detail,keywords].join(' ').toLowerCase().includes(word)) ||
+    words.every(word=>title.toLowerCase().includes(word)))})).filter(g=>g.rows.length);
   return <section className="fm-settings preferences" aria-labelledby="prefs-title" data-figma-node="7:1236">
     <header><h1 id="prefs-title">Settings</h1>
       <a className="prefs-profile" href="#settings-account" aria-label="Manage your profile">
@@ -43,9 +46,9 @@ export default function SettingsHub(){
     </header>
     <div className="prefs-search" role="search">
       <Search size={18} aria-hidden="true"/>
-      <input aria-label="Search settings" placeholder="Search settings" value={query} autoComplete="off"
+      <input ref={search} aria-label="Search settings" placeholder="Search settings" value={query} autoComplete="off"
         onChange={e=>setQuery(e.currentTarget.value)} onKeyDown={e=>{if(e.key==='Escape')setQuery('')}}/>
-      {query&&<button type="button" aria-label="Clear search" onClick={()=>setQuery('')}><X size={18}/></button>}
+      {query&&<button type="button" aria-label="Clear search" onClick={()=>{setQuery('');search.current?.focus();}}><X size={18}/></button>}
     </div>
     {!groups.length&&<p role="status">No settings found. Try “theme”, “calendar” or “backup”.</p>}
     <div className="prefs-groups">{groups.map(({title,rows})=><section key={title}>

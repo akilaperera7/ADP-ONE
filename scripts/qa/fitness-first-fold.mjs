@@ -118,6 +118,9 @@ async function fixtureApi(req, server, url) {
     const existing=state.workouts.find(w=>w.id===value.id);
     assert.equal(value.revision,existing?.revision??0);
     confirmed = {...value,revision:value.revision+1};
+  } else if (collection==='habitLogs' && server.habitCalendar) {
+    assert.equal(value.id,value.date+'_'+value.habitId);
+    confirmed=value;
   } else if (collection==='measurements') confirmed=value;
   else {
     assert.equal(collection,'entries');
@@ -236,6 +239,7 @@ try {
   else if (process.argv.includes('--weekly-report')) await verifyWeeklyReport();
   else if (process.argv.includes('--deep-pages')) await verifyDeepPages();
   else if (process.argv.includes('--weight-goal')) await verifyWeightGoal();
+  else if (process.argv.includes('--habit-calendar')) await verifyHabitCalendar();
   else if (process.argv.includes('--polish')) await verifyPolish();
   else if (process.argv.includes('--water')) await verifyWater();
   else if (baseline) await before();
@@ -1243,7 +1247,11 @@ async function verifyPolish() {
         return {viewport,width:document.documentElement.scrollWidth,small:small.slice(0,12),smallCount:small.length,offscreen};
       });
       console.log('LAYOUT',name,width,JSON.stringify(audit));
-      if(!baseline)assert.equal(audit.width,audit.viewport,name+' overflow at '+width);
+      if(!baseline){
+        assert.equal(audit.width,audit.viewport,name+' overflow at '+width);
+        assert.deepEqual(audit.offscreen,[],name+' offscreen panels at '+width);
+        assert.equal(audit.smallCount,0,name+' undersized buttons, links or disclosures at '+width);
+      }
     };
     try {
       await visit('home','home');
@@ -1265,7 +1273,8 @@ async function verifyPolish() {
         const plan=page.getByRole('button',{name:'Study plans',exact:true});
         const agenda=page.getByRole('button',{name:'7-day agenda',exact:true});
         const hasPlan=await plan.isVisible();
-        await agenda.click();
+        await agenda.focus();
+        await page.keyboard.press('Enter');
         const sheet=page.getByRole('dialog',{name:'7-day agenda'});
         await sheet.waitFor();
         const hasRecurring=await sheet.getByText(/Fixture weekly study/).isVisible();
@@ -1274,17 +1283,119 @@ async function verifyPolish() {
         await shot(page,'agenda-sheet-'+width);
         if(!baseline){
           assert.ok(hasPlan&&hasRecurring&&hasOvernight);
+          assert.equal(await sheet.getByText(/Fixture gym/).count(),0);
+          assert.equal(await sheet.getByText(/00:00–00:40 · Fixture overnight study/).count(),1);
+          assert.equal(await sheet.getByText(/10:00–11:00 · Fixture weekly study/).count(),1);
           await page.keyboard.press('Escape');
           await sheet.waitFor({state:'hidden'});
           assert.equal(await agenda.evaluate(el=>el===document.activeElement),true);
           await plan.click();
           await root.and(page.locator('[data-screen="academic-courses"]')).waitFor();
+          await page.getByLabel('Tasks, in study order').waitFor();
           await page.goBack();
           await root.and(page.locator('[data-screen="academics"]')).waitFor();
+          await button(root,'Settings').click();
+          const search=page.getByLabel('Search settings',{exact:true});
+          await search.fill('study plan');
+          const link=page.locator('a[href="#academic-courses?plans=1"]');
+          await link.waitFor();
+          assert.equal(await page.locator('.prefs-list a').count(),1);
+          await shot(page,'study-search-'+width);
+          await button(root,'Clear search').click();
+          assert.equal(await search.evaluate(e=>e===document.activeElement),true);
+          await search.fill('copied');
+          await link.focus();
+          await page.keyboard.press('Enter');
+          await page.getByLabel('Tasks, in study order').waitFor();
+          await page.goBack();
+          await search.waitFor();
+          console.log('PASS keyboard agenda, local-day times, Study plans from Academics and Settings, focus, back',width);
         }
       }
       assert.deepEqual(errors,[]);
       assert.equal(server.writes.length,0);
+    }finally{await context.close();}
+  }
+}
+
+// The existing checklist is the only place that writes. A date is a navigation action.
+async function verifyHabitCalendar() {
+  for(const [width,height,scale] of [[390,844,100],[320,700,150],[1366,900,100]]){
+    const server=backend();
+    server.polish=server.habitCalendar=true;
+    const fixture=server.states[ownerA];
+    fixture.customHabits=[{id:'custom-book',label:'Read a chapter',period:'Evening',target:1,unit:'done',startDate:'2026-12-03'}];
+    const add=(date,habitId,value)=>fixture.habitLogs.push({date,habitId,value,id:date+'_'+habitId});
+    add('2026-12-01','prayer_am',1);
+    add('2026-12-02','steps',0);
+    add('2026-12-04','custom-book',1);
+    add('2026-12-07','steps',4500);
+    add('2026-12-08','steps',10390);
+    add('2026-12-08','prayer_am',1);
+    add('2026-11-30','pushups',5);
+    const {context,page,errors}=await open(server,width,height);
+    try{
+      if(scale!==100)await page.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>document.documentElement.style.setProperty('font-size','150%','important')));
+      await page.goto(origin+'/#home');
+      const home=page.locator('[data-screen="home"]');
+      await home.waitFor();
+      if(width<768){
+        await button(home,'Tasks & Habits').click();
+        await button(page.getByRole('group',{name:'Tasks and habits sections'}),'Habits').click();
+      }else await page.goto(origin+'/#my-tasks-habits');
+      const history=page.locator('details').filter({has:page.locator('summary',{hasText:'Change date and view monthly progress'})}).first();
+      const reveal=async()=>{
+        const heading=history.locator('summary').first();
+        await heading.waitFor();
+        if(!await history.evaluate(el=>el.open))await heading.click();
+        await heading.evaluate(el=>el.scrollIntoView({block:'start'}));
+      };
+      await reveal();
+      await shot(page,'habit-month-'+width);
+      const input=history.getByLabel('Selected date',{exact:true});
+      await input.fill('2026-11-30');
+      await page.getByRole('heading',{name:/Habits ·/}).waitFor();
+      await reveal();
+      const dated=history.getByRole('group',{name:'November 2026'});
+      console.log('MONTH',width,'date',await input.inputValue(),'matches',await dated.count());
+      await shot(page,'habit-prior-'+width);
+      if(baseline)continue;
+      await dated.waitFor();
+      assert.equal(await dated.locator('button[data-day]').count(),30);
+      assert.equal(await history.getByText('Read a chapter',{exact:true}).count(),0);
+      await input.fill(today);
+      const current=history.getByRole('group',{name:'December 2026'});
+      await current.waitFor();
+      assert.equal(await current.locator('button[data-day]').count(),8);
+      assert.ok(await current.locator('button[data-day]').evaluateAll(days=>days.every(el=>el.offsetWidth>=44&&el.offsetHeight>=44)));
+      const day=n=>current.locator('[data-day="2026-12-0'+n+'"]');
+      assert.match(await day(2).getAttribute('aria-label'),/0 of 8.*1 logged/);
+      assert.match(await day(3).getAttribute('aria-label'),/No entries/);
+      assert.match(await day(4).getAttribute('aria-label'),/1 of 9/);
+      assert.equal(server.writes.length,0);
+      await day(2).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(()=>document.activeElement?.tagName==='H2'&&document.activeElement.textContent.includes('Habits'));
+      await shot(page,'habit-selected-'+width);
+      assert.equal(await input.inputValue(),'2026-12-02');
+      assert.equal(server.writes.length,0);
+      const habit=page.getByRole('checkbox',{name:'Morning prayer',exact:true}).first();
+      await habit.click();
+      await page.waitForFunction(()=>document.querySelector('[role=checkbox][aria-checked=true]'));
+      assert.equal(server.writes.length,1);
+      assert.deepEqual(server.writes[0],{owner:ownerA,collection:'habitLogs',value:{id:'2026-12-02_prayer_am',date:'2026-12-02',habitId:'prayer_am',value:1}});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+      for(const owner of [ownerB,ownerA]){
+        server.owner=owner;
+        await page.reload();
+        await reveal();
+        await current.waitFor();
+        assert.equal(await input.inputValue(),today);
+        assert.match(await day(2).getAttribute('aria-label'),owner===ownerA?/1 of 8.*2 logged/:/No entries/);
+      }
+      assert.equal(server.writes.length,1);
+      assert.deepEqual(errors,[]);
+      console.log('PASS selected month, dates and historical save, no write on navigation, A/B/A reload',width);
     }finally{await context.close();}
   }
 }

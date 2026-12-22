@@ -72,6 +72,10 @@ async function journey(width,height){
       const small=[],unlabeled=[];
       for(const el of active.querySelectorAll('a[href],button,summary,input,textarea,select,[role=button]')){
         if(!el.getClientRects().length||getComputedStyle(el).visibility!=='visible'||el.closest('[aria-hidden=true]'))continue;
+        // Chromium can return layout boxes for descendants of collapsed disclosures.
+        // The first summary stays actionable only when all its ancestor panels are open.
+        const parent=el.matches('details > summary:first-of-type')?el.parentElement.parentElement:el;
+        if(parent?.closest('details:not([open])'))continue;
         const label=el.getAttribute('aria-label')||el.innerText||el.labels?.[0]?.innerText||el.title||el.getAttribute('alt')||'';
         const id=(label.trim()||el.outerHTML).slice(0,70).replace(/\s+/g,' ');
         if(!label.trim()&&!el.hasAttribute('aria-labelledby')&&!el.querySelector('img[alt]'))unlabeled.push(id);
@@ -113,6 +117,49 @@ async function journey(width,height){
   try{
     await visit('home');
     assert.equal(await nav(page).getByRole('button').count(),5);
+    if(!baseline){
+      await button(page,'Tasks & Habits');
+      await button(page.getByRole('group',{name:'Tasks and habits sections'}),'Habits');
+      const summary=page.locator('summary',{hasText:'Change date and view monthly progress'}).first();
+      await summary.click();
+      const history=page.getByRole('region',{name:'Habit tracker',exact:true});
+      const input=page.getByLabel('Selected date',{exact:true}).first();
+      const today=await input.inputValue();
+      const previous=new Date(today.slice(0,7)+'-01T12:00Z');
+      previous.setUTCDate(width===390?0:-1);
+      const day=previous.toISOString().slice(0,10);
+      await input.fill(day);
+      const tile=history.locator('[data-day="'+day+'"]');
+      await tile.waitFor();
+      await summary.evaluate(el=>el.scrollIntoView({block:'start'}));
+      await scan('habit-calendar');
+      const records=async account=>(await read('fitness',account)).data.habitLogs.filter(log=>log.date===day&&log.habitId==='prayer_am');
+      assert.deepEqual(await records(first),[]);
+      await tile.click();
+      const habit=page.getByRole('checkbox',{name:'Morning prayer',exact:true}).first();
+      await write('fitness',habit);
+      const saved=await records(first);
+      assert.equal(saved.length,1);
+      assert.equal(saved[0].value,1);
+      assert.deepEqual(await records(second),[]);
+      await page.reload();
+      await summary.click();
+      await input.fill(day);
+      await tile.waitFor();
+      assert.match(await tile.getAttribute('aria-label'),/1 of .*1 logged/);
+      assert.deepEqual(await records(first),saved);
+      console.log('PASS',width,'Historical habit saved and reloaded on its original date with local Worker account isolation');
+      const study=page.locator('summary',{hasText:'Study progress and task tools'}).first();
+      await study.click();
+      await study.evaluate(el=>el.scrollIntoView({block:'start'}));
+      await scan('study-tools');
+      const focus=page.locator('summary',{hasText:'Focus session'}).first();
+      await focus.click();
+      await focus.evaluate(el=>el.scrollIntoView({block:'start'}));
+      await scan('study-focus');
+      if(process.argv.includes('--habit-history-only'))return;
+      await visit('home');
+    }
     await button(page,'Settings');
     await ready('settings');
     const hubLinks=['settings-preferences','settings-layout','settings-app-layout','settings-units',
@@ -122,7 +169,28 @@ async function journey(width,height){
       const link=page.locator('a[href="#'+hash+'"]:visible').first();
       await link.click();
       await ready(hash);
+      const daily=page.getByRole('checkbox',{name:'Daily backup while ADP One is open'});
+      if(hash==='settings-data')await daily.waitFor();
       await scan(hash.replace('?manage=1','-manage'));
+      if(hash==='settings-data'&&!baseline){
+        const before=await daily.isChecked(),other=await read('recovery',second);
+        await daily.press('Space');
+        await page.getByText('Backup preference saved.',{exact:true}).waitFor();
+        await page.reload();
+        await daily.waitFor();
+        assert.equal(await daily.isChecked(),!before);
+        await write('recovery',daily);
+        await page.getByText('Backup preference saved.',{exact:true}).waitFor();
+        assert.equal((await read('recovery')).automatic,before);
+        await write('recovery',byButton(page,'Create recovery point'));
+        await page.getByText('Recovery point saved.',{exact:true}).waitFor();
+        const restore=byButton(page,'Restore').first();
+        await restore.waitFor();
+        assert.ok(await restore.getAttribute('aria-describedby'));
+        assert.deepEqual(await read('recovery',second),other);
+        await scan('settings-recovery');
+        console.log('PASS',width,'Keyboard backup preference, reload, revert and create an isolated recovery point');
+      }
       await page.goBack();
       await ready('settings');
     }

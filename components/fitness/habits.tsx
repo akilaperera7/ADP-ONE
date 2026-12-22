@@ -9,13 +9,13 @@ import {AddHabit} from './custom-habit';
 import {Blank, Button, DateControl, IconButton, Modal, Panel, PanelHead} from './common';
 import {HABITS, HabitId, Todo, dayKey, formatNumber, habitLogId, habitProgress, habitSeries, habitStreak, shiftDay, shortDate, uid} from '@/lib/fitness/model';
 
+import {habitMonth} from '@/lib/fitness/daily-analytics';
 import styles from './habit-checklist.module.css';
 
 type ChartPoint = {date:string; value:number|null; logged?:number; total?:number};
 const periods = ['Morning', 'Daytime', 'Evening'] as const;
 
 type HabitsViewProps = {
-  history?: React.ReactNode;
   initialEditor?: string;
   openDetail?: (id: HabitId) => void;
 };
@@ -48,7 +48,7 @@ function HabitChart({points, target, unit, label, color = '#b58900'}:{points:Cha
   </>;
 }
 
-export default function HabitsView({history, initialEditor, openDetail}: HabitsViewProps) {
+export default function HabitsView({initialEditor, openDetail}: HabitsViewProps) {
   const {data, save, remove, busy, ready} = useFitness();
   const today = useProfileDay(data.targets.timezone);
   // A null selection follows today, including when the page stays open past midnight.
@@ -94,13 +94,21 @@ export default function HabitsView({history, initialEditor, openDetail}: HabitsV
   const goalDays = individualRecorded.filter(point => point.completed).length;
   const chartUnit = habit.target === 1 ? 'done' : habit.unit;
 
-  function selectDate(value:string) {
+  function showChecklist() {
+    requestAnimationFrame(()=>{
+      const heading=document.getElementById(`${instance}-heading`);
+      heading?.scrollIntoView({block:'start'});
+      heading?.focus({preventScroll:true});
+    });
+  }
+
+  function selectDate(value:string, jump=false) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(value) && value <= today) {
       const selected = value === today ? null : value;
       setSelectedDate(selected);
       setEditor(undefined);
       setFeedback('');
-      if (openDetail) requestAnimationFrame(() => document.getElementById(`${instance}-heading`)?.scrollIntoView({block:'start'}));
+      if (jump) showChecklist();
     }
   }
 
@@ -143,10 +151,10 @@ export default function HabitsView({history, initialEditor, openDetail}: HabitsV
   const checklist = <section className={styles.checklist} aria-labelledby={`${instance}-heading`}>
     <header className={styles.heading}>
       <div>
-        <h2 id={`${instance}-heading`}>{date === today ? 'Today’s habits' : `Habits · ${shortDate(date)}`}</h2>
+        <h2 id={`${instance}-heading`} tabIndex={-1}>{date === today ? 'Today’s habits' : `Habits · ${shortDate(date)}`}</h2>
         <span>{daily.completed} of {daily.total} complete</span>
       </div>
-      {date===today?<AddHabit/>:<button className={styles.historyLink} type="button" onClick={()=>selectDate(today)}>Today</button>}
+      {date===today?<AddHabit/>:<button className={styles.historyLink} type="button" onClick={()=>selectDate(today,true)}>Today</button>}
     </header>
     <progress className={styles.progress} aria-label="Habits completed" value={daily.completed} max={daily.total || 1}/>
     {periods.map(group => <section className={styles.group} key={group} aria-label={`${group} habits`}>
@@ -221,9 +229,7 @@ export default function HabitsView({history, initialEditor, openDetail}: HabitsV
     <details className={styles.history}>
       <summary>Change date and view monthly progress</summary>
       {dates}
-      {date !== today && <button className={styles.historyLink} type="button"
-        onClick={() => document.getElementById(`${instance}-heading`)?.scrollIntoView({block:'start'})}>View selected day’s checklist</button>}
-      {history}
+      <MonthHistory date={date} today={today} onSelect={value=>selectDate(value,true)} openDetail={openDetail}/>
     </details>
     <div className="habits-page">{past}</div>
   </div>;
@@ -232,4 +238,56 @@ export default function HabitsView({history, initialEditor, openDetail}: HabitsV
     {checklist}
     {past}
   </div>;
+}
+
+const dayName=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const monthName=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+const weekNames=['Mo','Tu','We','Th','Fr','Sa','Su'];
+function MonthHistory({date,today,onSelect,openDetail}:{
+  date:string;today:string;onSelect:(date:string)=>void;openDetail:(id:HabitId)=>void;
+}) {
+  const {data,busy}=useFitness();
+  const {habitLogs,customHabits}=data;
+  const month=date.slice(0,7);
+  const overview=useMemo(()=>habitMonth(habitLogs,customHabits,month+'-01',today),
+    [habitLogs,customHabits,month,today]);
+  const {days,rows,percent,completed,total,loggedDays}=overview;
+  const first=new Date(days[0].date+'T12:00:00Z');
+  const offset=(first.getUTCDay()+6)%7;
+  const title=monthName.format(first);
+  const currentMonth=month===today.slice(0,7);
+  const streak=currentMonth?Math.max(0,...rows.map(({habit})=>habitStreak(habitLogs,habit.id,today,customHabits))):0;
+  const selected=days.find(day=>day.date===date)!;
+  const description=(day:typeof selected)=>day.logged?`${day.completed} of ${day.total} complete · ${day.logged} logged`:'No entries';
+  return <section className={styles.month} aria-label="Habit tracker">
+    <div className={styles.monthHeading}>
+      <h3>{title}</h3><span>{loggedDays} of {days.length} days logged</span>
+    </div>
+    <p className={styles.monthSummary}>
+      <strong>{percent===null?'—':completed&&percent===0?'<1%':completed<total&&percent===100?'>99%':percent+'%'}</strong>
+      <span>{loggedDays?`${completed} of ${total} daily goals complete`:'No entries this month'}</span>
+    </p>
+    <div className={styles.calendar} role="group" aria-label={title}>
+      {weekNames.map(label=><small key={label} aria-hidden="true">{label}</small>)}
+      {days.map((day,i)=><button type="button" key={day.date} data-day={day.date}
+        style={i===0?{'--column':offset+1} as React.CSSProperties:undefined}
+        aria-current={day.date===today?'date':undefined} aria-pressed={day.date===date}
+        aria-label={day.date+' · '+description(day)} disabled={busy} onClick={()=>onSelect(day.date)}>
+        <small aria-hidden="true">{weekNames[(offset+i)%7]}</small>
+        {i+1}
+        {day.logged>0&&<span aria-hidden="true"><i style={{width:(day.completed/day.total*100)+'%'}}/></span>}
+      </button>)}
+    </div>
+    <button type="button" className={styles.reviewDay} onClick={()=>onSelect(date)} disabled={busy}>
+      <span><b>Review {dayName.format(new Date(date+'T12:00Z'))}</b><small>{description(selected)}</small></span><ChevronRight aria-hidden="true" size={17}/>
+    </button>
+    <div className={styles.monthHeading}><h3>Monthly progress</h3><span>{rows.length} active habits</span></div>
+    {currentMonth&&<small>Longest current streak · {streak} {streak===1?'day':'days'}</small>}
+    {rows.map(({habit,stats})=><button type="button" key={habit.id} className={styles.monthly}
+      onClick={()=>openDetail(habit.id)}>
+      <span>{habit.label}</span>
+      <progress className={styles.progress} value={stats.completed} max={stats.active} aria-label={'Completed days for '+habit.label}/>
+      <small>{stats.logged?stats.completed:'—'} / {stats.active}</small>
+    </button>)}
+  </section>;
 }

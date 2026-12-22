@@ -29,9 +29,12 @@ export function RecoveryPanel(){
       setMessage(action==='restore'?'Workspace records restored.':action==='create'?'Recovery point saved.':'Backup preference saved.');
     }catch(e){setMessage((e as Error).message);}finally{setBusy(false);}
   }
-  return <section><h3>Workspace recovery</h3><p>Keep up to ten recovery points for training, calendar, tasks, hydration, courses, finance and other workspace database records. Supabase account details and cloud nutrition logs use their provider backup.</p>
+  return <section className="workspace-recovery"><h3>Workspace recovery</h3><p>Keep up to ten recovery points for training, calendar, tasks, hydration, courses, finance and other workspace database records. Supabase account details and cloud nutrition logs use their provider backup.</p>
     <Button secondary disabled={busy} onClick={()=>void act('create')}>Create recovery point</Button>
     {state&&<><label><input type="checkbox" checked={state.automatic} disabled={busy} onChange={e=>void act('schedule',{enabled:e.target.checked})}/>Daily backup while ADP One is open</label>
-    {state.snapshots.map(s=><div key={s.id}>{new Date(s.createdAt).toLocaleString()} · {s.kind} <Button secondary disabled={busy} onClick={()=>void act('restore',{id:s.id})}>Restore</Button></div>)}</>}
+    {state.snapshots.map(s=><div className="recovery-point" key={s.id}>
+      <span id={'point-'+s.id}>{new Date(s.createdAt).toLocaleString()} · {s.kind}</span>
+      <Button secondary aria-describedby={'point-'+s.id} disabled={busy} onClick={()=>void act('restore',{id:s.id})}>Restore</Button>
+    </div>)}</>}
     {message&&<p role="status">{message}</p>}</section>;
 }

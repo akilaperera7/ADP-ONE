@@ -560,3 +560,9 @@ Local evidence: container still cannot resolve github.com; complete authenticate
 ## 2026-12-16 · Nutrition button preference
 
 Restored the original teal and slate outlined pill buttons for Log food and Saved foods & recipes. Kept 44px minimum height. Production build passed and the 390px Chromium render was reviewed. Private branch only.
+
+## 2026-12-22 · Dashboard actions and history
+
+Continued from private f42fd70. Integrated the verified December UI patch for date-specific habit history, study tools and recovery point labels. Unified the outlined Nutrition action style across Home, Training, Academics, Finance and Calendar. Reviewed rendered mobile screens. No production changes or deployment. The existing source parity hold remains.
+
+TypeScript and build passed, 201 tests passed. Chromium and WebKit each completed fitness-first-fold --polish (22 routes at three widths), --habit-calendar (historical edits, reload and isolation), and accessibility-journey --strict-targets (72 states, zero detected small targets, missing label candidates or overflows). Disposable fixtures only.

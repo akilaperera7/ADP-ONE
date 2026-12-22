@@ -74,8 +74,7 @@
  .macroGrid>div:nth-child(2) i {background:#b8a0ff}
  .macroGrid>div:nth-child(3) i {background:#e9ad73}
  .actions,.mealGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
- .actions button {display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border:1px solid #79929d;border-radius:999px;background:linear-gradient(180deg,#303847,#202634);color:#f1f6ff;padding:4px 8px;font-size:.84rem;font-weight:650;text-align:center}
- .actions button:first-child {background:linear-gradient(180deg,#2c545e,#173943);border-color:#79b4b9;color:#d9fffa}
+ .actions button {display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 8px;font-size:.84rem;font-weight:650;text-align:center}
  .mealGrid>div {display:flex;align-items:center;justify-content:space-between;border:1px solid #829ab64d;border-radius:10px;background:#657b951d;min-width:0}
  .mealLabel {display:grid;justify-items:start;align-content:center;flex:1;text-align:left;padding:4px 0 4px 6px;font-size:.8rem;overflow-wrap:anywhere}
  .addMeal {display:grid;place-items:center;flex:0 0 44px;color:var(--fm-cyan)!important;border-left:1px solid #829ab64d}

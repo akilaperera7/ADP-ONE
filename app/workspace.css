@@ -85,3 +85,74 @@ html body .one-root:is([data-screen=projects],[data-screen=cardio],[data-screen=
 html body .one-root:is([data-screen=projects],[data-screen=cardio],[data-screen=course]) a {display:inline-flex;align-items:center}
 html .one-root .settings-option-row[aria-pressed=true] .theme-choice {color:var(--ui-layer)!important;font-size:15px!important}
 html body .one-root[data-screen=training-tools] .search-field,html body .one-root[data-screen=training-tools] input[aria-label="Search exercises"] {min-height:44px!important}
+
+/* The task drawer is nested inside the daily hub and can be much narrower than the viewport. */
+.one-root[data-screen="my-tasks"] .my-tasks-workspace :is(.my-academic-tasks,.focus-card) {
+  container: study-tools / inline-size;
+  min-width:0;
+}
+.one-root[data-screen="my-tasks"] .my-academic-tasks { min-height:0!important }
+.one-root[data-screen="my-tasks"] .my-academic-tasks .planner-empty {
+  min-height:0!important; padding:14px 6px!important; gap:4px;
+}
+.one-root[data-screen="my-tasks"] .my-tasks-workspace :is(.my-academic-tasks>select,.focus-fields .duration-field input) {
+  min-height:44px!important; min-width:44px; height:auto!important; border:1px solid var(--ui-edge);
+  padding:5px 8px; border-radius:10px; background:var(--ui-field); color:var(--ui-ink); font-size:1rem;
+}
+.one-root[data-screen="my-tasks"] .my-academic-tasks>select { width:100%; margin-block:7px }
+.one-root[data-screen="my-tasks"] .focus-fields .duration-field input { width:4.5rem!important; font-variant-numeric:tabular-nums; text-align:center }
+.one-root[data-screen="my-tasks"] .focus-fields .duration-field { flex-wrap:wrap; gap:5px }
+.one-root[data-screen="my-tasks"] .focus-fields label>span { font-size:.8125rem!important; color:var(--ui-note) }
+.one-root[data-screen="my-tasks"] .focus-card .focus-caption { font-size:.75rem!important; margin-top:7px }
+.one-root[data-screen="my-tasks"] .my-tasks-workspace :is(.academic-filters,.focus-modes) {
+  display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr)); height:auto!important; gap:3px!important;
+}
+.one-root[data-screen="my-tasks"] .my-tasks-workspace .focus-modes { grid-template-columns:1fr 1.4fr 1fr }
+.one-root[data-screen="my-tasks"] .my-tasks-workspace :is(.academic-filters,.focus-modes) button {
+  min-width:44px!important; min-height:44px!important; padding:4px 2px!important;
+  width:100%!important; white-space:normal!important; overflow-wrap:anywhere;
+}
+@container study-tools (max-width:20rem) {
+  .one-root[data-screen="my-tasks"] .my-tasks-workspace .academic-filters { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@container study-tools (max-width:15rem) {
+  .one-root[data-screen="my-tasks"] .my-tasks-workspace .focus-modes { grid-template-columns:1fr 1fr }
+  .one-root[data-screen="my-tasks"] .focus-modes button:last-child { grid-column:1 / -1 }
+  .one-root[data-screen="my-tasks"] .focus-card .panel-head { flex-wrap:wrap }
+}
+
+/* Recovery is independent of the export and restore actions at every text size. */
+.one-root .workspace-recovery {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:8px;
+  margin-block:14px; padding-block:12px 6px; border-block:1px solid var(--ui-edge);
+}
+.one-root .workspace-recovery :is(h3,p) { margin:0 }
+.one-root .workspace-recovery h3 { font-size:1rem; font-weight:600 }
+.one-root .workspace-recovery p { font-size:.8125rem; line-height:1.45; color:var(--ui-note) }
+.one-root .workspace-recovery > label, .one-root .recovery-point {
+  display:flex; align-items:center; min-height:44px; gap:10px; font-size:.875rem; line-height:1.35;
+}
+.one-root .workspace-recovery > label { cursor:pointer }
+.one-root .workspace-recovery input[type=checkbox] { flex:0 0 22px; width:22px; height:22px; margin:0; accent-color:var(--ui-accent) }
+.one-root .recovery-point { flex-wrap:wrap; border-top:1px solid var(--ui-edge); padding-top:8px }
+.one-root .recovery-point span { flex:1 1 9rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.one-root .recovery-point button { flex:1 0 auto }
+
+/* Shared dashboard actions based on the original Nutrition pair. */
+html body .one-root[data-screen] button[data-pill] {
+  --pill-edge:#79929d; --pill-top:#303847; --pill-base:#202634; --pill-text:#f1f6ff;
+  color:var(--pill-text)!important;
+  background:linear-gradient(180deg,var(--pill-top),var(--pill-base))!important;
+  border:1px solid var(--pill-edge)!important;
+  border-radius:999px!important;
+  min-height:44px!important;
+  line-height:1.25;
+}
+html body .one-root[data-screen] button[data-pill=teal] {
+  --pill-edge:#79b4b9; --pill-top:#2c545e; --pill-base:#173943; --pill-text:#d9fffa;
+}
+html body .one-root[data-screen] button[data-pill] svg {color:inherit}
+html body .one-root[data-screen] button[data-pill]:focus-visible {outline-color:var(--ui-accent)!important}
+@media (hover:hover) {
+  .one-root button[data-pill]:enabled:hover {filter:brightness(1.12)}
+}

@@ -123,10 +123,10 @@ export function FinanceOverview({finance:f, today, totals, navigate, setBudget, 
           <button className={s.link} onClick={accounts}>Add first account ›</button>
         </section>}
         <div className={s.actions}>
-          <button disabled={locked || noAccounts} onClick={()=>addTransaction(false)}>
+          <button data-pill="teal" disabled={locked || noAccounts} onClick={()=>addTransaction(false)}>
             <Plus size={18} aria-hidden="true"/>Add transaction
           </button>
-          <button disabled={locked || f.accounts.length<2} onClick={()=>addTransaction(true)}>
+          <button data-pill="slate" disabled={locked || f.accounts.length<2} onClick={()=>addTransaction(true)}>
             <ArrowLeftRight size={16} aria-hidden="true"/>Transfer
           </button>
         </div>

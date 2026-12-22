@@ -9,7 +9,7 @@ const {default:ts}=await import(process.env.ADP_TYPESCRIPT_PATH?pathToFileURL(pr
 const folder=mkdtempSync(join(tmpdir(),'agent02-visual-'));
 writeFileSync(join(folder,'package.json'),'{"type":"commonjs"}');
 for(const name of ['model','daily-analytics'])writeFileSync(join(folder,name+'.js'),ts.transpileModule(readFileSync('lib/fitness/'+name+'.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText);
-const require=createRequire(join(folder,'test.cjs'));const {HABITS,habitProgress,habitStreak}=require('./model.js');const {habitConsistency,dailyAnalytics}=require('./daily-analytics.js');rmSync(folder,{recursive:true,force:true});
+const require=createRequire(join(folder,'test.cjs'));const {HABITS,habitProgress,habitStreak}=require('./model.js');const {habitConsistency,dailyAnalytics,habitMonth}=require('./daily-analytics.js');rmSync(folder,{recursive:true,force:true});
 const today='2026-11-26',habit={id:'custom-reading',label:'Reading',period:'Evening',target:10,unit:'pages',startDate:'2026-11-23'};
 const log=(date,value)=>({id:date+'_'+habit.id,date,habitId:habit.id,value});
 const logs=[log('2026-11-21',10),log('2026-11-23',10),log('2026-11-24',5),log('2026-11-25',0)];
@@ -23,7 +23,7 @@ test('empty and partial periods are distinct, same denominator in diagram and An
 });
 test('module source is wired to existing prefix route and has real write, not fake fill',()=>{
  const hub=readFileSync('components/fitness/redesign-panels.tsx','utf8'),detail=readFileSync('components/fitness/daily-habit-details.tsx','utf8'),analytics=readFileSync('components/fitness/tasks-habits-analytics.tsx','utf8');
- assert.ok(hub.includes("hash==='#my-tasks-habit-details'"));assert.ok(hub.includes("navigateDaily('my-tasks-habit-details',habit.id)"));assert.ok(hub.includes("initialHabit={detailHabit} today={today}"));assert.ok(detail.includes('consistency.series.map'));assert.ok(detail.includes('data-state={state}'));assert.ok(detail.includes("save('habitLogs',{id:habitLogId(today,habit.id)"));assert.ok(detail.includes('if(valid)void record(Number(draft))'));assert.ok(analytics.includes('href="#my-tasks-progress"'));
+ assert.ok(hub.includes("hash==='#my-tasks-habit-details'"));assert.ok(hub.includes("openDetail={habit=>navigateDaily('my-tasks-habit-details',habit)}"));assert.ok(readFileSync('components/fitness/habits.tsx','utf8').includes('onClick={()=>openDetail(habit.id)}'));assert.ok(hub.includes("initialHabit={detailHabit} today={today}"));assert.ok(detail.includes('consistency.series.map'));assert.ok(detail.includes('data-state={state}'));assert.ok(detail.includes("save('habitLogs',{id:habitLogId(today,habit.id)"));assert.ok(detail.includes('if(valid)void record(Number(draft))'));assert.ok(analytics.includes('href="#my-tasks-progress"'));
 });
 
 test('habit-details shell route has one back action, no dock, and preserves Academics origin',()=>{
@@ -43,4 +43,29 @@ test('Settings routes use their own subscreen marker without replacing Habit Det
  assert.match(shell,/\{legacy&&\(!trainingOrigin\|\|viewPage==='workout'\)&&!habitDetails&&!settingsSurface&&<button className="one-back"/);
  assert.ok(shell.includes("settingsSurface?<button className=\"settings-header-back\""));
  assert.ok(css.includes('[data-screen="settings-detail"],[data-screen="notifications"]) .one-tabbar{display:none!important}'));
+});
+
+test('selected month, leap year and first-of-month cutoffs use profile-local dates',()=>{
+ const feb=habitMonth([], [habit], '2024-02-04','2026-12-08');
+ assert.equal(feb.days.length,29);
+ assert.equal(feb.days.at(-1).date,'2024-02-29');
+ assert.equal(feb.rows.length,HABITS.length);
+ assert.equal(feb.percent,null);
+ const jan=habitMonth([],[],'2027-01-01','2027-01-01');
+ assert.equal(jan.days.length,1);
+ assert.equal(jan.days[0].date,'2027-01-01');
+ assert.equal(habitMonth([],[],'2026-12-01','2027-01-01').days.length,31);
+});
+test('monthly tiles and rows agree on partial, logged zero, missing, future and pre-creation days',()=>{
+ const view=habitMonth([...logs,log('2026-11-27',10)], [habit],'2026-11-08',today);
+ const row=view.rows.find(row=>row.habit.id===habit.id);
+ assert.equal(view.days.length,26);
+ assert.equal(view.days[20].total,HABITS.length);
+ assert.equal(view.days[22].total,HABITS.length+1);
+ assert.deepEqual([row.stats.active,row.stats.completed,row.stats.logged],[4,1,3]);
+ assert.deepEqual(view.days.slice(-4).map(d=>[d.completed,d.logged]),[[1,1],[0,1],[0,1],[0,0]]);
+ assert.deepEqual([view.loggedDays,view.total,view.completed],[3,26*HABITS.length+4,1]);
+ assert.equal(view.completed,view.rows.reduce((n,r)=>n+r.stats.completed,0));
+ assert.equal(view.total,view.rows.reduce((n,r)=>n+r.stats.active,0));
+ assert.equal(habitMonth([log('2026-11-25',0)],[habit],today,today).percent,0);
 });

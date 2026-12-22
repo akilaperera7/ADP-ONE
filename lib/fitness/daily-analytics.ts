@@ -14,6 +14,28 @@ export function habitConsistency(logs:HabitLog[],habit:HabitDefinition,end:strin
  const active=series.filter(p=>p.active),completed=active.filter(p=>p.completed===true).length,logged=active.filter(p=>p.value!==null).length;
  return {series,active:active.length,completed,logged,percent:rate(completed,active.length)};
 }
+/** Both the day picker and the per-habit rows describe the selected profile-local month. */
+export function habitMonth(logs:HabitLog[],custom:HabitDefinition[],date:string,today:string) {
+  const first=date.slice(0,7)+'-01';
+  const last=new Date(first+'T12:00:00Z');
+  last.setUTCMonth(last.getUTCMonth()+1,0);
+  const lastDay=last.toISOString().slice(0,10);
+  const end=lastDay<today?lastDay:today;
+  const length=Number(end.slice(-2));
+  const rows=HABITS.concat(custom).filter(h=>!h.startDate||h.startDate<=end)
+    .map(habit=>({habit,stats:habitConsistency(logs,habit,end,length,custom)}));
+  // Build the tiles from the same per-day observations. Zero is a log, null is a gap.
+  const days=Array.from({length},(_,i)=>{
+    const active=rows.map(row=>row.stats.series[i]).filter(point=>point.active);
+    return {date:shiftDay(first,i),total:active.length,
+      completed:active.filter(point=>point.completed).length,
+      logged:active.filter(point=>point.value!==null).length};
+  });
+  const loggedDays=days.filter(day=>day.logged>0).length;
+  const completed=days.reduce((sum,day)=>sum+day.completed,0);
+  const total=days.reduce((sum,day)=>sum+day.total,0);
+  return {days,rows,loggedDays,completed,total,percent:loggedDays?rate(completed,total):null};
+}
 export function rangeDays(start:string,end:string,today:string):number|null {
  const valid=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T12:00:00Z'))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
  if(!valid(start)||!valid(end)||start>end||end>today)return null;

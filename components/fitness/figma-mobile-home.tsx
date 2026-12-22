@@ -97,7 +97,7 @@ function Agenda({events, time, today, go}: {events: StudyEvent[]; time: string; 
           <button className={styles.actionLink} onClick={() => edit(next)}>Reschedule</button>
         </div>
       </div>
-      {hasFocus && <button className={styles.start} onClick={() => start(next)}>
+      {hasFocus && <button data-pill="teal" className={styles.start} onClick={() => start(next)}>
         <Play size={14} fill="currentColor" aria-hidden="true"/>{focus.draft.status === 'idle' ? 'Start' : 'Open focus'}
       </button>}
     </div> : <p className={styles.empty}>{events.length ? 'No more events today.' : 'No events scheduled today.'}</p>}
@@ -304,8 +304,8 @@ export default function FigmaMobileHome({go, name, finance, overview, today, ret
       {widgets.includes('habits') && <Metric label="Habits" caption="Today" value={`${habits.completed}/${habits.total}`} ratio={habits.total > 0 ? habits.percent / 100 : null} color="#83dccb" onClick={() => go('my-tasks-habits')}/>}
     </div>
     <div className={styles.quickActions}>
-      <button onClick={() => go('my-tasks')}><ListTodo size={17} aria-hidden="true"/> Tasks &amp; Habits <ChevronRight size={14} aria-hidden="true"/></button>
-      <button onClick={() => go('nutrition-log')}><Utensils size={16} aria-hidden="true"/> Log Nutrition <Plus size={15} aria-hidden="true"/></button>
+      <button data-pill="slate" onClick={() => go('my-tasks')}><ListTodo size={17} aria-hidden="true"/> Tasks &amp; Habits <ChevronRight size={14} aria-hidden="true"/></button>
+      <button data-pill="teal" onClick={() => go('nutrition-log')}><Utensils size={16} aria-hidden="true"/> Log Nutrition <Plus size={15} aria-hidden="true"/></button>
     </div>
     <div className={styles.widgets}>
       <Agenda events={events} time={time} today={today} go={go}/>
