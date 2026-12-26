@@ -1,7 +1,8 @@
 'use client';
 
 import React, {useEffect, useState} from 'react';
-import {Activity, Apple, BookOpen, CalendarDays, Check, ChevronRight, Crosshair, Dumbbell, Footprints, ListChecks, ListTodo, Moon, Play, Plus, Scale, Sun, Utensils} from 'lucide-react';
+import {GraduationCap, Wallet, Activity, Apple, BookOpen, CalendarDays, Check, ChevronRight, Crosshair, Dumbbell, Footprints, ListChecks, ListTodo, Moon, Play, Plus, Scale, Sun, Utensils} from 'lucide-react';
+import {useDesktop} from './use-desktop';
 import {useFitness} from './store';
 import {useFocus} from './focus';
 import {useAcademicDevicePreferences} from './academic-device-preferences';
@@ -14,6 +15,7 @@ import type {HabitId} from '@/lib/fitness/model';
 import {dayDistance, layoutDay, minutesOf} from '@/lib/fitness/calendar';
 import {durationLabel, type StudyEvent} from '@/lib/fitness/academics';
 import {dailyAnalytics, rate} from '@/lib/fitness/daily-analytics';
+import {money} from './finance-overview';
 import {financeTotals, type FinanceState} from '@/lib/fitness/finance';
 import {dailyWeights, weightChart} from '@/lib/fitness/weight-forecast';
 import {WeightForecastPlot} from './weight-forecast-plot';
@@ -53,7 +55,8 @@ function Metric({label, value, caption, ratio, color, onClick, description, spok
   label: string; value: string; caption: string; ratio: number | null; color: string;
   onClick: () => void; description?: string; spoken?: string;
 }) {
-  return <button className={styles.metric} onClick={onClick} aria-label={`${label}: ${spoken}`}
+  const Icon = label==='Study'?GraduationCap:label==='Budget'?Wallet:label==='Workouts'?Dumbbell:ListChecks;
+  return <button className={styles.metric} style={{'--metric-color':color} as React.CSSProperties} onClick={onClick} aria-label={`${label}: ${spoken}`}
     aria-description={description || caption} title={description || caption}>
     <span className={styles.metricRing}>
       <svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true">
@@ -61,19 +64,26 @@ function Metric({label, value, caption, ratio, color, onClick, description, spok
         <Arc size={62} radius={27} ratio={ratio ?? 0} color={color} width={3.25}/>
         <circle cx="31" cy="31" r="23" pathLength="48" strokeDasharray=".22 .78" className={styles.dialTicks}/>
       </svg>
-      <strong data-long={value.length > 4}>{value}</strong>
+      <Icon size={22} className={styles.metricIcon} aria-hidden="true"/><strong data-long={value.length > 4}>{value}</strong>
     </span>
-    <span className={styles.metricLabel}>{label}<small>{caption}</small></span>
+    <span className={styles.metricLabel}>{label}<b data-long={value.length>8} aria-hidden="true">{value}</b><small>{caption}</small></span>
   </button>;
 }
 
-function Agenda({events, time, today, go}: {events: StudyEvent[]; time: string; today: string; go: Go}) {
+function Agenda({time, today, go}: {time: string; today: string; go: Go}) {
+  const {data}=useFitness();
+  const desktop=useDesktop();
+  const [picked,setPicked]=useState(today);
+  const selected=desktop?picked:today;
+  const events=layoutDay(data.studyEvents,selected,data.targets.timezone).map(row=>row.event);
+  const selectedToday=selected===today;
+  const days=Array.from({length:7},(_,i)=>shiftDay(today,i));
   const focus = useFocus();
-  const running = events.filter(event => event.endTime > time);
+  const running = events.filter(event => !selectedToday || event.endTime > time);
   const next = running[0];
   const later = next ? running.slice(1, 3) : events.slice(-2);
-  const hasFocus = next?.kind === 'Study' || next?.kind === 'Library';
-  const edit = (event: StudyEvent) => go('calendar?' + new URLSearchParams({event: event.id, date: today}));
+  const hasFocus = selectedToday && (next?.kind === 'Study' || next?.kind === 'Library');
+  const edit = (event: StudyEvent) => go('calendar?' + new URLSearchParams({event: event.id, date: selected}));
   const start = (event: StudyEvent) => {
     if (focus.draft.status === 'idle') {
       const duration = Math.max(60, Math.min(7200, (minutesOf(event.endTime) - minutesOf(event.startTime)) * 60));
@@ -84,11 +94,18 @@ function Agenda({events, time, today, go}: {events: StudyEvent[]; time: string; 
   const more = events.length - later.length - Number(!!next);
   return <section className={`fm-agenda ${styles.card} ${styles.agenda}`}>
     <div className={styles.cardHeader}>
-      <h2><CalendarDays size={17} aria-hidden="true"/>{next ? next.startTime <= time ? 'Happening now' : 'Up next' : 'Today’s agenda'}</h2>
-      <button className={styles.actionLink} onClick={() => go('calendar')}>
+      <h2><CalendarDays size={17} aria-hidden="true"/>{!selectedToday?dateLabel(selected,{weekday:'long',day:'numeric',month:'short'}):next ? next.startTime <= time ? 'Happening now' : 'Up next' : 'Today’s agenda'}</h2>
+      <button className={styles.actionLink} onClick={() => go(selectedToday?'calendar':'calendar?date='+selected)}>
         Calendar{more > 0 && ` +${more}`}<ChevronRight size={14} aria-hidden="true"/>
       </button>
     </div>
+    {desktop&&<div className={styles.dates} role="group" aria-label="Next seven days">
+      {days.map(date=><button key={date} type="button" aria-pressed={date===selected}
+        aria-label={dateLabel(date,{weekday:'long',month:'long',day:'numeric'})}
+        onClick={()=>setPicked(date)}>
+        {date===today?'Today':dateLabel(date,{weekday:'short'})}<b>{Number(date.slice(-2))}</b>
+      </button>)}
+    </div>}
     {next ? <div className={styles.nextEvent}>
       <div className={styles.eventBody}>
         <strong><span className={styles.time}>{next.startTime}–{next.endTime}</span> · {next.title}</strong>
@@ -100,16 +117,47 @@ function Agenda({events, time, today, go}: {events: StudyEvent[]; time: string; 
       {hasFocus && <button data-pill="teal" className={styles.start} onClick={() => start(next)}>
         <Play size={14} fill="currentColor" aria-hidden="true"/>{focus.draft.status === 'idle' ? 'Start' : 'Open focus'}
       </button>}
-    </div> : <p className={styles.empty}>{events.length ? 'No more events today.' : 'No events scheduled today.'}</p>}
+    </div> : <p className={styles.empty}>{events.length ? 'No more events today.' : selectedToday?'No events scheduled today.':'No events scheduled for this day.'}</p>}
     {later.length > 0 && <ul className={styles.timeline}>
       {later.map(event => <li key={event.id+event.startTime}>
         <button onClick={() => edit(event)}>
           <span className={styles.eventTitle}><span className={styles.time}>{event.startTime}–{event.endTime}</span> · {event.title}</span>
-          <small>{event.endTime <= time ? 'Ended' : event.startTime <= time ? 'Now' : event.kind}</small>
+          <small>{!selectedToday?event.kind:event.endTime <= time ? 'Ended' : event.startTime <= time ? 'Now' : event.kind}</small>
           <ChevronRight size={13} aria-hidden="true"/>
         </button>
       </li>)}
     </ul>}
+  </section>;
+}
+
+function Priorities({today,go}:{today:string;go:Go}){
+  const {data,save,busy}=useFitness();
+  const priority={High:0,Medium:1,Low:2};
+  const pending=data.academicTasks.filter(t=>!t.completed).sort((a,b)=>
+    (a.dueDate||'9999').localeCompare(b.dueDate||'9999') || priority[a.priority]-priority[b.priority]);
+  const [last,setLast]=useState<{id:string;inProgress?:boolean}>();
+  const previous=data.academicTasks.find(t=>t.id===last?.id&&t.completed);
+  return <section className={styles.card}>
+    <div className={styles.cardHeader}>
+      <h2><ListTodo size={18}/>Priority tasks</h2>
+      <button className={styles.actionLink} onClick={()=>go('my-tasks-tasks')}>All tasks <ChevronRight size={14}/></button>
+    </div>
+    {!pending.length&&<p className={styles.empty}>No open tasks. Add one with Quick add.</p>}
+    {pending.slice(0,4).map(t=><div key={t.id} className={styles.todo}>
+      <button aria-label={'Complete '+t.title} disabled={busy} onClick={async()=>{
+        if(await save('academicTasks',{...t,completed:true,inProgress:false}))setLast({id:t.id,inProgress:t.inProgress});
+      }}><i/></button>
+      <button onClick={()=>go('my-tasks?task='+encodeURIComponent(t.id))}>
+        <span>{t.title}<small>{t.subject}</small></span>
+        <time dateTime={t.dueDate||undefined} data-late={!!t.dueDate&&t.dueDate<today}>
+          {!t.dueDate?'No date':t.dueDate===today?'Today':t.dueDate===shiftDay(today,1)?'Tomorrow':dateLabel(t.dueDate,{day:'numeric',month:'short'})}
+        </time>
+      </button>
+    </div>)}
+    {previous&&<div role="status" className={styles.undo}>
+      <span>Completed · {previous.title}</span><button className={styles.actionLink} disabled={busy}
+        onClick={()=>void save('academicTasks',{...previous,completed:false,inProgress:last?.inProgress})}>Undo</button>
+    </div>}
   </section>;
 }
 
@@ -268,7 +316,7 @@ export default function FigmaMobileHome({go, name, finance, overview, today, ret
     timeZone: data.targets.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).format(new Date(now));
   const greeting = time<'12:00'?'Good morning':time<'18:00'?'Good afternoon':'Good evening';
-  const events = layoutDay(data.studyEvents,today,data.targets.timezone).map(row=>row.event);
+  const desktop=useDesktop();
   const study = timerWeek(data.studySessions,today,goals);
   const habits = habitProgress(data.habitLogs, today, data.customHabits);
   const week = monday(today);
@@ -280,22 +328,26 @@ export default function FigmaMobileHome({go, name, finance, overview, today, ret
   return <div className={`fm-home ${styles.dashboard}`} data-figma-node="2:220">
     <header className={styles.header}>
       <div className={styles.heading}>
-        <span className={styles.greeting}>{greeting}, {name}</span>
-        <h1>Today</h1>
-        <time dateTime={today} className={styles.dateBadge}>{dateLabel(today, {weekday: 'short', day: 'numeric', month: 'short'})}</time>
+        {desktop?<h1>{greeting}, {name}</h1>:<><span className={styles.greeting}>{greeting}, {name}</span>
+        <h1>Today</h1></>}
+        <time dateTime={today} className={styles.dateBadge}>{dateLabel(today, desktop?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{weekday:'short',day:'numeric',month:'short'})}</time>
       </div>
       {quote && (quote.length > 96
         ? <details className={styles.quote}>
             <summary><span>{quote}</span><ChevronRight size={14} aria-hidden="true"/></summary>
           </details>
         : <p className={styles.quote}>{quote}</p>)}
+      {desktop&&<div className={styles.quickActions}>
+        <button data-pill="slate" onClick={()=>go('my-tasks')}><ListTodo size={16}/> Tasks &amp; Habits</button>
+        <button data-pill="teal" onClick={()=>go('nutrition-log')}><Plus size={16}/> Log Nutrition</button>
+      </div>}
       {demo && <button className={styles.status} onClick={openAuth}>Demo · Sign in <ChevronRight size={14} aria-hidden="true"/></button>}
     </header>
     <div className={styles.metrics}>
       <Metric label="Study" caption="Last 7 days" description={'Focus timer over 7 days'+(study.goalMinutes?', goal '+durationLabel(study.goalMinutes*60):'')}
         value={study.seconds<3600?Math.floor(study.seconds/60)+'m':(study.seconds/3600).toFixed(1)+'h'} spoken={durationLabel(study.seconds)}
         ratio={study.goalMinutes>0 ? study.seconds/(study.goalMinutes*60) : null} color={mint} onClick={() => go('academics')}/>
-      <Metric label="Budget" value={balance ? budgetLabel(balance.safe) : '—'}
+      <Metric label="Budget" value={balance ? desktop?money(balance.safe):budgetLabel(balance.safe) : '—'}
         caption={balance ? balance.safe<0?'Over budget':'After bills' : retryBudget?'Retry':finance||demo?'Not set':online?'Loading…':'Offline'}
         description={balance?`${(balance.safe/100).toFixed(2)} euros left this month after bills`:undefined}
         ratio={balance && finance ? balance.safe / finance.budget : null} color={balance && balance.safe<0?'#ffaf92':lavender}
@@ -303,15 +355,20 @@ export default function FigmaMobileHome({go, name, finance, overview, today, ret
       <Metric label="Workouts" caption="This week" value={`${sessions}/${data.targets.weeklyWorkouts}`} ratio={data.targets.weeklyWorkouts > 0 ? sessions / data.targets.weeklyWorkouts : null} color="#91bdff" onClick={() => go('training')}/>
       {widgets.includes('habits') && <Metric label="Habits" caption="Today" value={`${habits.completed}/${habits.total}`} ratio={habits.total > 0 ? habits.percent / 100 : null} color="#83dccb" onClick={() => go('my-tasks-habits')}/>}
     </div>
-    <div className={styles.quickActions}>
+    {!desktop&&<div className={styles.quickActions}>
       <button data-pill="slate" onClick={() => go('my-tasks')}><ListTodo size={17} aria-hidden="true"/> Tasks &amp; Habits <ChevronRight size={14} aria-hidden="true"/></button>
       <button data-pill="teal" onClick={() => go('nutrition-log')}><Utensils size={16} aria-hidden="true"/> Log Nutrition <Plus size={15} aria-hidden="true"/></button>
-    </div>
+    </div>}
     <div className={styles.widgets}>
-      <Agenda events={events} time={time} today={today} go={go}/>
-      {widgets.includes('nutrition') && <NutritionPreview today={today} go={go}/>}
-      <ExamRadar today={today} now={now} go={go} overview={overview}/>
-      {widgets.includes('weight') && <WeightSnapshot today={today} go={go}/>}
+      <div className={styles.column}>
+        <Agenda key={today} time={time} today={today} go={go}/>
+        {widgets.includes('nutrition') && <NutritionPreview today={today} go={go}/>}
+      </div>
+      <div className={styles.column}>
+        {desktop&&<Priorities go={go} today={today}/>}
+        <ExamRadar today={today} now={now} go={go} overview={overview}/>
+        {widgets.includes('weight') && <WeightSnapshot today={today} go={go}/>}
+      </div>
       {widgets.includes('habits') && <DailySnapshot today={today} go={go}/>}
     </div>
   </div>;

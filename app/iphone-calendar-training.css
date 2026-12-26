@@ -289,8 +289,9 @@
  .one-root[data-screen="nutrition"]:has(.one-food-page:is([data-library-view="true"],[data-micros-view="true"])) .one-content{padding:max(32px,env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))!important}
  .one-root[data-screen="nutrition"]:has(.one-food-page:is([data-library-view="true"],[data-micros-view="true"])) :is(.v2-brandbar,.one-tabbar,.one-back,.one-ambient){display:none!important}
  html.dark .one-root[data-screen="nutrition"]:has(.one-food-page:is([data-library-view="true"],[data-micros-view="true"])){background:#10121b!important}
- .one-food-page:is([data-library-view="true"],[data-micros-view="true"])>:not(#fm-food-library):not(.nutrition-micros-screen):not([data-slot]){display:none!important}
- .one-food-page[data-micros-view="true"]>#fm-food-library{display:none!important}
+ .one-food-page:is([data-library-view="true"],[data-micros-view="true"])>:not(.nutrition-workspace):not(.nutrition-micros-screen):not([data-slot]){display:none!important}
+ .one-food-page[data-micros-view="true"]>.nutrition-workspace,
+ .one-food-page:is([data-library-view="true"],[data-diary-view="true"]) .nutrition-overview{display:none!important}
  .one-food-page[data-library-view="true"] #fm-food-library{display:flex!important;flex-direction:column;gap:12px;margin:0;min-width:0}
  .nutrition-detail-header{display:grid;gap:8px;--detail-accent:#c5b4ff;--detail-muted:#a4adbf}
  html.light .nutrition-detail-header{--detail-accent:#6552a0;--detail-muted:#465a73}

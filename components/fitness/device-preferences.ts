@@ -1,6 +1,6 @@
 // Device-only presentation choices. Keep legacy choices as a read-only default.
 // Never overwrite a different user's choices when they sign into the same browser.
-type Key = 'adp-calendar-default' | 'adp-motion' | 'adp-solid';
+type Key = 'adp-desktop-pins' | 'adp-desktop-rail' | 'adp-calendar-default' | 'adp-motion' | 'adp-solid';
 function scopedKey(key: Key, owner?: string) {
   return owner ? key + ':account:' + owner : key + ':preview';
 }

@@ -22,6 +22,7 @@ import './staging-polish.css';
 import './figma-mobile.css';
 import './iphone-calendar-training.css';
 import './workspace.css';
+import './desktop.css';
 export const metadata: Metadata = { title:'ADP One · Your daily space', description:'Your studies, finances, training, nutrition and calendar in one personal workspace.', manifest:'/manifest.webmanifest', icons:{icon:'/favicon.svg',apple:'/icon-180.png'}, appleWebApp:{capable:true,statusBarStyle:'black-translucent',title:'ADP One'} };
 export const viewport: Viewport = { width:'device-width',initialScale:1,themeColor:'#090b14',viewportFit:'cover' };
 // Read credentials before hydration. Fragments are never sent with HTTP requests.

@@ -136,3 +136,13 @@
   .hub .monthly { flex-wrap:wrap; gap:4px 10px }
   .hub .monthly .progress { order:3; width:100% }
 }
+@media(min-width:1024px){
+  .hub {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+  .hub .checklist,.hub .history {margin:0;padding:16px 18px;background:var(--pc-card);border:1px solid var(--pc-edge);border-radius:var(--pc-radius)}
+  .hub .history summary {font-weight:620;font-size:1rem}
+  .hub .history:not([open])~:global(.habits-page) {grid-column:2;grid-row:2}
+  .hub:has(.history:not([open])) .checklist {grid-row:1/3}
+  .hub :global(.habits-page) {grid-column:1/-1;min-width:0}
+  .hub .row {border-color:var(--pc-edge)}
+  .hub button:enabled:hover {color:var(--pc-mint);background-color:var(--pc-fill)}
+}

@@ -229,3 +229,84 @@
   .dashboard button:hover {background-color:color-mix(in srgb,var(--home-mint) 12%,var(--home-soft))}
   .dashboard .start:hover {background:var(--home-mint);filter:brightness(.92)}
 }
+
+.metricLabel b,.metricRing .metricIcon {display:none}
+@media(min-width:1024px) {
+  :global(.one-root[data-screen=home]) .dashboard {
+    --home-edge:var(--pc-edge); --home-soft:var(--pc-fill); --home-text:var(--pc-text);
+    --home-muted:var(--pc-dim); --home-mint:var(--pc-mint); --home-card:var(--pc-card);
+    gap:16px;
+  }
+  .dashboard .header {
+    display:grid;align-content:center;justify-items:start;gap:7px;min-height:180px;
+    background:linear-gradient(90deg,#0d182a 1%,#0d182ae6 24%,#09142494 47%,transparent 76%),url('/assets/home/alpine.webp') center 48% / cover;
+    border:1px solid #334661;border-radius:20px;overflow:hidden;padding:18px 26px;
+  }
+  .header .heading {display:flex;flex-direction:column-reverse;gap:6px;max-width:70%;overflow-wrap:anywhere}
+  .dashboard .header .heading h1 {font-size:clamp(1.7rem,2.4vw,2.5rem)!important;font-weight:650;letter-spacing:-.04em;color:#fff!important}
+  .header .dateBadge {font-size:.77rem;letter-spacing:.085em;text-transform:uppercase;font-weight:620;color:#94e7ea}
+  .dashboard .header .quote {
+    margin:0;padding:0;border:0;background:none;color:#d4deed;
+    font-size:.91rem;max-width:min(53%,38rem);text-shadow:0 1px 5px #020e1b;
+  }
+  .dashboard .header .quote summary {min-height:44px}
+  .header .quickActions {display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0}
+  .header .quickActions button {display:flex;justify-content:center;gap:8px;font-size:.84rem;padding:0 17px}
+  .metrics {border:none;gap:14px;padding:0;margin:0}
+  .dashboard button.metric {
+    padding:13px 17px;border-radius:16px;border:1px solid var(--home-edge);display:flex;
+    justify-content:flex-start;align-items:center;text-align:left;gap:15px;
+    background:radial-gradient(ellipse at 0% 50%,color-mix(in srgb,var(--metric-color) 9%,transparent),transparent 82%),var(--home-card);
+  }
+  .dashboard .metric:hover {border-color:var(--metric-color);background-color:var(--home-soft)}
+  .metricLabel {font-size:.81rem;line-height:1.2;color:var(--home-muted);font-weight:500;min-width:0}
+  .metricLabel b {display:block;font-size:1.42rem;color:var(--home-text);font-weight:650;letter-spacing:-.035em;margin:3px 0}
+  .metricLabel b[data-long=true] {font-size:clamp(.97rem,1.35vw,1.29rem);overflow-wrap:anywhere}
+  .metricLabel small {font-size:.745rem}
+  .metricRing strong {display:none}
+  .metricRing svg:first-child {width:clamp(52px,4.6vw,74px)}
+  .metricRing svg.metricIcon {display:block;width:23px;color:var(--metric-color)}
+  :global(.light) .metricRing svg.metricIcon {color:var(--home-text)}
+  .metricRing {border-radius:50%;background:color-mix(in srgb,var(--metric-color) 6%,transparent)}
+  .widgets {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .dashboard .card {padding:8px 18px 10px;border-radius:var(--pc-radius)}
+  .dashboard .cardHeader h2,.dashboard .nutrition h2,.weightTitle {font-size:1.04rem!important;gap:9px}
+  .dashboard .actionLink {font-size:.835rem}
+  .dates {display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:5px;margin:4px 0 12px}
+  .dates button {font-size:.72rem;color:var(--home-muted);display:grid;gap:2px;justify-items:center;align-content:center;border-radius:11px;min-height:53px}
+  .dates button b {font-weight:600;font-size:.97rem;color:var(--home-text)}
+  .dates button[aria-pressed=true] {color:var(--pc-mint);background:var(--pc-tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc-mint) 32%,transparent)}
+  .dates button[aria-pressed=true] b {color:inherit}
+  .nextEvent {padding:11px 12px 0}
+  .nextEvent strong {font-size:.96rem}
+  .time,.timeline small,.nextActions>span {font-size:.8rem}
+  .timeline button {font-size:.86rem}
+  .todo,.undo {display:flex;align-items:center;gap:5px;border-top:1px solid var(--home-edge)}
+  .todo button:first-child {display:grid;place-items:center;margin-left:-9px;width:44px;flex-shrink:0;border-radius:12px}
+  .todo i {display:block;width:18px;height:18px;border:1.5px solid var(--home-muted);border-radius:6px}
+  .todo button:hover i {background:var(--home-mint)}
+  .todo button+button,.undo {flex:1;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding-block:9px;font-weight:550;font-size:.9rem}
+  .todo small {display:block;font-size:.785rem;color:var(--home-muted);margin-top:4px;font-weight:400}
+  .todo time {flex:none;font-size:.8rem;color:var(--home-mint)}
+  .todo time[data-late=true] {color:var(--home-warning);background:var(--home-warning-fill);padding:4px 8px;border-radius:8px}
+  .undo {color:var(--home-muted);padding:0;font-size:.81rem}
+  .dashboard .nutrition {padding-bottom:14px}
+  .dashboard .macroLegend {padding-top:12px;margin-bottom:6px}
+  .dashboard .micros :global(.nutrition-tiles) span {padding:9px 10px;border:0}
+  .dashboard .micros :global(.nutrition-tiles) b {font-size:.72rem}
+  .daily {grid-column:1/-1}
+}
+@media(min-width:1024px) and (max-width:1199px) {
+  .dashboard button.metric {padding:11px;gap:10px}
+  .metrics {gap:9px}
+  .dates {gap:2px}
+  .dashboard .card {padding-inline:13px}
+}
+.column {display:contents}
+@media(min-width:1024px) {
+  .column {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px}
+  .dashboard .widgets {grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+  .widgets .column:only-child {grid-column:1/-1}
+  .dashboard .radar {padding-bottom:8px}
+  .dashboard .weightChart {justify-self:end;width:min(100%,180px)}
+}

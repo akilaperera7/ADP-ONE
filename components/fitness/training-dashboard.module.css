@@ -163,3 +163,26 @@
   .macroList dd small {display:block}
   .dashboard .foodActions button {font-size:.785rem}
 }
+@media(min-width:1024px) {
+  .dashboard:global(.fm-training) {gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard .workout,.dashboard .week {grid-column:2}
+  .dashboard section,.dashboard .links {background:var(--pc-card);border:1px solid var(--pc-edge);border-radius:var(--pc-radius)}
+  .dashboard section {padding:18px}
+  .dashboard .workout {
+    background:radial-gradient(ellipse at 90% 40%,#9169e62a,transparent 70%), var(--pc-card);
+    border-color:color-mix(in srgb,var(--pc-lilac) 20%,var(--pc-edge))
+  }
+  .dashboard .workout picture img {opacity:.85;width:48%;object-position:center}
+  .dashboard .workoutCopy {width:58%}
+  .dashboard .workoutCopy strong {font-size:clamp(1.3rem,1.7vw,2rem);margin-block:8px}
+  .dashboard .workout .secondary,.dashboard .tiles .secondary {
+    background:linear-gradient(180deg,#403459,#28243f);color:#e2d9ff;border:1px solid #8371a9;border-radius:99px;padding-inline:20px
+  }
+  .dashboard .sectionHead h2,.dashboard .tileHeading h2 {font-size:1.07rem}
+  .dashboard .tiles {gap:16px}
+  .dashboard .week .volume li>span:first-child {height:60px}
+  .dashboard .week .volume i {border-radius:5px 5px 1px 1px;background:linear-gradient(var(--violet),#8962ce)}
+  .dashboard .week .sectionHead:last-child {margin-top:12px;border-top:1px solid var(--pc-edge);padding-top:8px}
+  .dashboard .links button:hover {background:var(--pc-fill);border-radius:12px}
+  .dashboard .links button svg:last-child {display:block}
+}

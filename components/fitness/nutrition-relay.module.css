@@ -24,7 +24,7 @@
  .diaryMode>:global(.fm-nutrition-desktop),
  .diaryMode>:global(.one-food-details),
  .diaryMode>:global(.one-food-trust),
- .diaryMode>.dashboardPair,
+ .diaryMode .dashboardPair,
  .diaryMode :global(#fm-food-library > .one-food-navigation){display:none!important}
  .diaryBack{display:inline-flex;align-items:center;min-height:44px;gap:4px;color:var(--fm-muted,#b6c7d9);font-size:14px;background:transparent;border:0;padding:0}
  .diaryHeading{margin:12px 0 20px!important}.diaryHeading h2{font-size:28px!important;line-height:1.2}.diaryHeading p{font-size:14px}
@@ -113,7 +113,7 @@
 .recentFood h3,.recentFood p{margin:0;font-size:.8125rem}
 .recentFood button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:44px;border:0;border-top:1px solid #8299b555;color:inherit;background:none;text-align:left;overflow-wrap:anywhere}
 @media(max-width:767px){
- .diaryMode>.nutritionRanges,:global([data-library-view=true])>.nutritionRanges,:global([data-micros-view=true])>.nutritionRanges{display:none}
+ .diaryMode .nutritionRanges,:global([data-library-view=true]) .nutritionRanges,:global([data-micros-view=true]) .nutritionRanges{display:none}
  .fitnessNutrition>:global(.fm-nutrition-title){margin-bottom:0}
  .fitnessNutrition>:global(.fm-text-link){min-height:44px;align-items:center;margin-bottom:0}
  .fitnessNutrition .wheelSummary{gap:7px}
@@ -124,14 +124,14 @@
  .fitnessNutrition{container:nutrition-detail / inline-size}
  .fitnessNutrition .wheelCenter :global([data-testid=nutrition-wheel]){width:min(100%,120px)}
  :global(html.dark) .fitnessNutrition .fitnessEnergy{background:linear-gradient(135deg,#17283b,#141e2e 73%,#231f37)!important}
- .fitnessNutrition>.dashboardPair{margin-top:9px}
+ .fitnessNutrition .dashboardPair{margin-top:9px}
  .fitnessMeals>div>button:first-child{grid-template-columns:auto minmax(0,1fr);column-gap:5px;padding:3px 3px 3px 5px}
  .fitnessMeals>div>button:first-child svg{grid-row:1/3;align-self:center;color:var(--fm-cyan)}
  .fitnessMeals>div>button:first-child small{grid-column:2}
  .fitnessMeals>div>button:last-child{display:flex;justify-content:center;align-items:center;gap:1px;flex-basis:49px;min-width:44px;font-size:.6875rem}
 }
 @container nutrition-detail (max-width:15rem){
- .fitnessNutrition .fitnessMeals,.fitnessNutrition>.dashboardPair{grid-template-columns:minmax(0,1fr)}
+ .fitnessNutrition .fitnessMeals,.fitnessNutrition .dashboardPair{grid-template-columns:minmax(0,1fr)}
 }
 
 .micronutrientTitle{margin:0;font-size:.9375rem;font-weight:650}
@@ -141,7 +141,7 @@
  .fitnessNutrition :is(.fitnessEnergy,.dashboardPair,:global([data-figma-node="133:4234"])) h2{
   margin:0;font-size:1rem!important;font-weight:700;line-height:1.2
  }
- .fitnessNutrition>.dashboardPair>:global(section),.fitnessNutrition>.dashboardPair :global(.fm-card){
+ .fitnessNutrition .dashboardPair>:global(section),.fitnessNutrition .dashboardPair :global(.fm-card){
   padding:16px 12px 8px!important
  }
  .fitnessNutrition .dashboardPair :global(.fm-card-heading){align-items:flex-start;flex-direction:column;gap:0}

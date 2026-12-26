@@ -1,4 +1,5 @@
 'use client';
+import {useDesktop} from './use-desktop';
 
 import React, {useEffect, useId, useMemo, useState} from 'react';
 import {Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
@@ -52,6 +53,7 @@ export default function HabitsView({initialEditor, openDetail}: HabitsViewProps)
   const {data, save, remove, busy, ready} = useFitness();
   const today = useProfileDay(data.targets.timezone);
   // A null selection follows today, including when the page stays open past midnight.
+  const desktop=useDesktop();
   const [selectedDate, setSelectedDate] = useState<string|null>(null);
   const instance=useId();
   const [drafts, setDrafts] = useState<Record<string,string>>({});
@@ -226,7 +228,7 @@ export default function HabitsView({initialEditor, openDetail}: HabitsViewProps)
   </>;
   if (openDetail) return <div className={styles.hub}>
     {checklist}
-    <details className={styles.history}>
+    <details className={styles.history} open={desktop||undefined}>
       <summary>Change date and view monthly progress</summary>
       {dates}
       <MonthHistory date={date} today={today} onSelect={value=>selectDate(value,true)} openDetail={openDetail}/>

@@ -14,7 +14,7 @@ import {accountSummary,includesSpending,upsertAccount} from '@/lib/fitness/finan
 import {Button,Field,Modal} from './common';
 import {FinanceInsights} from './finance-insights';
 import {previewDocumentKey,readPreviewDocument,writePreviewDocument} from '@/lib/fitness/preview-documents';
-export default function FinanceV2(){const previewStorage=usePreviewDocumentStorage(),staging=useStagingAccess();const {demo,account,openAuth,data,readStatus,refresh}=useFitness();const [f,setF]=useState<FinanceState>(emptyFinance),[busy,setBusy]=useState(false),[error,setError]=useState(''),[mode,setMode]=useState(''),[view,setView]=useState('Overview'),[editId,setEditId]=useState(''),[loaded,setLoaded]=useState(false);const [transferDefault,setTransferDefault]=useState(false),[txKind,setTxKind]=useState('Expense'),[from,setFrom]=useState(''),[conflict,setConflict]=useState(false),[goalDefault,setGoalDefault]=useState('Goal');const writeLock=useRef(false),generation=useRef(0);const today=useProfileDay(data.targets.timezone);const totals=financeTotals(f,today);
+export default function FinanceV2({createTransaction,onHandled}:{createTransaction?:boolean;onHandled?:()=>void}){const previewStorage=usePreviewDocumentStorage(),staging=useStagingAccess();const {demo,account,openAuth,data,readStatus,refresh}=useFitness();const [f,setF]=useState<FinanceState>(emptyFinance),[busy,setBusy]=useState(false),[error,setError]=useState(''),[mode,setMode]=useState(''),[view,setView]=useState('Overview'),[editId,setEditId]=useState(''),[loaded,setLoaded]=useState(false);const [transferDefault,setTransferDefault]=useState(false),[txKind,setTxKind]=useState('Expense'),[from,setFrom]=useState(''),[conflict,setConflict]=useState(false),[goalDefault,setGoalDefault]=useState('Goal');const writeLock=useRef(false),generation=useRef(0);const today=useProfileDay(data.targets.timezone);const totals=financeTotals(f,today);
  const debts=f.goals.filter(goal=>goal.kind==='Debt');
  const accountsPage=view==='finance-accounts';
  const load=async()=>{const token=++generation.current;setLoaded(false);setError('');setConflict(false);try{if(demo){const value=readPreviewDocument(previewStorage,previewDocumentKey('finance'),raw=>{const parsed=financeSchema.safeParse(raw);return parsed.success?parsed.data:undefined;});if(token===generation.current){setF(value??emptyFinance());setLoaded(true);}return;}if(!account)throw Error('Sign in to load financial records.');const r=await fetch('/api/finance',{cache:'no-store',signal:AbortSignal.timeout(20000)}),v=await r.json() as FinanceState&{error?:string};if(!r.ok)throw Error(v.error||'Financials could not be loaded.');const checked=financeSchema.safeParse(v);
@@ -59,6 +59,14 @@ export default function FinanceV2(){const previewStorage=usePreviewDocumentStora
  const reminderHandled=useRef('');
  useEffect(()=>{const id=new URLSearchParams(window.location.hash.split('?')[1]||'').get('payment');if(id&&id!==reminderHandled.current&&f.recurring.some(x=>x.id===id)){reminderHandled.current=id;setEditId(id);setMode('Recurring payment');}},[f.revision]);
  useEffect(()=>{if(mode==='Transaction'){const t=f.transactions.find(x=>x.id===editId);setTxKind(t?.kind??(transferDefault?'Transfer':'Expense'));setFrom(t?.accountId??f.accounts[0]?.id??'');}},[mode,editId,transferDefault]);
+ useEffect(()=>{
+   if(!createTransaction||!loaded||busy||conflict||mode||view!=='Overview')return;
+   onHandled?.();
+   if(!f.accounts.length){toast.info('Add an account before recording a transaction.');showAccounts();return;}
+   setTransferDefault(false);
+   setEditId('');
+   setMode('Transaction');
+ },[createTransaction,loaded,busy,conflict,mode,view,f.accounts.length]);
  const discardReload=()=>{setMode('');setEditId('');void load();};
  const deletion = mode === 'Delete transaction' ? f.transactions.find(row => row.id === editId) : undefined;
  const deleteTransaction = async () => {

@@ -40,7 +40,21 @@ export default function CareerView(){
  },[account?.id]);
  useEffect(()=>{setHourHeight(mobile&&view==='Week'?44:64);},[mobile,view]);
  const [query,setQuery]=useState(''),[subject,setSubject]=useState('All topics'),[eventEdit,setEventEdit]=useState<StudyEvent|null>(null),[taskEdit,setTaskEdit]=useState<AcademicTask|null>(null);
- useEffect(()=>{const read=()=>{const params=new URLSearchParams(location.hash.split('?')[1]||'');const id=params.get('event'),date=params.get('date');if(id){const event=data.studyEvents.find(e=>e.id===id);if(event){setEventEdit(event);if(date&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T12:00:00Z'))&&shiftDay(date,0)===date){setSelected(date);setAnchor(date);}history.replaceState(null,'',location.pathname+location.search+location.hash.split('?')[0]);}}};const frame=requestAnimationFrame(read);window.addEventListener('hashchange',read);return()=>{cancelAnimationFrame(frame);window.removeEventListener('hashchange',read);};},[data.studyEvents]);
+ useEffect(()=>{
+  const read=()=>{
+   const params=new URLSearchParams(location.hash.split('?')[1]||'');
+   const id=params.get('event'),date=params.get('date');
+   const event=id?data.studyEvents.find(e=>e.id===id):null;
+   if(id&&!event)return;
+   const validDate=date&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T12:00:00Z'))&&shiftDay(date,0)===date;
+   if(validDate){setSelected(date);setAnchor(date);}
+   if(event)setEventEdit(event);
+   if(event||validDate)history.replaceState(history.state,'',location.pathname+location.search+location.hash.split('?')[0]);
+  };
+  const frame=requestAnimationFrame(read);
+  window.addEventListener('hashchange',read);
+  return()=>{cancelAnimationFrame(frame);window.removeEventListener('hashchange',read);};
+ },[data.studyEvents]);
  const [touchMove,setTouchMove]=useState<{id:string;start:number}|null>(null);
  const touchDrag=useRef<{event:StudyEvent;date:string;y:number;start:number}|null>(null);
  const [selection,setSelection]=useState<{date:string;start:number;end:number}|null>(null),[resizing,setResizing]=useState<{id:string;end:number}|null>(null);
@@ -165,7 +179,7 @@ export default function CareerView(){
         left:`calc(${column/columns*100}% + 1px)`,width:`calc(${100/columns}% - 2px)`} as React.CSSProperties}>
        {mobile&&view==='Week'
         ?!compact&&columns===1&&<b>{shortKind}</b>
-        :<><span className="event-time">{event.startTime} – {event.endTime}</span>
+        :<><span className="event-time">{event.startTime}<span className="event-end"> – {event.endTime}</span></span>
           <b>{event.title}</b>{height>=60&&<small>{event.subject}{event.repeat==='weekly'&&<Repeat2 size={12}/>}</small>}</>}
       </span>;
      })}
@@ -329,7 +343,9 @@ export default function CareerView(){
      </p>}
     </div>
    </section>}
-   <section className="planner-side-card"><div className="planner-side-heading"><h2>Upcoming exams</h2><span>{exams.length} sittings</span></div>{nextExams.map(e=><div className="planner-exam" key={e.id} style={{'--event-colour':eventColour(e)} as React.CSSProperties}><button onClick={()=>setEventEdit(data.studyEvents.find(x=>x.id===e.id)||e)}><b>{e.subject}</b><span>{fmt(e.date)} · {e.startTime}–{e.endTime}</span><strong>{dayDistance(today,e.date)}<small>days</small></strong></button>{exams.filter(x=>x.subject===e.subject&&x.id!==e.id).map(x=><button className="exam-alternate" key={x.id} onClick={()=>edit(x)}>Next sitting · {fmt(x.date)} <ChevronRight size={12}/></button>)}</div>)}{!nextExams.length&&<p className="planner-empty-inline">Choose Exam when creating a calendar event.</p>}<p className="planner-side-foot">Keep both sittings until you choose your exam date.</p></section>
+   <section className="planner-side-card"><div className="planner-side-heading"><h2>Upcoming exams</h2><span>{exams.length} {exams.length===1?'sitting':'sittings'}</span></div>{nextExams.map(e=><div className="planner-exam" key={e.id} style={{'--event-colour':eventColour(e)} as React.CSSProperties}><button onClick={()=>setEventEdit(data.studyEvents.find(x=>x.id===e.id)||e)}><b>{e.subject}</b><span>{fmt(e.date)} · {e.startTime}–{e.endTime}</span><strong>{dayDistance(today,e.date)}<small>days</small></strong></button>
+    <button className="exam-week-link" aria-label={'Show '+e.subject+' exam week'} onClick={()=>{selectDate(e.date);setView('Week');window.scrollTo({top:0});}}>Show exam week <ChevronRight size={14}/></button>
+    {exams.filter(x=>x.subject===e.subject&&x.id!==e.id).map(x=><button className="exam-alternate" key={x.id} onClick={()=>edit(x)}>Next sitting · {fmt(x.date)} <ChevronRight size={12}/></button>)}</div>)}{!nextExams.length&&<p className="planner-empty-inline">Choose Exam when creating a calendar event.</p>}<p className="planner-side-foot">Keep both sittings until you choose your exam date.</p></section>
    <section className="planner-side-card"><div className="planner-side-heading"><h2>Tasks & deadlines</h2><IconButton label="New academic task" onClick={addTask}><Plus size={16}/></IconButton></div>{pending.slice(0,5).map(t=><div className="planner-task" key={t.id}><button className="task-check" role="checkbox" aria-checked={t.completed} aria-label={`Complete ${t.title}`} disabled={busy} onClick={()=>void save('academicTasks',{...t,completed:true})}><Check size={12}/></button><button onClick={()=>setTaskEdit(t)}><b>{t.title}</b><span className={t.dueDate<today?'overdue':''}>{t.dueDate===today?'Today':fmt(t.dueDate)} · {t.subject}</span></button></div>)}{!pending.length&&<p className="planner-empty-inline">No deadlines. Add your next task.</p>}<a className="planner-all-tasks" href="#my-tasks">All tasks <ArrowUpRight size={14}/></a></section>
   </aside></div><div className="planner-bottom"><span>{demo?'Sample workspace · changes stay in this browser tab':'Your calendar saves to your ADP account'}</span><span>ADP calendar · {data.targets.timezone}</span></div>
   {eventEdit&&<CalendarEventEditor event={eventEdit} close={()=>setEventEdit(null)}/>} {taskEdit&&<TaskEditor task={taskEdit} close={()=>setTaskEdit(null)}/>}

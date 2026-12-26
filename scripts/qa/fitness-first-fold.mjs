@@ -105,7 +105,7 @@ async function fixtureApi(req, server, url) {
     if (server.delayRead) await server.delayRead;
     if (server.readError) return json({error:'Fixture diary unavailable'},503);
     if (server.auth!=='account') return json({configured:server.auth==='signed-out',user:null},server.auth==='signed-out'?401:200);
-    return json({configured:true, user:{id:owner,email:owner+'@example.test',name:'QA'},data:state});
+    return json({configured:true, user:{id:owner,email:server.desktop?'alex@example.test':owner+'@example.test',name:server.desktop?'Alex Morgan':'QA'},data:state});
   }
   assert.equal(req.headers['x-adp-expected-account'], owner, 'account-scoped write');
   const {collection,value,action} = JSON.parse(req.body);
@@ -121,7 +121,8 @@ async function fixtureApi(req, server, url) {
   } else if (collection==='habitLogs' && server.habitCalendar) {
     assert.equal(value.id,value.date+'_'+value.habitId);
     confirmed=value;
-  } else if (collection==='measurements') confirmed=value;
+  } else if (server.desktop&&['studyEvents','academicTasks'].includes(collection))confirmed=value;
+  else if (collection==='measurements') confirmed=value;
   else {
     assert.equal(collection,'entries');
     assert.equal(value.foodId,food.id);
@@ -240,6 +241,7 @@ try {
   else if (process.argv.includes('--deep-pages')) await verifyDeepPages();
   else if (process.argv.includes('--weight-goal')) await verifyWeightGoal();
   else if (process.argv.includes('--habit-calendar')) await verifyHabitCalendar();
+  else if (process.argv.includes('--desktop')) await (await import('./desktop-workspace.mjs')).desktopJourney({backend,ownerA,ownerB,today,open,origin,shot,button});
   else if (process.argv.includes('--polish')) await verifyPolish();
   else if (process.argv.includes('--water')) await verifyWater();
   else if (baseline) await before();
@@ -672,6 +674,15 @@ async function verifyNutrition() {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       await assertDock(page,0);
       await shot(page,'nutrition-overview-'+width);
+      await button(nutrition,'Saved foods & recipes').click();
+      await nutrition.getByRole('heading',{name:'Food library'}).waitFor();
+      await nutrition.getByRole('tab',{name:/Recipes/}).click();
+      await nutrition.getByRole('tab',{name:/Foods/}).click();
+      await nutrition.getByRole('heading',{name:'Saved foods'}).waitFor();
+      assert.equal(await nutrition.locator('.nutrition-overview').isVisible(),false);
+      await shot(page,'saved-foods-'+width);
+      await button(nutrition,'‹ Nutrition').click();
+      await overview.waitFor();
       const mealAdd=nutrition.getByRole('button',{name:'Add food to Breakfast',exact:true}).filter({visible:true});
       assert.ok((await mealAdd.boundingBox()).height>=44);
       await mealAdd.click();
@@ -694,6 +705,7 @@ async function verifyNutrition() {
         await nutrition.getByRole('button',{name:/Open food diary for/}).click();
         await nutrition.getByRole('heading',{name:'Food diary',exact:true}).waitFor();
         await nutrition.locator('#fm-meal-Breakfast').getByRole('button',{name:'Edit Fixture oats'}).waitFor();
+        assert.equal(await nutrition.locator('.nutrition-overview').isVisible(),false);
         await shot(page,'nutrition-diary-390');
         server.states[ownerA].entries.pop();
       }

@@ -227,3 +227,22 @@
 }
 .details .goalProgress { display: grid; min-width: 0; gap: 8px; padding-block: 4px 10px; border-bottom: 1px solid var(--divider) }
 .details .goalProgress>button:first-child { color:var(--aqua); text-align:left; font-weight:600 }
+@media(min-width:1024px) {
+  .overview.overview {gap:18px;--panel:var(--pc-card);--stroke:var(--pc-edge);--divider:var(--pc-edge);--subtle:var(--pc-dim)}
+  .overview .summary {padding:22px;position:relative;overflow:hidden}
+  .pair button strong {font-size:clamp(1.5rem,2.1vw,2rem);padding-block:2px;letter-spacing:-.04em}
+  .pair button>span>span,.overview :is(small,.limit) {font-size:.84rem}
+  .overview .column,.overview .columns {gap:16px}
+  .overview .columns {grid-template-rows:auto 1fr}
+  .overview .card,.overview .assets,.overview .trend {padding:12px 19px}
+  .overview .trend {gap:10px;padding-block:19px}
+  .overview .bar {height:78px;margin-bottom:8px;border-color:var(--stroke)}
+  .overview .bar i {max-width:23px;border-radius:5px 5px 1px 1px;background:linear-gradient(180deg,var(--aqua),color-mix(in srgb,var(--aqua) 45%,var(--panel)))}
+  .overview .bar:hover i {background:var(--purple)}
+  .overview .line h2,.overview .line>b {font-size:1.07rem}
+  .overview .categories>span {min-height:23px;font-size:.86rem}
+  .overview .entry {padding-block:12px}
+  .overview .entry:hover,.overview .bill:hover {background:var(--pc-fill);border-radius:10px}
+  .overview .chart strong {font-size:1.35rem}
+  .overview .track {height:8px;margin-block:16px}
+}

@@ -31,3 +31,7 @@
 @media(min-width:768px) {
  .destinations a {flex-direction:row;gap:8px;font-size:.875rem}
 }
+@media(min-width:1024px) {
+  .navigation:has(.back) {display:flex;align-items:baseline;gap:18px}
+  .navigation .destinations {flex:1}
+}

@@ -1,4 +1,5 @@
 'use client';
+import {useDesktop} from './use-desktop';
 
 import React,{useLayoutEffect,useRef,useState} from 'react';
 import styles from './nutrition-mobile.module.css';
@@ -27,6 +28,7 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
  const {data,remove,busy,demo,readStatus,online,refresh}=useFitness();
  const today=useProfileDay(data.targets.timezone);
  const [periodMode,setPeriodMode]=useState<number|'custom'>(1);
+ const desktop=useDesktop();
  const [customStart,setCustomStart]=useState(()=>shiftDay(today,-6));
  const [date,setDate]=useState(today);
  const [tab,setTab]=useState<'diary'|'foods'|'recipes'>('diary');
@@ -92,7 +94,7 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
  return <section className={`one-food-page ${showLibrary&&tab==='diary'?relay.diaryMode:''} ${relay.fitnessNutrition}`} aria-label="Nutrition diary" data-diary-view={showLibrary&&tab==='diary'?'true':undefined} data-library-view={showLibrary&&tab!=='diary'?'true':undefined} data-micros-view={showMicros?'true':undefined}>
   <header className="fm-home fm-title fm-nutrition-title"><h1>Nutrition</h1></header><header className="one-page-head one-food-head fm-nutrition-desktop">
    <div><p className="one-kicker">DAILY INTAKE</p><h1>Nutrition</h1></div>
-   <button className="one-food-log-button" onClick={()=>setLog({meal:'Lunch'})}><Plus size={18}/> Log food</button>
+   <button data-pill="teal" className="one-food-log-button" onClick={()=>setLog({meal:'Lunch'})}><Plus size={18}/> Log food</button>
   </header>
 
   <button className="fm-mobile-only fm-text-link" onClick={()=>setShowDate(v=>!v)} aria-expanded={showDate}>{date===today?('Today · '+formatDate(date)):formatDate(date)} · Change date ›</button><div className={`one-food-date-bar ${showDate?'fm-date-open':''}`} aria-label="Nutrition date selector">
@@ -148,7 +150,7 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
        </div>;
      })}</div>
    </section>
-  </div><div className="fm-nutrition-desktop">  {remaining!==null&&<section className="one-panel goal-strip"><b>{days===1?'Daily':'Period'} goal · {(target*days).toLocaleString()} kcal</b><span>{Math.round(periodTotal.calories/(target*days)*100)}%</span></section>}
+  </div><div className="nutrition-workspace"><div className="nutrition-overview"><div className="fm-nutrition-desktop">  {remaining!==null&&<section className="one-panel goal-strip"><b>{days===1?'Daily':'Period'} goal · {(target*days).toLocaleString()} kcal</b><span>{Math.round(periodTotal.calories/(target*days)*100)}%</span></section>}
   <section className="one-panel"><h2>Macros &amp; Energy Summary</h2><NutritionSummary total={periodTotal} targets={data.targets} days={days}/></section>
   <section className="one-panel micro-detail"><h2>Micronutrient Grid</h2><MicroTiles total={periodTotal}/></section>
   {remaining!==null&&<section className="one-panel"><h2>Insights</h2><p>{formatNumber(Math.abs(remaining),1)} kcal {remaining<0?'above':'below'} your goal for the selected period.</p></section>}
@@ -156,7 +158,7 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
 
 </div>
   <div className={`${styles.summaryPair} ${relay.dashboardPair}`}>
-   <Hydration date={date} quick={trainingOrigin}/>
+   <Hydration date={date} quick={trainingOrigin||desktop}/>
    <div className="fm-home fm-nutrition-dashboard">
    <section className="fm-card"><div className="fm-card-heading"><h2 className={relay.micronutrientTitle}>Micronutrients</h2><button className="fm-text-link" onClick={e=>{if(!window.matchMedia('(max-width:767px)').matches){const details=document.querySelector<HTMLDetailsElement>('.one-food-details');if(details){details.open=true;details.scrollIntoView({block:'start'});}return;}origin.current=e.currentTarget;setShowLibrary(false);setShowMicros(true);window.scrollTo({top:0,behavior:'instant'});}}>Expand ›</button></div><div className={styles.micros}>{(['fiber','sodium','potassium','iron'] as const).map((key,i)=>{const n=key==='fiber'?{value:periodEntries.some(e=>!e.fiberUnknown)?periodTotal.fiber:null,partial:hasUnknownFiber}:recordedNutrient(periodEntries,key);return <span key={key}><small>{['Fiber','Sodium','Potassium','Iron'][i]}</small><b>{n.value===null?'Not recorded':`${formatNumber(n.value,1)} ${key==='fiber'?'g':'mg'}${n.partial?'*':''}`}</b></span>;})}</div></section>
    </div>
@@ -164,7 +166,7 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
   {trainingOrigin&&<details className={relay.nutritionRanges}>
    <summary>{periodMode===1?'Nutrition trends':periodMode==='custom'?'Custom period':periodMode+' days'}</summary>{rangeControls}
   </details>}
-  <div id="fm-food-library" className={showLibrary?'fm-library-open':'fm-library-closed'}>{showLibrary&&tab!=='diary'&&<header className="nutrition-detail-header" data-figma-node="7:1195"><div className="detail-brand"><a href="#home"><img src="/assets/brand/l-prism-dark.svg" alt=""/>ADP One</a><button onClick={closeDiary}>‹ Nutrition</button></div><div className="detail-title"><h1>Food library</h1>{!trainingOrigin&&<p>Your reusable meals and ingredients</p>}</div></header>}  <div className="one-food-navigation" role="tablist" aria-label="Nutrition sections">
+  </div><div id="fm-food-library" className={showLibrary?'fm-library-open':'fm-library-closed'}>{showLibrary&&tab!=='diary'&&<header className="nutrition-detail-header" data-figma-node="7:1195"><div className="detail-brand"><a href="#home"><img src="/assets/brand/l-prism-dark.svg" alt=""/>ADP One</a><button onClick={closeDiary}>‹ Nutrition</button></div><div className="detail-title"><h1>Food library</h1>{!trainingOrigin&&<p>Your reusable meals and ingredients</p>}</div></header>}  <div className="one-food-navigation" role="tablist" aria-label="Nutrition sections">
    <button role="tab" aria-selected={tab==='diary'} className={tab==='diary'?'is-current':''} onClick={()=>selectTab('diary')}><UtensilsCrossed size={15}/>Diary</button>
    <button role="tab" aria-selected={tab==='foods'} className={tab==='foods'?'is-current':''} onClick={()=>selectTab('foods')}><Apple size={15}/>Foods <small>{data.foods.length}</small></button>
    <button role="tab" aria-selected={tab==='recipes'} className={tab==='recipes'?'is-current':''} onClick={()=>selectTab('recipes')}><BookOpen size={15}/>Recipes</button>
@@ -213,7 +215,7 @@ export default function OneNutrition({trainingOrigin=false,openLog=false,openNut
    {!data.recipes.length&&<div className="one-food-empty-panel"><BookOpen size={27}/><h3>Cook once. Log easily.</h3><p>Build recipes from saved foods and track your portions precisely.</p><button onClick={newRecipe}><Plus size={15}/>Create a recipe</button></div>}
   </div>}
 
-  </div>{showMicros&&<section className="adp-detail-surface nutrition-micros-screen" data-figma-node="16:1656"><header className="detail-brand"><a href="#home"><img src="/assets/brand/l-prism-dark.svg" alt=""/>ADP One</a><button onClick={closeDiary}>‹ Nutrition</button></header><header className="detail-title"><h1>Micronutrients</h1><p>{days===1?formatDate(date):`${days}-day nutrient overview`}</p></header>{demo&&<small className="detail-context">DEMO · sample workspace</small>}<section className="detail-glass"><h2>Recorded intake</h2><div className="detail-list-row"><strong>Fiber</strong><b>{periodEntries.some(e=>!e.fiberUnknown)?`${formatNumber(periodTotal.fiber,1)} g${hasUnknownFiber?"*":""}`:"Not recorded"} / {formatNumber(data.targets.fiber*days,1)} g</b></div>{[{key:"sodium",label:"Sodium",unit:"mg"},{key:"sugar",label:"Sugar",unit:"g"},...MICRONUTRIENTS].map(n=>{const {value,partial}=recordedNutrient(periodEntries,n.key);return <div className="detail-list-row" key={n.key}><strong>{n.label}</strong><b>{value===null?"Not recorded":`${formatNumber(value,1)} ${n.unit}${partial?"*":""}`}</b></div>;})}</section><section className="detail-glass"><h2>Track your daily targets</h2><p>Values are derived from recorded foods and meal logs. An asterisk means partial data. Unknown nutrients are never treated as zero.</p></section><button className="detail-action" onClick={()=>setLog({meal:"Lunch"})}>+ Log food</button></section>}<details ref={nutrients} className="one-food-details"><summary><span><Activity size={18}/> Vitamins & nutrients</span><span>View breakdown <ChevronDown size={15}/></span></summary>
+  </div></div>{showMicros&&<section className="adp-detail-surface nutrition-micros-screen" data-figma-node="16:1656"><header className="detail-brand"><a href="#home"><img src="/assets/brand/l-prism-dark.svg" alt=""/>ADP One</a><button onClick={closeDiary}>‹ Nutrition</button></header><header className="detail-title"><h1>Micronutrients</h1><p>{days===1?formatDate(date):`${days}-day nutrient overview`}</p></header>{demo&&<small className="detail-context">DEMO · sample workspace</small>}<section className="detail-glass"><h2>Recorded intake</h2><div className="detail-list-row"><strong>Fiber</strong><b>{periodEntries.some(e=>!e.fiberUnknown)?`${formatNumber(periodTotal.fiber,1)} g${hasUnknownFiber?"*":""}`:"Not recorded"} / {formatNumber(data.targets.fiber*days,1)} g</b></div>{[{key:"sodium",label:"Sodium",unit:"mg"},{key:"sugar",label:"Sugar",unit:"g"},...MICRONUTRIENTS].map(n=>{const {value,partial}=recordedNutrient(periodEntries,n.key);return <div className="detail-list-row" key={n.key}><strong>{n.label}</strong><b>{value===null?"Not recorded":`${formatNumber(value,1)} ${n.unit}${partial?"*":""}`}</b></div>;})}</section><section className="detail-glass"><h2>Track your daily targets</h2><p>Values are derived from recorded foods and meal logs. An asterisk means partial data. Unknown nutrients are never treated as zero.</p></section><button className="detail-action" onClick={()=>setLog({meal:"Lunch"})}>+ Log food</button></section>}<details ref={nutrients} className="one-food-details"><summary><span><Activity size={18}/> Vitamins & nutrients</span><span>View breakdown <ChevronDown size={15}/></span></summary>
    <p>Totals for the selected {days===1?'day':`${days}-day period`}. Only recorded values are included. Missing nutrients are not assumed to be zero.</p>
    <div className="one-food-nutrient-list">{[{key:'sugar',label:'Sugar',unit:'g'},{key:'sodium',label:'Sodium',unit:'mg'},...MICRONUTRIENTS].map(n=>{const {value,partial}=recordedNutrient(periodEntries,n.key);return <div key={n.key}><span>{n.label}</span><strong>{value!==null?`${formatNumber(value,1)} ${n.unit}`:'Not recorded'}{partial&&<small>partial</small>}</strong></div>;})}</div>
   </details>
