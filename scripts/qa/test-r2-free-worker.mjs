@@ -28,14 +28,16 @@ const basicHashes = [basic, 'tester2:' + 'B'.repeat(43)].map(basicDigest).join('
 const basicHeader = 'Basic ' + Buffer.from(basic).toString('base64');
 const secondHeader = 'Basic ' + Buffer.from('tester2:' + 'B'.repeat(43)).toString('base64');
 const jwt = message + '.' + sign('sha256', Buffer.from(message), privateKey).toString('base64url');
-const main = config.main.replace(/^\.\//, '');
-const modules = [main, ...(await readdir(root, { recursive: true }))
-  .filter(file => /\.m?js$/.test(file) && file !== main)]
-  .map(file => ({ type: 'ESModule', path: resolve(root, file) }));
+const overlay=process.env.ADP_DESKTOP_MODULES;
+const moduleRoot=overlay?resolve(overlay):root;
+const main = overlay?'adp-desktop-entry.mjs':config.main.replace(/^\.\//, '');
+const modules = [main, ...(await readdir(moduleRoot, { recursive: true }))
+  .filter(file => (/\.m?js$/.test(file)||(overlay&&/^adp-pc-\d+\.(txt|bin)$/.test(file)))&&file!==main)]
+  .map(file => ({ type: file.endsWith('.txt')?'Text':file.endsWith('.bin')?'Data':'ESModule', path:resolve(moduleRoot,file) }));
 let unexpectedCalls = 0;
 const providerTrace=[];
 const worker = new Miniflare({
-  host: '127.0.0.1', port: 0, cf: false, modules, modulesRoot: root,
+  host: '127.0.0.1', port: 0, cf: false, modules, modulesRoot: moduleRoot,
   compatibilityDate: config.compatibility_date, compatibilityFlags: config.compatibility_flags,
   d1Databases: ['DB'],
   assets: {
@@ -120,6 +122,29 @@ try {
       assert.equal(denied.status,config.vars.STAGING_INGRESS==='basic'?401:403);assert.equal(denied.headers.get('X-ADP-Staging-Ingress'),'denied');
     }
     assert.equal((await call('/api/auth',{access:null,body:{action:'logout'}})).status,config.vars.STAGING_INGRESS==='basic'?401:403);
+  }
+  if(overlay){
+    const desktop=await call('/?desktop=1');
+    const revision=process.env.ADP_DESKTOP_REVISION;
+    assert.match(revision,/^[a-f0-9]{40}$/);
+    assert.equal(desktop.headers.get("x-adp-desktop"),revision);
+    assert.equal(desktop.headers.get("x-adp-staging-ingress"),"accepted");
+    assert.match(await desktop.text(), /data-adp-staging-lock="true"/);
+    for(const entry of JSON.parse(await readFile(resolve(process.env.ADP_DESKTOP_EXTRAS,'files.json'),'utf8'))){
+      const path=entry.path==='desktop'?'/?desktop=1':entry.path;
+      const r=await call(path);
+      assert.equal(r.status,200,path);
+      assert.equal(r.headers.get("Content-Type"),entry.mime);
+      assert.equal(createHash('sha256').update(new Uint8Array(await r.arrayBuffer())).digest('hex'),entry.sha256);
+    }
+    for(const path of ['/','/?desktop=0','/staging-revision.txt','/sw.js','/api/auth?desktop=1','/api/fitness?desktop=1','/auth/password']){
+      const r=await call(path);
+      assert.equal(r.headers.get('x-adp-desktop'),null);
+      if(path==='/')assert.ok((await r.text()).includes(process.env.ADP_ORIGINAL_CHUNK));
+      if(path.startsWith('/api/fitness'))assert.equal(r.status,401);
+    }
+    console.log("PASS independent desktop files, access gate, original root, private APIs");
+    if(process.env.ADP_DESKTOP_BROWSER==='1')await (await import('./desktop-entry-browser.mjs')).check(worker,origin);
   }
   const marker = await call('/staging-revision.txt', applicationOnly ? { access: null } : {});
   assert.equal(marker.status, 200);
