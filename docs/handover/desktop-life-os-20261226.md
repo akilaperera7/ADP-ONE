@@ -1,6 +1,6 @@
 # ADP One desktop workspace · 26 December 2026
 
-The private branch `quality/desktop-life-os-20261226` starts with [the December 22 iPhone build](https://github.com/akilaperera7/ADP-ONE/commit/f50c8851f2663e2e610b684888bbd490e115695f). The [desktop implementation](https://github.com/akilaperera7/ADP-ONE/commit/db3dd078a2cca55adcfaea96e15daec6dd671129) has Git tree `183c773848abc4fe2d5204bb375e79b2905a63f3`. The app and its existing routes, forms, account system and APIs remain in place. No release or merge took place.
+The private branch `quality/desktop-life-os-20261226` starts with [the December 22 iPhone build](https://github.com/akilaperera7/ADP-ONE/commit/f50c8851f2663e2e610b684888bbd490e115695f). The [desktop implementation](https://github.com/akilaperera7/ADP-ONE/commit/db3dd078a2cca55adcfaea96e15daec6dd671129) has Git tree `183c773848abc4fe2d5204bb375e79b2905a63f3`. The app and its existing routes, forms, account system and APIs remain in place. The owner subsequently approved a separate [desktop link](#private-desktop-deployment). The branch remains unmerged.
 
 ## Using the workspace
 
@@ -34,8 +34,26 @@ Node 24.24.0 and pnpm 11.25.0. All writes below used synthetic fixtures or a dis
 
 The initial parallel WebKit mobile run timed out during a dock click. The separate retry and final checks passed. The desktop and accessibility journeys ran before the final phone-only Nutrition selector adjustment. The route and Nutrition suites ran on the final clean build, along with Finance, Worker and unit tests. All 24 final 390px Chromium captures matched the December baseline byte for byte. Browser automation does not establish physical-device, screen-reader or production performance acceptance.
 
-## Release hold and rollback
+## Conditions for replacing the default app
 
 1. Recheck the existing host and recover its exact serving tree and bindings. The last recorded marker `a7c6207f52082f65f90935f724e228a12f2bad28` was unavailable in GitHub during recovery. See [December recovery notes](iphone-quality-20261216.md). Reconcile all intervening changes before promotion.
 2. Review the diff against the recovered tree, preserve the current deployment version and verify backups. After approval, use the existing private staging target and synthetic accounts to test authentication, account switching, save/retry, reload, offline states and calendar dates. Check a physical PC, keyboard navigation, assistive technology and iPhone Safari.
 3. Obtain explicit deployment approval before any rollout. Verify the served revision and asset hashes. On a regression, restore the previous verified application version with its existing bindings. This change requires no data migration or database rollback.
+
+## Private desktop deployment
+
+On 26 December 2026 the owner authorized a second entry on the existing private site. Bookmark [ADP One Desktop](https://adp-one-staging.chatackhiieng.workers.dev/?desktop=1) on a PC. The [default app](https://adp-one-staging.chatackhiieng.workers.dev/) continues to use the previous front end, including its Health and Motion screens. Both entries share authentication and records. Changes made through either app affect the same account.
+
+| Component | Verified reference |
+| --- | --- |
+| Default app, `/staging-revision.txt` | `a7c6207f52082f65f90935f724e228a12f2bad28` |
+| Desktop, `/desktop-revision.txt` | [8ae4b86e44e36d9d1bca0689943754f431dedcd9](https://github.com/akilaperera7/ADP-ONE/commit/8ae4b86e44e36d9d1bca0689943754f431dedcd9) |
+| Entry module, offline packaging and tests | [761663af3540ea4ae0df40d964e56fa2fce87dd6](https://github.com/akilaperera7/ADP-ONE/commit/761663af3540ea4ae0df40d964e56fa2fce87dd6) |
+| Cloudflare Worker `adp-one-staging` | v25 `ba5f8a74-6339-4ec2-8b8b-619077032916`, 100% in deployment `e9f25de9-e57f-4a9e-a276-1e54f1264ebe` |
+
+The Git commit for the default app remains unavailable. We recovered the running Worker from Cloudflare and preserved its 63 modules and existing static assets. Only GET and HEAD requests for the desktop shell, its versioned resources and revision marker use the additional files. The existing Worker still controls access, API calls, authentication and scheduled work. There were no migrations or changes to account records.
+
+- In Miniflare the combined Worker passed the original root, 16 desktop resource checks, access restrictions, protected API checks and 100 cross-account requests with unchanged local D1 data. Chromium and WebKit passed synthetic sign-in, navigation, reload and keyboard search.
+- After activation we downloaded the Worker and matched all 81 files to the tested package by SHA-256. All 13 bindings, runtime settings and handlers matched the prior deployment. We verified both HTTPS revision markers and both sign-in screens. No live account was used.
+- For rollback, confirm the active deployment and check for intervening releases or binding changes. If unchanged, route 100% of the existing Worker to v24 `5324013a-056c-420a-9ebd-710fd9ff2683`. Recheck the root sign-in screen and original revision. This removes the alternate entry. Leave the databases intact.
+- Before a future release, reconcile the original source or use a clean, verified copy of the original Worker as the base. A full branch publish would replace the default app. Wrapping v25 again would duplicate the desktop entry.

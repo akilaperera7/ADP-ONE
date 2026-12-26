@@ -574,3 +574,13 @@ TypeScript and build passed, 201 tests passed. Chromium and WebKit each complete
 - The commit covers the app layout and styles, existing fitness components, the desktop workspace, a Home image and synthetic QA scripts. See [the desktop handover](docs/handover/desktop-life-os-20261226.md) for exact commands, visual findings and rollback.
 - TypeScript, build, 201 regression tests and local Worker checks passed. Both browsers passed the desktop journeys, 22-route matrix, 72 mobile accessibility states each and Nutrition checks. Chromium also passed Finance recovery and isolation. Private review includes 22 paired desktop screens.
 - No production reads of personal records, writes, migrations, auth changes or hosting changes. Browser preferences use account-scoped device keys. Release remains blocked on serving-source parity, physical acceptance and owner authorization. The release reviewer should recover and compare the existing deployment before staging.
+
+### 2026-12-26 18:45 Europe/Rome — Private desktop deployment
+
+- DEPLOYED the owner-approved [separate PC link](https://adp-one-staging.chatackhiieng.workers.dev/?desktop=1) on the existing private Worker. The [default app](https://adp-one-staging.chatackhiieng.workers.dev/) remains available.
+- Branch `quality/desktop-life-os-20261226` from desktop revision `8ae4b86e44e36d9d1bca0689943754f431dedcd9` to [761663af3540ea4ae0df40d964e56fa2fce87dd6](https://github.com/akilaperera7/ADP-ONE/commit/761663af3540ea4ae0df40d964e56fa2fce87dd6). No merge or Figma changes.
+- Added the desktop entry, offline packaging and QA scripts. Retained all 63 serving modules, original assets, access controls and API handlers. Both links share accounts and records.
+- Chromium and WebKit passed isolated sign-in, navigation, reload and search. All 100 account mismatch checks passed without changing local D1.
+- Verified v25 at 100%, all 81 file hashes, 13 bindings, runtime and handlers, both HTTPS sign-in screens and both revision markers. No live login, account writes or migrations.
+- The default revision is still `a7c6207f52082f65f90935f724e228a12f2bad28`. Its Git source is missing. Reconcile before replacing the default app and verify on physical devices.
+- See [release evidence and v24 rollback](docs/handover/desktop-life-os-20261226.md#private-desktop-deployment).
