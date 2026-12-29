@@ -197,3 +197,36 @@ Append a short entry after EVERY completed or blocked task, before ending the se
 - Full private clone blocked by DNS; pnpm absent and Node version differs from pinned Node 24. Full build/test/Worker/browser runs NOT RUN here. Historical latest full run 93 pass / 1 fail / 2 skipped is not superseded by isolated result.
 - No Figma changes, auth/storage/migration edits, live records, hosting or deployment. Existing private hosting access and physical Safari remain unverified. Draft PR #11 is the consolidated review target, not an accepted release; leave existing PRs and branches intact pending acceptance.
 - Next: fetch candidate in authorized Windows or Work checkout; run Verify-And-Start-Mobile.cmd with pinned tooling, capture actual gallery, resolve remaining differences and run the full synthetic account journeys before merge. Recover existing private hosting separately; do not release or touch main until approved.
+
+### 2026-11-28 Europe/Rome — Agent 09 / private mobile deployment
+- Status: PARTIAL; source inspection and deployment artifact guard completed, hosting deployment BLOCKED.
+- Base: 6832be861308e616ee49a8b55ac0ac4c7cfb86d4; branch final/09-deployment; code a7a61b6940504f8ad6d44671ce86e637ed8c1a9b; draft PR to candidate.
+- Files: scripts/prepare-private-staging.mjs, docs/handover/final-09.md, this minutes entry. No Figma changes.
+- Completed: verified original managed Sites manifest, Worker build architecture, auth/PWA source, historical marker mismatch; added fail-closed exact-SHA artifact stamp; documented safe deployment/rollback gate and access blockers.
+- PASS: GitHub read/PR #11 metadata, Supabase project listing metadata (ADP Fitness; actual hosting binding not verified), script syntax/mock build tests on disposable Git repo (invalid/wrong SHA, dirty tree, failed build, stale dist, marker overwrite); tested blob matches committed blob 0fe6105bcd89ad6f8efcb3d5a012f3361b7eef79.
+- NOT RUN: actual app build, hosted auth/headers/private audience/variables/bindings, device Safari, rollback. No direct Sites control plane in this chat; historical lookup 404.
+- Blocking auth finding: historical iPhone staging host uses synthetic profiles, rejects real Supabase login, and cannot be treated as owners' live tracking app. Agent 07/10 coordinate correction and verify actual target; no auth files changed here.
+- No migration, hosting, account, production or data writes. NOT DEPLOYED; hosted revision and URL unverified.
+- Next: Agent 10 integrate reviewed changes and provide approved tested SHA; Agent 07 resolve real-account gate; owner-authorized original Sites access required. See docs/handover/final-09.md.
+
+### 2026-11-28 — Agent 09 / #32 continuation
+- Status PARTIAL; checked #32 and #35 instructions, #18 and #21, combined checkpoint 7e3914da472e899b5c4259bed26166af194dfacf, not deployment-approved.
+- Continued #18 branch final/09-deployment; prior tip bf43b387 already integrated by content at 23ca914b. New code/test tip fce1f6dd9d85a2283c8ada511aa3170fad4a8dc1. Integrate only new deltas.
+- Updated scripts/prepare-private-staging.mjs to reject missing/invalid PWA manifest, PNG headers/dimensions and missing offline assets before stamping. Added tests/private-staging-artifact.test.mjs.
+- PASS 6/6 isolated regression tests on Linux Node 22.16.0; exact tested blobs match GitHub (998fb72076344a1194828ecc28a23735a9ebacdb and 5a4f23d1c46567259bd2b1e45eed56c358f114a7). Source icons 180/192/512 dimensions correct on combined checkpoint. No actual application build here: pnpm absent, private Git clone DNS failure.
+- Agent 07 claims #30 authentication fix; no overlap. Agent 08 should run wrapper in place of ordinary build in existing canonical CI on exact clean combined HEAD; no extra workflow.
+- Updated docs/handover/final-09.md with owner hosting recovery actions; provider-specific UI/CLI still unverified. No direct Sites access, previous 404 unresolved, no approved deployment SHA. Live HTTPS, access, bindings, callbacks, env, smoke and rollback BLOCKED.
+- NOT DEPLOYED. No production, data, account or migration changes. Agent 10 to integrate deltas and coordinate owner hosting recovery.
+
+### 2026-11-28 — Agent 09 / #32 final pre-03:00 handover
+- Status PARTIAL / NO-GO hosted; #18 continuation from b784a1b3ce5b15bf39e0ada05affea593550bec0, runbook correction 13f80eab4d06752f221202d3497b2e31188483dc. Combined inspected 7e3914da472e899b5c4259bed26166af194dfacf; not approval.
+- Source review #22: GET /api/fitness may seed profiles/exercises/targets and import profile/training data into D1 before reads; new metadata revision can update targets; prior batches can persist even if later load fails. Logout deletes push subscriptions before provider call. Removed unsafe read-only owner login wording from final-09 handover.
+- Added owner access metadata checklist, cross-store backup and isolated restore gate, first-login fixture acceptance plan for 07/12, exact build-only command for 08/Work. No competing auth or CI edits.
+- Fresh PASS 6/6, 0 fail/skip, Linux Node 22.16.0: node --test tests/private-staging-artifact.test.mjs. Exact local Git blob hashes matched previously committed script 998fb72076344a1194828ecc28a23735a9ebacdb and test 5a4f23d1c46567259bd2b1e45eed56c358f114a7. Pinned application/stamped build, live tests and restore NOT RUN.
+- No current Sites/Cloudflare action discovered; prior 404 not retried. Original project access, isolated binding/backup evidence, approved SHA and hosted acceptance still BLOCKED. #22 and #38 latest deltas require integration and exact final CI; no deployment or real account access.
+- Files changed this sprint: docs/handover/final-09.md, append-only minutes. No new code needed under this sprint's limited scope; preserve existing code/tests. Stop competing writes at Work handover; supervisor integrates only #18 delta after bf43b387.
+
+
+### 2026-11-29 — Agent 05 mandatory hosting closure / #32
+- Reviewed combined head 6ae5e4ab28410d894e40527f0945ac9369a54b3c and existing deployment branch base 34306d20f8491d614438404abc7258111a196411. Added docs/handover/agent-05-hosting-closure.md in f191e2b7938add094495b434feee937825ecd355 (docs only). Owner mapping worksheet, support request, approval-gated separate Cloudflare/D1/R2/Supabase fallback, exact build/dry-run/migration commands, private ingress and rollback gates. No app/Figma changes.
+- Verified run 46148113311 job 140988519060 successful, exact stamped merge d8eadd13b08e113f25060a3f2a1d0be017800084, artifact 15264886994 present. PR #42 green, #43 Calendar browser failure. No local or hosted tests rerun. No repeated Sites lookup, provisioning, deploy, credentials or personal data access. External dependencies: owner project identity/access and isolated resource metadata, final integrated SHA and approvals. BLOCKED for hosted deployment; independent runbook work complete. Integrate docs delta only, not older #18 implementation.
